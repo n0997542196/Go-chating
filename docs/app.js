@@ -468,7 +468,7 @@ window.speechSynthesis?.getVoices(); // підвантажити голоси з
 sb.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") renderLogin(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-if (SUPABASE_URL.includes("YOUR-PROJECT")) {
+if (SUPABASE_URL.includes("YOUR-PROJECT") || SUPABASE_ANON_KEY.includes("YOUR-")) {
   app.replaceChildren(h("div", { class: "page" }, h("div", { class: "card" },
     "Додаток ще не підключено до сервера: впишіть адресу й ключ Supabase у файл config.js.")));
 } else {
