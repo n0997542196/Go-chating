@@ -64,7 +64,8 @@ const NAMES = [
 ];
 
 const GLOSSARY = [
-  "supervisor / майстер / супервайзер → always the English loanword \"supervisor\" (never \"warehouse\")",
+  "завсклад / майстер / супервайзер → always the English loanword \"supervisor\" (never \"warehouse\")",
+  "склад (storage room at the factory) → \"godown\" (Indian English loanword; in Tamil/Malayalam write it as godown in their script), NEVER \"warehouse\"",
   "зміна → shift",
   "завод → factory",
   "гуртожиток → hostel",

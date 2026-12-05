@@ -132,7 +132,11 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } },
 };
 
-const nameOf = (id) => S.profiles[id]?.display_name ?? "?";
+// Індійцям імена кирилицею показуємо латиницею (Люда → Lyuda)
+const nameOf = (id) => {
+  const n = S.profiles[id]?.display_name ?? "?";
+  return isUk() || !/[а-яіїєґ]/i.test(n) ? n : latin(n);
+};
 const fmt = (iso, opts) => new Intl.DateTimeFormat(isUk() ? "uk-UA" : "en-GB", { timeZone: TZ, ...opts }).format(new Date(iso));
 const time = (iso) => fmt(iso, { hour: "2-digit", minute: "2-digit" });
 const day = (iso) => fmt(iso, { day: "2-digit", month: "2-digit" });
@@ -416,7 +420,9 @@ async function renderChats() {
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
       groups.map(([kind, label]) => {
         const items = list.filter((c) => c.kind === kind);
-        return items.length ? [h("h2", {}, t(label)), items.map(chatBtn)] : null;
+        if (kind === "shift") items.sort((a, b) => greenCount(b) - greenCount(a)); // поточна зміна — першою
+        if (!items.length) return null;
+        return kind === "ask" ? items.map(chatBtn) : [h("h2", {}, t(label)), items.map(chatBtn)];
       })));
 }
 
@@ -680,7 +686,8 @@ function fillFooter(footer, m, extra) {
     const done = (S.reads.get(m.id) ?? []).filter((id) => readers.includes(id));
     tools.push(h("button", { type: "button", class: "tool reads", "aria-label": t("read"), onclick: () => showExtra({
       kind: "reads",
-      nodes: readers.map((id) => h("div", { class: "lbl" }, `${done.includes(id) ? "✓✓" : "—"} ${nameOf(id)}`)),
+      nodes: [...readers].sort((a, b) => Number(done.includes(b)) - Number(done.includes(a)) || Number(isGreen(b)) - Number(isGreen(a)))
+        .map((id) => h("div", { class: "lbl" }, `${done.includes(id) ? "✓✓" : "—"} ${isGreen(id) ? "🟢 " : ""}${nameOf(id)}`)),
     }) }, icon("eye", 16), ` ${done.length}/${readers.length}`));
   }
   footer.replaceChildren(h("div", { class: "chips" }, chips), h("div", { class: "tools" }, tools));
@@ -967,7 +974,7 @@ function presenceText(uid) {
   const rows = S.presence.filter((p) => p.user_id === uid && Date.parse(p.ends_at) > now)
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   if (!rows.length) return "не на зміні";
-  return rows.map((p) => `${Date.parse(p.starts_at) <= now ? "зараз" : day(p.starts_at)} ${time(p.starts_at)}–${time(p.ends_at)}`).join(", ");
+  return rows.map((p) => `${Date.parse(p.starts_at) <= now ? "🟢 " : ""}${day(p.starts_at)} ${time(p.starts_at)} – ${day(p.ends_at)} ${time(p.ends_at)}`).join("; ");
 }
 
 function renderPresence() {
