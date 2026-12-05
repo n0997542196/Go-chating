@@ -61,7 +61,7 @@ const isAdmin = () => S.me?.role === "admin";
 const isUk = () => S.me?.lang === "uk";
 const appEl = document.getElementById("app");
 // replaceChildren без порожніх місць (null/false не мають з'являтися як текст)
-const app = { replaceChildren: (...kids) => appEl.replaceChildren(...kids.flat().filter((k) => k != null && k !== false)) };
+const app = { replaceChildren: (...kids) => appEl.replaceChildren(...kids.flat(Infinity).filter((k) => k != null && k !== false)) };
 
 // ---------- маленькі помічники ----------
 
@@ -75,7 +75,7 @@ function h(tag, attrs = {}, ...kids) {
     else if (k === "checked") el.checked = v;
     else el.setAttribute(k, v === true ? "" : v);
   }
-  for (const kid of kids.flat()) {
+  for (const kid of kids.flat(Infinity)) {
     if (kid == null || kid === false) continue;
     el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
   }
