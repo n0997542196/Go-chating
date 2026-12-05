@@ -154,3 +154,51 @@ td, th { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: lef
 .picker { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
 .picker .react { font-size: 20px; min-height: 40px; min-width: 40px; }
 td select { display: block; margin-bottom: 4px; width: 100%; }
+
+/* --- етап A: компактний вигляд для телефона --- */
+.board { background: var(--brand-dark); color: #fff; padding: 8px 14px 10px; display: flex; flex-direction: column; gap: 4px; }
+.boardrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.clock { font-weight: 600; text-transform: capitalize; }
+.wx { color: #D6E6EC; white-space: nowrap; }
+.shiftline { font-size: 14px; background: rgba(255,255,255,.12); border-radius: 8px; padding: 6px 8px; }
+.chatlist button.mine { box-shadow: 0 0 0 2px #1E9E4A; }
+
+.msgs { gap: 8px; padding: 10px 8px; }
+.msg { max-width: 92%; padding: 8px 10px; gap: 4px; }
+.msg .meta { align-items: baseline; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+.msg .meta .when { margin-left: auto; }
+.msg .mention { font-size: 12px; }
+.main { display: flex; gap: 6px; align-items: flex-start; }
+.main .txt { flex: 1; white-space: pre-wrap; word-break: break-word; line-height: 1.4; font-size: 16px; }
+.orig { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; color: var(--muted); line-height: 1.35; }
+.orig .otext { flex: 1; white-space: pre-wrap; word-break: break-word; }
+.tag {
+  flex-shrink: 0; font-size: 10px; font-weight: 700; letter-spacing: .3px; color: var(--brand);
+  background: #E3F0F5; border-radius: 4px; padding: 1px 4px; margin-top: 2px;
+}
+.speak { width: 36px; height: 36px; border-radius: 18px; }
+.speak.small { width: 30px; height: 30px; border-radius: 15px; background: transparent; }
+.trbtn { align-self: flex-start; border: 1px solid var(--line); background: #fff; color: var(--brand); border-radius: 14px; min-height: 32px; padding: 0 10px; font-size: 13px; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 28px; }
+.foot .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.foot .tools { display: flex; gap: 2px; margin-left: auto; }
+.tool { border: 0; background: transparent; color: var(--muted); min-width: 32px; height: 32px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; font-size: 12px; padding: 0 6px; }
+.tool:active, .tool:focus-visible { background: rgba(0,0,0,.06); }
+.extra { border-top: 1px dashed var(--line); padding-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.react { min-height: 28px; min-width: 28px; padding: 0 6px; font-size: 15px; }
+.st { font-size: 12px; color: var(--muted); }
+.st.ok { color: #1E9E4A; font-weight: 700; }
+.st.fail { border: 0; background: #FDECEC; color: var(--err); border-radius: 10px; padding: 2px 8px; font-size: 12px; min-height: 28px; }
+
+.people { flex-direction: column; gap: 6px; padding: 6px 10px; overflow: visible; }
+.summary { border: 0; background: transparent; text-align: left; font-size: 14px; color: var(--text); min-height: 32px; display: flex; align-items: center; gap: 4px; padding: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.summary .chev { margin-left: auto; color: var(--muted); }
+.chiprow { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.phrases { flex-direction: column; flex-wrap: nowrap; }
+.tabs { display: flex; gap: 6px; }
+.tab { flex: 1; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; color: var(--muted); }
+.tab.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+.plist { display: flex; flex-wrap: wrap; gap: 6px; }
+.pv { display: flex; flex-direction: column; gap: 4px; }
+details.card summary { min-height: 32px; }

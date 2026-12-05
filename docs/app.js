@@ -3,49 +3,62 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, LOGIN_DOMAIN } from "./config.js";
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+const TZ = "Europe/Kyiv"; // увесь час показуємо за Києвом, навіть якщо телефон налаштований на Індію
 const LANG_NAMES = {
   uk: "Українська", ta: "தமிழ் · Tamil", ml: "മലയാളം · Malayalam", en: "English", hi: "हिन्दी · Hindi",
 };
+const LANG_SHORT = { uk: "UA", ta: "TA", ml: "ML", en: "EN", hi: "HI" };
 const SPEECH = { uk: "uk-UA", ta: "ta-IN", ml: "ml-IN", en: "en-IN", hi: "hi-IN" };
-const EMOJIS = ["🙂", "🙁", "👍", "👎", "❗", "✅", "❓"];
+const EMOJIS = ["👍", "👎", "🙂", "🙁", "❗", "❓", "✅", "❌"];
 const ROLE_NAMES = { admin: "Адміністратор", supervisor: "Завсклад", worker: "Працівник" };
 const SHIFT_START = 9; // денна зміна 9–21, нічна 21–9, доба 9–9
+const GOSHCHA = { lat: 50.6, lon: 26.67 }; // погода для Гощі
 
 // Тексти інтерфейсу: українською для українців, простою англійською для інших
 const TXT = {
   uk: {
     signOut: "Вийти", chats: "Чати", admin: "Керування", back: "Назад", typeHere: "Пишіть або говоріть…",
-    send: "Надіслати", edit: "Змінити", check: "Як зрозуміють", otherLangs: "Інші мови", noTr: "немає перекладу",
+    send: "Надіслати", edit: "Змінити", check: "Як зрозуміють", otherLangs: "Інші мови",
     noVoice: "На цьому телефоні немає голосу для цієї мови", noChats: "Вас ще не додали до жодного чату.",
     noProfile: "Акаунт ще не налаштований. Зверніться до адміністратора.", trError: "Не вдалося перекласти. Спробуйте ще раз.",
-    sendError: "Не вдалося надіслати", micNo: "Голосовий ввід тут не працює — скористайтеся мікрофоном на клавіатурі",
-    original: "оригінал", translation: "переклад", translating: "Перекладаю…", shifts: "Зміни", topics: "Теми",
-    onShift: "на зміні", to: "Кому", phrases: "Готові фрази", noPhrases: "Фраз ще немає",
-    adminsOnly: "Тут пишуть тільки адміністратори", pushAsk: "Увімкнути сповіщення на цьому телефоні",
-    pushOn: "Сповіщення увімкнено", pushNo: "Сповіщення тут не працюють. На iPhone спочатку додайте сайт на початковий екран.",
-    shiftBtn: "Хто на зміні",
+    micNo: "Голосовий ввід тут не працює — скористайтеся мікрофоном на клавіатурі",
+    translating: "Перекладаю…", translate: "Перекласти", onShift: "на зміні", offShift: "не на зміні", to: "Кому",
+    noPhrases: "Фраз ще немає", adminsOnly: "Тут пишуть тільки адміністратори",
+    pushAsk: "Увімкнути сповіщення на цьому телефоні", pushOn: "Сповіщення увімкнено",
+    pushNo: "Сповіщення тут не працюють. На iPhone спочатку додайте сайт на початковий екран.",
+    gInfo: "📌 Інформація", gAsk: "💬 Питання", gTopic: "Теми", gShift: "Завскладі",
+    work: "Робота", break: "Перерва", sending: "надсилається", sent: "надіслано", failed: "не надіслано",
+    retry: "Повторити", queued: "Немає інтернету — надішлеться, коли з'явиться зв'язок", read: "прочитали",
+    myShift: "Моя зміна", now: "зараз", until: "до", inTime: "через", noShift: "Змін найближчим часом немає",
+    h: "год", m: "хв", original: "оригінал",
   },
   en: {
     signOut: "Exit", chats: "Chats", admin: "Admin", back: "Back", typeHere: "Type or speak…",
-    send: "Send", edit: "Change", check: "They will read", otherLangs: "Other languages", noTr: "no translation",
+    send: "Send", edit: "Change", check: "They will read", otherLangs: "Other languages",
     noVoice: "No voice for this language on this phone", noChats: "You are not in any chat yet.",
     noProfile: "Account not ready. Ask the manager.", trError: "Translation failed. Try again.",
-    sendError: "Could not send", micNo: "Voice input does not work here — use the keyboard microphone",
-    original: "original", translation: "translation", translating: "Translating…", shifts: "Shifts", topics: "Topics",
-    onShift: "on shift", to: "To", phrases: "Quick messages", noPhrases: "No quick messages yet",
-    adminsOnly: "Only managers write here", pushAsk: "Turn on notifications on this phone",
-    pushOn: "Notifications are on", pushNo: "Notifications do not work here. On iPhone first add the site to the Home Screen.",
-    shiftBtn: "Who is on shift",
+    micNo: "Voice input does not work here — use the keyboard microphone",
+    translating: "Translating…", translate: "Translate", onShift: "on shift", offShift: "not on shift", to: "To",
+    noPhrases: "No quick messages yet", adminsOnly: "Only managers write here",
+    pushAsk: "Turn on notifications on this phone", pushOn: "Notifications are on",
+    pushNo: "Notifications do not work here. On iPhone first add the site to the Home Screen.",
+    gInfo: "📌 Information", gAsk: "💬 Ask & Answer", gTopic: "Topics", gShift: "Supervisors",
+    work: "Work", break: "Break", sending: "sending", sent: "sent", failed: "not sent",
+    retry: "Retry", queued: "No internet — it will be sent when the connection is back", read: "read",
+    myShift: "My shift", now: "now", until: "until", inTime: "in", noShift: "No shift soon",
+    h: "h", m: "min", original: "original",
   },
 };
 
 const S = {
-  me: null, profiles: {}, chat: null, members: [], messages: [], reactions: new Map(),
+  me: null, profiles: {}, chat: null, members: [], messages: [], reactions: new Map(), reads: new Map(),
   presence: [], phrases: [], mentions: [], channel: null, timer: null, speakingId: null, firstOpen: true,
+  myPresence: [],
 };
 
 const t = (k) => (S.me?.lang === "uk" ? TXT.uk : TXT.en)[k] ?? k;
 const isAdmin = () => S.me?.role === "admin";
+const isUk = () => S.me?.lang === "uk";
 const appEl = document.getElementById("app");
 // replaceChildren без порожніх місць (null/false не мають з'являтися як текст)
 const app = { replaceChildren: (...kids) => appEl.replaceChildren(...kids.flat().filter((k) => k != null && k !== false)) };
@@ -69,17 +82,20 @@ function h(tag, attrs = {}, ...kids) {
   return el;
 }
 
-function icon(name) {
+function icon(name, size = 20) {
   const paths = {
     speaker: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
     mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/>',
     send: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>',
     bolt: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
     smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   };
   const span = document.createElement("span");
   span.setAttribute("aria-hidden", "true");
-  span.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`;
+  span.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`;
   return span;
 }
 
@@ -102,14 +118,42 @@ async function callFn(name, body) {
   return data;
 }
 
+const store = {
+  get(k, d = null) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } },
+};
+
 const nameOf = (id) => S.profiles[id]?.display_name ?? "?";
-const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-const day = (iso) => new Date(iso).toLocaleDateString([], { day: "numeric", month: "short" });
+const fmt = (iso, opts) => new Intl.DateTimeFormat(isUk() ? "uk-UA" : "en-GB", { timeZone: TZ, ...opts }).format(new Date(iso));
+const time = (iso) => fmt(iso, { hour: "2-digit", minute: "2-digit" });
+const day = (iso) => fmt(iso, { day: "2-digit", month: "2-digit" });
+const sameDay = (a, b) => day(a) === day(b);
+const chatName = (c) => (isUk() ? c.name : (c.name_en || c.name));
+
+function dur(ms) {
+  const mins = Math.max(0, Math.round(ms / 60000));
+  const hh = Math.floor(mins / 60);
+  return hh ? `${hh} ${t("h")} ${mins % 60} ${t("m")}` : `${mins} ${t("m")}`;
+}
 
 function isGreenIn(rows, uid, now = Date.now()) {
   return rows.some((p) => p.user_id === uid && Date.parse(p.starts_at) <= now && Date.parse(p.ends_at) > now);
 }
 const isGreen = (uid) => isGreenIn(S.presence, uid);
+
+const TRANSLIT = {
+  а: "a", б: "b", в: "v", г: "h", ґ: "g", д: "d", е: "e", є: "ye", ж: "zh", з: "z", и: "y", і: "i", ї: "yi", й: "y",
+  к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "kh", ц: "ts", ч: "ch",
+  ш: "sh", щ: "shch", ь: "", ю: "yu", я: "ya", "'": "", "’": "",
+};
+function latin(s) {
+  return [...s].map((ch) => {
+    const low = ch.toLowerCase();
+    if (!(low in TRANSLIT)) return ch;
+    const r = TRANSLIT[low];
+    return ch === low ? r : r.charAt(0).toUpperCase() + r.slice(1);
+  }).join("");
+}
 
 // ---------- озвучка ----------
 
@@ -134,18 +178,11 @@ function speak(id, text, lang, btn) {
   synth.speak(u);
 }
 
-function speakBtn(id, text, lang) {
-  const btn = h("button", { class: "speak", type: "button", "aria-label": `🔊 ${LANG_NAMES[lang] ?? lang}` }, icon("speaker"));
+function speakBtn(id, text, lang, small = false) {
+  const btn = h("button", { class: `speak${small ? " small" : ""}`, type: "button", "aria-label": `🔊 ${LANG_NAMES[lang] ?? lang}` },
+    icon("speaker", small ? 16 : 18));
   btn.addEventListener("click", () => speak(id, text, lang, btn));
   return btn;
-}
-
-function part(id, label, text, lang) {
-  return h("div", { class: "part" },
-    h("div", { class: "txt", lang: SPEECH[lang] },
-      h("span", { class: "lbl" }, label),
-      h("span", {}, text)),
-    speakBtn(id, text, lang));
 }
 
 // ---------- вхід ----------
@@ -155,7 +192,7 @@ function renderLogin(errorText = "") {
   const login = h("input", { id: "login", autocomplete: "username", autocapitalize: "none", required: true });
   const pass = h("input", { id: "pass", type: "password", autocomplete: "current-password", required: true, style: "flex:1;min-width:0" });
   const err = h("div", { class: "err" }, errorText);
-  const form = h("form", { class: "card", style: "display:flex;flex-direction:column;gap:12px" },
+  const form = h("form", { class: "card form" },
     h("label", { for: "login" }, "Login / Логін", login),
     h("label", { for: "pass" }, "Password / Пароль",
       h("div", { style: "display:flex;gap:8px" }, pass,
@@ -187,6 +224,12 @@ async function loadPhrases() {
   S.phrases = data ?? [];
 }
 
+async function loadMyPresence() {
+  const { data } = await sb.from("shift_presence").select("*")
+    .eq("user_id", S.me.id).gt("ends_at", new Date().toISOString()).order("starts_at");
+  S.myPresence = data ?? [];
+}
+
 async function start() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return renderLogin();
@@ -199,7 +242,8 @@ async function start() {
     return;
   }
   document.documentElement.lang = SPEECH[S.me.lang] ?? "en";
-  loadPhrases();
+  await Promise.all([loadPhrases(), loadMyPresence()]);
+  flushOutbox();
   renderChats();
 }
 
@@ -238,10 +282,9 @@ async function enablePush() {
   }
 }
 
-async function pushBar() {
+function pushBar() {
   if (!pushSupported()) return null;
   if (Notification.permission === "granted") {
-    // телефон уже дозволив — тихо оновлюємо підписку для цього акаунта
     navigator.serviceWorker.ready.then(async (reg) => {
       const sub = await reg.pushManager.getSubscription();
       if (sub) callFn("notify", { action: "subscribe", subscription: sub.toJSON() }).catch(() => {});
@@ -253,6 +296,58 @@ async function pushBar() {
   return h("button", { class: "pushbar", type: "button", onclick: enablePush }, "🔔 ", t("pushAsk"));
 }
 
+// ---------- табло: годинник, погода, моя зміна ----------
+
+const WEATHER_ICONS = [
+  [[0], "☀️"], [[1, 2], "🌤️"], [[3], "☁️"], [[45, 48], "🌫️"], [[51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82], "🌧️"],
+  [[71, 73, 75, 77, 85, 86], "❄️"], [[95, 96, 99], "⛈️"],
+];
+
+async function weather() {
+  const cached = store.get("weather");
+  if (cached && Date.now() - cached.at < 60 * 60 * 1000) return cached;
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${GOSHCHA.lat}&longitude=${GOSHCHA.lon}&current=temperature_2m,weather_code&timezone=Europe%2FKyiv`;
+    const d = await fetch(url).then((r) => r.json());
+    const code = d.current.weather_code;
+    const w = { at: Date.now(), temp: Math.round(d.current.temperature_2m), icon: WEATHER_ICONS.find(([c]) => c.includes(code))?.[1] ?? "🌡️" };
+    store.set("weather", w);
+    return w;
+  } catch {
+    return cached;
+  }
+}
+
+function shiftLine() {
+  const now = Date.now();
+  const cur = S.myPresence.find((p) => Date.parse(p.starts_at) <= now && Date.parse(p.ends_at) > now);
+  if (cur) return `🟢 ${t("myShift")}: ${t("now")}, ${t("until")} ${time(cur.ends_at)} (${dur(Date.parse(cur.ends_at) - now)})`;
+  const next = S.myPresence.find((p) => Date.parse(p.starts_at) > now);
+  if (next) return `⏰ ${t("myShift")}: ${day(next.starts_at)} ${time(next.starts_at)} — ${t("inTime")} ${dur(Date.parse(next.starts_at) - now)}`;
+  return S.me.role === "worker" ? t("noShift") : "";
+}
+
+function board() {
+  const clock = h("div", { class: "clock" });
+  const wx = h("span", { class: "wx" });
+  const line = h("div", { class: "shiftline" });
+  const tick = () => {
+    if (!clock.isConnected && started) return clearInterval(timer);
+    const now = new Date().toISOString();
+    clock.textContent = `${fmt(now, { weekday: "short", day: "2-digit", month: "2-digit" })} · ${fmt(now, { hour: "2-digit", minute: "2-digit" })}`;
+    line.textContent = shiftLine();
+    line.hidden = !line.textContent;
+  };
+  let started = false;
+  const timer = setInterval(tick, 30 * 1000);
+  tick();
+  started = true;
+  weather().then((w) => { if (w) wx.textContent = `${w.icon} ${w.temp > 0 ? "+" : ""}${w.temp}°C · ${isUk() ? "Гоща" : "Hoshcha"}`; });
+  return h("div", { class: "board" },
+    h("div", { class: "boardrow" }, clock, wx),
+    line);
+}
+
 // ---------- список чатів ----------
 
 async function renderChats() {
@@ -260,39 +355,101 @@ async function renderChats() {
   const [{ data: chats }, { data: pres }] = await Promise.all([
     sb.from("chats").select("*").order("sort").order("name"),
     sb.from("shift_presence").select("chat_id,user_id,starts_at,ends_at").gt("ends_at", new Date().toISOString()),
+    loadMyPresence(),
   ]);
   const list = chats ?? [];
+  const amGreen = (c) => (pres ?? []).some((p) => p.chat_id === c.id && isGreenIn([p], S.me.id));
 
-  // Завсклад одразу потрапляє у свій чат
-  const wanted = new URLSearchParams(location.search).get("chat");
+  // Хто зараз на зміні — одразу в чат своєї зміни; завсклад — у свій чат
   if (S.firstOpen) {
     S.firstOpen = false;
+    const wanted = new URLSearchParams(location.search).get("chat");
     const target = list.find((c) => c.id === wanted)
-      ?? (S.me.role === "supervisor" && list.length === 1 ? list[0] : null);
+      ?? (S.me.role === "supervisor" ? list.find((c) => c.kind === "shift" && c.supervisor_id === S.me.id) : null)
+      ?? (S.me.role === "worker" ? list.find((c) => c.kind === "shift" && amGreen(c)) : null);
     if (target) return openChat(target);
   }
 
   const greenCount = (c) => new Set((pres ?? []).filter((p) => p.chat_id === c.id && isGreenIn([p], p.user_id)).map((p) => p.user_id)).size;
-  const chatBtn = (c) => h("button", { onclick: () => openChat(c) },
-    h("span", {}, c.name),
-    c.kind === "shift" ? h("span", { class: "count" }, `🟢 ${greenCount(c)} ${t("onShift")}`) : null);
+  const chatBtn = (c) => h("button", { class: amGreen(c) ? "mine" : null, onclick: () => openChat(c) },
+    h("span", {}, chatName(c)),
+    c.kind === "shift" ? h("span", { class: "count" }, `🟢 ${greenCount(c)}`) : null);
 
-  const shifts = list.filter((c) => c.kind === "shift");
-  const topics = list.filter((c) => c.kind !== "shift");
-  const bar = await pushBar();
-
+  const groups = [["info", "gInfo"], ["ask", "gAsk"], ["topic", "gTopic"], ["shift", "gShift"]];
   app.replaceChildren(
     h("div", { class: "top" },
-      h("div", { class: "grow" }, h("h1", {}, t("chats")), h("div", { class: "sub" }, `${S.me.display_name} · ${LANG_NAMES[S.me.lang]}`)),
+      h("div", { class: "grow" }, h("h1", {}, S.me.display_name), h("div", { class: "sub" }, LANG_NAMES[S.me.lang])),
       isAdmin() ? h("button", { onclick: renderAdmin }, t("admin")) : null,
       h("button", { onclick: signOut }, t("signOut"))),
+    board(),
     h("div", { class: "page chatlist" },
-      bar,
+      pushBar(),
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
-      shifts.length ? h("h2", {}, t("shifts")) : null,
-      shifts.map(chatBtn),
-      topics.length ? h("h2", {}, t("topics")) : null,
-      topics.map(chatBtn)));
+      groups.map(([kind, label]) => {
+        const items = list.filter((c) => c.kind === kind);
+        return items.length ? [h("h2", {}, t(label)), items.map(chatBtn)] : null;
+      })));
+}
+
+// ---------- черга надсилання (без інтернету повідомлення не губляться) ----------
+
+const OUTBOX = () => `outbox:${S.me?.id}`;
+const outbox = {
+  all: () => store.get(OUTBOX(), []),
+  put(item) { store.set(OUTBOX(), [...outbox.all().filter((x) => x.row.id !== item.row.id), item]); },
+  drop(id) { store.set(OUTBOX(), outbox.all().filter((x) => x.row.id !== id)); },
+};
+let flushing = false;
+
+async function deliver(item) {
+  const { row } = item;
+  if (item.needsTranslate && item.targets?.length) {
+    const res = await callFn("translate", { text: row.body, source: row.lang, targets: item.targets });
+    row.lang = res.source;
+    row.translations = res.translations;
+    item.needsTranslate = false;
+    outbox.put(item);
+  }
+  const { created_at: _c, ...toSave } = row;
+  const { data, error } = await sb.from("messages").insert(toSave).select().single();
+  if (error && error.code !== "23505") throw error; // 23505 — вже збережено раніше
+  outbox.drop(row.id);
+  callFn("notify", { action: "send", message_id: row.id }).catch((e) => console.warn("notify", e));
+  return data ?? row;
+}
+
+async function flushOutbox() {
+  if (flushing || !S.me || !navigator.onLine) return;
+  flushing = true;
+  try {
+    for (const item of outbox.all()) {
+      try {
+        const saved = await deliver(item);
+        updateMessage(item.row.id, { ...saved, _status: null });
+      } catch {
+        updateMessage(item.row.id, { _status: "failed" });
+        break;
+      }
+    }
+  } finally { flushing = false; }
+}
+window.addEventListener("online", flushOutbox);
+
+async function queueMessage(row, extra = {}) {
+  row.id = crypto.randomUUID();
+  row.created_at = new Date().toISOString();
+  const item = { row, ...extra };
+  outbox.put(item);
+  addMessage({ ...row, _status: "sending" });
+  S.mentions = [];
+  redrawPeople();
+  if (!navigator.onLine) { toast(t("queued")); updateMessage(row.id, { _status: "failed" }); return; }
+  try {
+    const saved = await deliver(item);
+    updateMessage(row.id, { ...saved, _status: null });
+  } catch {
+    updateMessage(row.id, { _status: "failed" });
+  }
 }
 
 // ---------- чат ----------
@@ -313,44 +470,55 @@ async function loadPresence() {
 }
 
 async function loadReactions(ids) {
+  S.reactions = new Map();
   if (!ids.length) return;
   const { data } = await sb.from("reactions").select("*").in("message_id", ids);
-  for (const r of data ?? []) addReaction(r, false);
+  for (const r of data ?? []) setReaction(r, false);
 }
 
-function addReaction(r, redraw = true) {
-  const arr = S.reactions.get(r.message_id) ?? [];
-  if (!arr.some((x) => x.user_id === r.user_id && x.emoji === r.emoji)) arr.push(r);
-  S.reactions.set(r.message_id, arr);
-  if (redraw) redrawReactions(r.message_id);
+async function loadReads(ids) {
+  S.reads = new Map();
+  if (!isAdmin() || !ids.length) return;
+  const { data } = await sb.from("message_reads").select("message_id,user_id").in("message_id", ids);
+  for (const r of data ?? []) S.reads.set(r.message_id, [...(S.reads.get(r.message_id) ?? []), r.user_id]);
 }
 
-function removeReaction(r) {
-  const arr = (S.reactions.get(r.message_id) ?? []).filter((x) => !(x.user_id === r.user_id && x.emoji === r.emoji));
+async function markRead(msgs) {
+  const rows = msgs.filter((m) => m.sender_id !== S.me.id && !m._status).map((m) => ({ message_id: m.id, user_id: S.me.id }));
+  if (rows.length) await sb.from("message_reads").upsert(rows, { onConflict: "message_id,user_id", ignoreDuplicates: true });
+}
+
+function setReaction(r, redraw = true) {
+  const arr = (S.reactions.get(r.message_id) ?? []).filter((x) => x.user_id !== r.user_id);
+  if (r.emoji) arr.push(r);
   S.reactions.set(r.message_id, arr);
-  redrawReactions(r.message_id);
+  if (redraw) redrawFooter(r.message_id);
 }
 
 async function openChat(chat) {
   leaveChat();
   S.chat = chat;
-  S.reactions = new Map();
   const [{ data: mem }, { data: msgs }] = await Promise.all([
     sb.from("chat_members").select("user_id").eq("chat_id", chat.id),
     sb.from("messages").select("*").eq("chat_id", chat.id).order("created_at", { ascending: false }).limit(200),
     loadPresence(),
   ]);
   S.members = (mem ?? []).map((m) => m.user_id);
-  S.messages = (msgs ?? []).reverse();
-  await loadReactions(S.messages.map((m) => m.id));
+  const saved = (msgs ?? []).reverse();
+  const pending = outbox.all().filter((x) => x.row.chat_id === chat.id && !saved.some((m) => m.id === x.row.id))
+    .map((x) => ({ ...x.row, _status: "failed" }));
+  S.messages = [...saved, ...pending];
+  const ids = saved.map((m) => m.id);
+  await Promise.all([loadReactions(ids), loadReads(ids)]);
+  markRead(saved);
 
   S.channel = sb.channel(`chat-${chat.id}`)
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `chat_id=eq.${chat.id}` },
-      (p) => addMessage(p.new))
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "reactions" },
-      (p) => { if (S.messages.some((m) => m.id === p.new.message_id)) addReaction(p.new); })
-    .on("postgres_changes", { event: "DELETE", schema: "public", table: "reactions" },
-      (p) => { if (p.old?.message_id) removeReaction(p.old); })
+      (p) => { addMessage(p.new); markRead([p.new]); })
+    .on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, (p) => {
+      const r = p.eventType === "DELETE" ? { ...p.old, emoji: null } : p.new;
+      if (S.messages.some((m) => m.id === r.message_id)) setReaction(r);
+    })
     .on("postgres_changes", { event: "*", schema: "public", table: "shift_presence", filter: `chat_id=eq.${chat.id}` },
       async () => { await loadPresence(); redrawPeople(); })
     .subscribe();
@@ -360,7 +528,7 @@ async function openChat(chat) {
 }
 
 function addMessage(m) {
-  if (S.messages.some((x) => x.id === m.id)) return;
+  if (S.messages.some((x) => x.id === m.id)) return updateMessage(m.id, { ...m, _status: null });
   S.messages.push(m);
   const list = document.querySelector(".msgs");
   if (!list) return;
@@ -368,111 +536,189 @@ function addMessage(m) {
   list.scrollTop = list.scrollHeight;
 }
 
-function reactionsRow(m) {
-  const row = h("div", { class: "reacts", "data-mid": m.id });
-  fillReactions(row, m.id);
-  return row;
+function updateMessage(id, patch) {
+  const i = S.messages.findIndex((x) => x.id === id);
+  if (i < 0) return;
+  S.messages[i] = { ...S.messages[i], ...patch };
+  const old = document.querySelector(`.msg[data-id="${id}"]`);
+  if (old) old.replaceWith(messageNode(S.messages[i]));
 }
 
-function fillReactions(row, mid) {
-  const arr = S.reactions.get(mid) ?? [];
-  const counts = new Map();
-  for (const r of arr) counts.set(r.emoji, [...(counts.get(r.emoji) ?? []), r.user_id]);
-  const chips = [...counts.entries()].map(([emoji, users]) => {
-    const mine = users.includes(S.me.id);
-    return h("button", {
-      type: "button", class: `react${mine ? " mine" : ""}`, title: users.map(nameOf).join(", "),
-      onclick: () => toggleReaction(mid, emoji),
-    }, `${emoji} ${users.length}`);
-  });
-  const picker = h("div", { class: "picker", hidden: true },
-    EMOJIS.map((e) => h("button", { type: "button", class: "react", onclick: () => { picker.hidden = true; toggleReaction(mid, e); } }, e)));
-  const add = h("button", { type: "button", class: "react add", "aria-label": "Reaction",
-    onclick: () => { picker.hidden = !picker.hidden; } }, icon("smile"));
-  row.replaceChildren(...chips, add, picker);
-}
-
-function redrawReactions(mid) {
-  const row = document.querySelector(`.reacts[data-mid="${mid}"]`);
-  if (row) fillReactions(row, mid);
-}
-
-async function toggleReaction(mid, emoji) {
-  const mine = (S.reactions.get(mid) ?? []).some((r) => r.user_id === S.me.id && r.emoji === emoji);
-  const r = { message_id: mid, user_id: S.me.id, emoji };
-  if (mine) {
-    removeReaction(r);
-    await sb.from("reactions").delete().match(r);
-  } else {
-    addReaction(r);
-    const { error } = await sb.from("reactions").insert(r);
-    if (error) { removeReaction(r); toast(error.message); }
+function statusNode(m) {
+  if (m.sender_id !== S.me.id) return null;
+  if (m._status === "sending") return h("span", { class: "st", title: t("sending") }, "⏳");
+  if (m._status === "failed") {
+    return h("button", { type: "button", class: "st fail", onclick: () => { updateMessage(m.id, { _status: "sending" }); flushOutbox(); } },
+      `⚠️ ${t("failed")} · ${t("retry")}`);
   }
+  return h("span", { class: "st ok", title: t("sent") }, "✓");
+}
+
+function cachedTr(m, lang) {
+  return (m.translations ?? []).find((x) => x.lang === lang) ?? store.get(`tr:${m.id}:${lang}`);
 }
 
 function messageNode(m) {
   const mine = m.sender_id === S.me.id;
   const myLang = S.me.lang;
-  const trs = m.translations ?? [];
-  const mineTr = trs.find((x) => x.lang === myLang);
   const forMe = (m.mentions ?? []).includes(S.me.id);
-  const node = h("div", { class: `msg${mine ? " mine" : ""}${forMe ? " forme" : ""}` },
+  const tr = m.lang === myLang ? null : cachedTr(m, myLang);
+  const mainText = m.lang === myLang ? m.body : (tr?.text ?? m.body);
+  const mainLang = m.lang === myLang ? myLang : (tr ? myLang : m.lang);
+
+  const footer = h("div", { class: "foot", "data-mid": m.id });
+  const extra = h("div", { class: "extra", hidden: true });
+  const node = h("div", { class: `msg${mine ? " mine" : ""}${forMe ? " forme" : ""}`, "data-id": m.id },
     h("div", { class: "meta" },
       h("span", { class: "who" }, nameOf(m.sender_id)),
-      h("span", {}, `${day(m.created_at)} ${time(m.created_at)}`)),
-    (m.mentions ?? []).length
-      ? h("div", { class: "mention" }, `→ ${m.mentions.map(nameOf).join(", ")}`) : null,
-    part(`${m.id}-o`, `${LANG_NAMES[m.lang] ?? m.lang} · ${t("original")}`, m.body, m.lang));
-
-  if (m.lang !== myLang) {
-    node.append(h("div", { class: "sep" }));
-    node.append(mineTr
-      ? part(`${m.id}-${myLang}`, `${LANG_NAMES[myLang]} · ${t("translation")}`, mineTr.text, myLang)
-      : h("div", { class: "part" }, h("span", { class: "lbl" }, t("noTr"))));
-  }
-
-  const others = trs.filter((x) => x.lang !== myLang);
-  if (others.length && (isAdmin() || mine)) {
-    node.append(h("details", {},
-      h("summary", {}, `${t("otherLangs")} (${others.length})`),
-      others.map((x) => h("div", {},
-        part(`${m.id}-${x.lang}`, LANG_NAMES[x.lang] ?? x.lang, x.text, x.lang),
-        x.back ? h("div", { class: "check" }, `${t("check")}: «${x.back}»`) : null))));
-  }
-  node.append(reactionsRow(m));
+      (m.mentions ?? []).length ? h("span", { class: "mention" }, `→ ${m.mentions.map(nameOf).join(", ")}`) : null,
+      h("span", { class: "when" }, `${sameDay(m.created_at, new Date().toISOString()) ? "" : `${day(m.created_at)} `}${time(m.created_at)}`),
+      statusNode(m)),
+    h("div", { class: "main" },
+      h("div", { class: "txt", lang: SPEECH[mainLang] }, mainText),
+      speakBtn(`${m.id}-main`, mainText, mainLang)),
+    // оригінал дрібно, якщо читаю переклад
+    m.lang !== myLang && tr
+      ? h("div", { class: "orig", lang: SPEECH[m.lang] },
+        h("span", { class: "tag" }, LANG_SHORT[m.lang] ?? m.lang), h("span", { class: "otext" }, m.body),
+        speakBtn(`${m.id}-orig`, m.body, m.lang, true))
+      : null,
+    // перекладу моєю мовою немає — переклад на вимогу
+    m.lang !== myLang && !tr && !m._status
+      ? h("button", { type: "button", class: "trbtn", onclick: async (e) => {
+        const b = e.currentTarget;
+        b.disabled = true;
+        b.textContent = t("translating");
+        try {
+          const res = await callFn("translate", { text: m.body, source: m.lang, targets: [myLang] });
+          const x = res.translations?.[0];
+          if (x) store.set(`tr:${m.id}:${myLang}`, x);
+          updateMessage(m.id, {});
+        } catch { toast(t("trError")); b.disabled = false; b.textContent = `🌐 ${t("translate")}`; }
+      } }, `🌐 ${t("translate")}`)
+      : null,
+    footer,
+    extra);
+  fillFooter(footer, m, extra);
   return node;
 }
 
-/** Мови, на які перекладати: усі учасники чату, адміністратори й українська. */
-function targetLangs(sourceLang) {
-  const admins = Object.values(S.profiles).filter((p) => p.role === "admin").map((p) => p.lang);
-  const readers = S.members.map((id) => S.profiles[id]?.lang);
-  return [...new Set([...readers, ...admins, "uk"])].filter((l) => l && l !== sourceLang);
+function fillFooter(footer, m, extra) {
+  extra ??= footer.parentElement?.querySelector(".extra");
+  const arr = S.reactions.get(m.id) ?? [];
+  const counts = new Map();
+  for (const r of arr) counts.set(r.emoji, [...(counts.get(r.emoji) ?? []), r.user_id]);
+  const myR = arr.find((r) => r.user_id === S.me.id)?.emoji;
+  const chips = [...counts.entries()].map(([emoji, users]) => h("button", {
+    type: "button", class: `react${users.includes(S.me.id) ? " mine" : ""}`, title: users.map(nameOf).join(", "),
+    onclick: () => react(m.id, emoji),
+  }, users.length > 1 ? `${emoji} ${users.length}` : emoji));
+
+  const showExtra = (content) => {
+    if (!extra.hidden && extra.dataset.kind === content.kind) { extra.hidden = true; return; }
+    extra.dataset.kind = content.kind;
+    extra.replaceChildren(...content.nodes);
+    extra.hidden = false;
+  };
+
+  const tools = [];
+  if (!m._status) {
+    tools.push(h("button", { type: "button", class: "tool", "aria-label": "Reaction", onclick: () => showExtra({
+      kind: "react",
+      nodes: [h("div", { class: "picker" }, EMOJIS.map((e) => h("button", {
+        type: "button", class: `react${myR === e ? " mine" : ""}`, onclick: () => { extra.hidden = true; react(m.id, e); },
+      }, e)))],
+    }) }, icon("smile", 18)));
+  }
+  const trs = m.translations ?? [];
+  if ((m.sender_id === S.me.id || isAdmin()) && trs.some((x) => x.back)) {
+    tools.push(h("button", { type: "button", class: "tool", "aria-label": t("check"), onclick: () => showExtra({
+      kind: "check",
+      nodes: [h("div", { class: "lbl" }, `${t("check")}:`), ...trs.filter((x) => x.back).map((x) => h("div", { class: "check" },
+        h("b", {}, `${LANG_SHORT[x.lang] ?? x.lang}: `), x.back))],
+    }) }, icon("info", 18)));
+  }
+  if (isAdmin() && trs.length > 1) {
+    tools.push(h("button", { type: "button", class: "tool", "aria-label": t("otherLangs"), onclick: () => showExtra({
+      kind: "langs",
+      nodes: trs.filter((x) => x.lang !== S.me.lang).map((x) => h("div", { class: "orig" },
+        h("span", { class: "tag" }, LANG_SHORT[x.lang] ?? x.lang), h("span", { class: "otext" }, x.text),
+        speakBtn(`${m.id}-${x.lang}`, x.text, x.lang, true))),
+    }) }, icon("globe", 18)));
+  }
+  if (isAdmin() && !m._status) {
+    const readers = S.members.filter((id) => id !== m.sender_id && S.profiles[id]?.role !== "admin");
+    const done = (S.reads.get(m.id) ?? []).filter((id) => readers.includes(id));
+    tools.push(h("button", { type: "button", class: "tool reads", "aria-label": t("read"), onclick: () => showExtra({
+      kind: "reads",
+      nodes: readers.map((id) => h("div", { class: "lbl" }, `${done.includes(id) ? "✓✓" : "—"} ${nameOf(id)}`)),
+    }) }, icon("eye", 16), ` ${done.length}/${readers.length}`));
+  }
+  footer.replaceChildren(h("div", { class: "chips" }, chips), h("div", { class: "tools" }, tools));
 }
 
-// Люди в чаті зміни з 🟢/🔴; натиснути — згадати в повідомленні
+function redrawFooter(mid) {
+  const footer = document.querySelector(`.foot[data-mid="${mid}"]`);
+  const m = S.messages.find((x) => x.id === mid);
+  if (footer && m) fillFooter(footer, m);
+}
+
+async function react(mid, emoji) {
+  const mine = (S.reactions.get(mid) ?? []).find((r) => r.user_id === S.me.id);
+  if (mine?.emoji === emoji) {
+    setReaction({ message_id: mid, user_id: S.me.id, emoji: null });
+    await sb.from("reactions").delete().match({ message_id: mid, user_id: S.me.id });
+    return;
+  }
+  const r = { message_id: mid, user_id: S.me.id, emoji };
+  setReaction(r);
+  const { error } = await sb.from("reactions").upsert(r, { onConflict: "message_id,user_id" });
+  if (error) { toast(error.message); setReaction(mine ?? { ...r, emoji: null }); }
+}
+
+/** Мови, на які перекладати: хто зараз на зміні, кого вибрали, адміністратори й українська. */
+function targetLangs(sourceLang) {
+  const admins = Object.values(S.profiles).filter((p) => p.role === "admin").map((p) => p.lang);
+  let readers;
+  if (S.chat.kind === "shift") {
+    const green = S.members.filter(isGreen);
+    readers = [...(green.length ? green : S.members), ...S.mentions];
+  } else {
+    readers = S.members;
+  }
+  const langs = readers.map((id) => S.profiles[id]?.lang);
+  return [...new Set([...langs, ...admins, "uk"])].filter((l) => l && l !== sourceLang);
+}
+
+// Люди в чаті зміни: згорнутий рядок 🟢/🔴, розгорнути — вибрати, кому
 function peopleStrip() {
   const wrap = h("div", { class: "people" });
   fillPeople(wrap);
   return wrap;
 }
 
+let peopleOpen = false;
 function fillPeople(wrap) {
   const people = S.members
     .filter((id) => id !== S.me.id && S.profiles[id]?.role !== "admin")
     .sort((a, b) => Number(isGreen(b)) - Number(isGreen(a)) || nameOf(a).localeCompare(nameOf(b)));
-  wrap.replaceChildren(...people.map((id) => {
+  const green = people.filter(isGreen);
+  const summary = h("button", { type: "button", class: "summary", "aria-expanded": peopleOpen ? "true" : "false",
+    onclick: () => { peopleOpen = !peopleOpen; fillPeople(wrap); } },
+    h("span", { class: "dot green", "aria-hidden": "true" }), ` ${green.length} ${t("onShift")}`,
+    green.length ? `: ${green.map(nameOf).join(", ")}` : "",
+    h("span", { class: "chev" }, peopleOpen ? " ▴" : " ▾"));
+  const chips = peopleOpen ? h("div", { class: "chiprow" }, people.map((id) => {
     const picked = S.mentions.includes(id);
     return h("button", {
-      type: "button", class: `person${picked ? " picked" : ""}`,
-      "aria-pressed": picked ? "true" : "false",
+      type: "button", class: `person${picked ? " picked" : ""}`, "aria-pressed": picked ? "true" : "false",
       onclick: () => {
         S.mentions = picked ? S.mentions.filter((x) => x !== id) : [...S.mentions, id];
         redrawPeople();
-        document.getElementById("text")?.focus();
       },
     }, h("span", { class: `dot ${isGreen(id) ? "green" : "red"}`, "aria-hidden": "true" }), nameOf(id));
-  }));
+  })) : null;
+  wrap.replaceChildren(...[summary, chips].filter(Boolean));
 }
 
 function redrawPeople() {
@@ -490,16 +736,6 @@ function fillMentionChips(box) {
       onclick: () => { S.mentions = S.mentions.filter((x) => x !== id); redrawPeople(); } }, `${nameOf(id)} ✕`)));
 }
 
-async function insertMessage(row) {
-  const { data, error } = await sb.from("messages").insert(row).select().single();
-  if (error) { toast(t("sendError")); return null; }
-  addMessage(data);
-  callFn("notify", { action: "send", message_id: data.id }).catch((e) => console.warn("notify", e));
-  S.mentions = [];
-  redrawPeople();
-  return data;
-}
-
 function phraseLabel(p, lang = S.me.lang) {
   if (lang === "uk") return p.uk;
   return (p.translations ?? []).find((x) => x.lang === lang)?.text ?? p.uk;
@@ -514,10 +750,11 @@ async function sendPhrase(p) {
   const myLang = S.me.lang;
   const own = myLang === "uk" ? null : (p.translations ?? []).find((x) => x.lang === myLang);
   const lang = myLang === "uk" || !own ? "uk" : myLang;
+  const wanted = new Set(targetLangs(lang));
   const all = [{ lang: "uk", text: p.uk, back: "" }, ...(p.translations ?? [])];
-  await insertMessage({
+  await queueMessage({
     chat_id: S.chat.id, sender_id: S.me.id, mentions: S.mentions, kind: "phrase",
-    lang, body: lang === "uk" ? p.uk : own.text, translations: all.filter((x) => x.lang !== lang),
+    lang, body: lang === "uk" ? p.uk : own.text, translations: all.filter((x) => x.lang !== lang && wanted.has(x.lang)),
   });
 }
 
@@ -528,41 +765,45 @@ function renderChat() {
   const canWrite = isAdmin() || !chat.admins_only_post;
 
   const text = h("textarea", { id: "text", rows: 1, placeholder: t("typeHere"), "aria-label": t("typeHere") });
-  text.addEventListener("input", () => { text.style.height = "auto"; text.style.height = `${text.scrollHeight}px`; });
+  text.addEventListener("input", () => { text.style.height = "auto"; text.style.height = `${Math.min(text.scrollHeight, 140)}px`; });
 
   const preview = h("div", { class: "preview", hidden: true });
   const goBtn = h("button", { class: "round go", type: "button", "aria-label": t("send") }, icon("send"));
   const micBtn = h("button", { class: "round mic", type: "button", "aria-label": "Mic" }, icon("mic"));
-  const phraseBtn = h("button", { class: "round mic", type: "button", "aria-label": t("phrases") }, icon("bolt"));
+  const phraseBtn = h("button", { class: "round mic", type: "button", "aria-label": "Quick" }, icon("bolt"));
   const mentionBox = h("div", { class: "mentions", hidden: true });
   fillMentionChips(mentionBox);
 
   const phrasePanel = h("div", { class: "phrases", hidden: true });
-  phraseBtn.addEventListener("click", () => {
-    const items = myPhrases();
+  let phraseCat = "work";
+  const drawPhrases = () => {
+    const items = myPhrases().filter((p) => (p.category ?? "work") === phraseCat);
     phrasePanel.replaceChildren(
-      ...(items.length ? items.map((p) => h("button", { type: "button", class: "phrase",
-        onclick: async () => { phrasePanel.hidden = true; await sendPhrase(p); } }, phraseLabel(p)))
-        : [h("span", { class: "lbl" }, t("noPhrases"))]));
-    phrasePanel.hidden = !phrasePanel.hidden;
-  });
+      h("div", { class: "tabs" }, ["work", "break"].map((c) => h("button", {
+        type: "button", class: `tab${phraseCat === c ? " on" : ""}`, onclick: () => { phraseCat = c; drawPhrases(); },
+      }, t(c)))),
+      h("div", { class: "plist" }, items.length
+        ? items.map((p) => h("button", { type: "button", class: "phrase",
+          onclick: async () => { phrasePanel.hidden = true; await sendPhrase(p); } }, phraseLabel(p)))
+        : h("span", { class: "lbl" }, t("noPhrases"))));
+  };
+  phraseBtn.addEventListener("click", () => { drawPhrases(); phrasePanel.hidden = !phrasePanel.hidden; });
 
   let pending = null; // переклад, що чекає підтвердження
   function closePreview() { pending = null; preview.hidden = true; preview.replaceChildren(); }
   text.addEventListener("input", closePreview);
 
+  function clearText() { text.value = ""; text.style.height = "auto"; }
+
   async function doSend() {
     if (!pending) return;
-    goBtn.disabled = true;
-    const ok = await insertMessage({
-      chat_id: chat.id, sender_id: S.me.id, mentions: S.mentions, kind: "text",
-      lang: pending.source, body: pending.text, translations: pending.translations,
-    });
-    goBtn.disabled = false;
-    if (!ok) return;
+    const p = pending;
     closePreview();
-    text.value = "";
-    text.style.height = "auto";
+    clearText();
+    await queueMessage({
+      chat_id: chat.id, sender_id: S.me.id, mentions: S.mentions, kind: "text",
+      lang: p.source, body: p.text, translations: p.translations,
+    });
   }
 
   async function doTranslate() {
@@ -570,13 +811,18 @@ function renderChat() {
     if (!body) return;
     if (pending) return doSend();
     const targets = targetLangs(S.me.lang);
+    if (!targets.length) { pending = { source: S.me.lang, text: body, translations: [] }; return doSend(); }
+    if (!navigator.onLine) {
+      // без інтернету: відкладаємо разом із перекладом
+      clearText();
+      return queueMessage({ chat_id: chat.id, sender_id: S.me.id, mentions: S.mentions, kind: "text",
+        lang: S.me.lang, body, translations: [] }, { needsTranslate: true, targets });
+    }
     goBtn.disabled = true;
     preview.hidden = false;
     preview.replaceChildren(h("div", { class: "lbl" }, t("translating")));
     try {
-      pending = targets.length
-        ? await callFn("translate", { text: body, source: S.me.lang, targets })
-        : { source: S.me.lang, text: body, translations: [] };
+      pending = await callFn("translate", { text: body, source: S.me.lang, targets });
     } catch {
       closePreview();
       goBtn.disabled = false;
@@ -585,8 +831,9 @@ function renderChat() {
     goBtn.disabled = false;
     if (!pending.translations.length) return doSend();
     preview.replaceChildren(
-      ...pending.translations.map((x, i) => h("div", {},
-        part(`pv-${i}`, LANG_NAMES[x.lang] ?? x.lang, x.text, x.lang),
+      ...pending.translations.map((x, i) => h("div", { class: "pv" },
+        h("div", { class: "orig" }, h("span", { class: "tag" }, LANG_SHORT[x.lang] ?? x.lang),
+          h("span", { class: "otext" }, x.text), speakBtn(`pv-${i}`, x.text, x.lang, true)),
         h("div", { class: "check" }, `${t("check")}: «${x.back}»`))),
       h("div", { style: "display:flex;gap:8px" },
         h("button", { class: "btn light", type: "button", onclick: () => { closePreview(); text.focus(); } }, t("edit")),
@@ -614,13 +861,11 @@ function renderChat() {
     rec.start();
   });
 
-  const back = S.me.role === "supervisor" ? null : h("button", { onclick: renderChats, "aria-label": t("back") }, "←");
   app.replaceChildren(
     h("div", { class: "top" },
-      back ?? h("button", { onclick: renderChats, "aria-label": t("chats") }, "☰"),
-      h("div", { class: "grow" }, h("h1", {}, chat.name),
-        h("div", { class: "sub" }, isShift ? `🟢 ${S.members.filter(isGreen).length} ${t("onShift")}` : "")),
-      isAdmin() && isShift ? h("button", { onclick: renderPresence }, "🕘") : null),
+      h("button", { onclick: renderChats, "aria-label": t("chats") }, S.me.role === "supervisor" ? "☰" : "←"),
+      h("div", { class: "grow" }, h("h1", {}, chatName(chat))),
+      isAdmin() && isShift ? h("button", { onclick: renderPresence, "aria-label": "Хто на зміні" }, "🕘") : null),
     isShift ? peopleStrip() : null,
     list,
     canWrite
@@ -633,19 +878,24 @@ function renderChat() {
 
 // ---------- хто на зміні (адміністратор) ----------
 
-function at(base, hour, addDays = 0) {
-  const d = new Date(base);
-  d.setDate(d.getDate() + addDays);
-  d.setHours(hour, 0, 0, 0);
-  return d;
+/** Дата/година за Києвом → момент часу (працює правильно навіть на телефоні з іншим часовим поясом). */
+function kyivAt(daysFromToday, hour) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" })
+    .formatToParts(new Date()).map((p) => [p.type, p.value]));
+  const guess = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day + daysFromToday, hour));
+  const kyivHour = +new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(guess);
+  return new Date(guess.getTime() - (kyivHour - hour) * 3600 * 1000);
+}
+
+function kyivHourNow() {
+  return +new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date());
 }
 
 function shiftWindow(kind) {
-  const now = new Date();
-  const early = now.getHours() < SHIFT_START; // до 9 ранку — ще триває вчорашня ніч/доба
-  if (kind === "day") return [at(now, SHIFT_START), at(now, SHIFT_START + 12)];
-  if (kind === "night") return early ? [at(now, 21, -1), at(now, SHIFT_START)] : [at(now, 21), at(now, SHIFT_START, 1)];
-  if (kind === "full") return early ? [at(now, SHIFT_START, -1), at(now, SHIFT_START)] : [at(now, SHIFT_START), at(now, SHIFT_START, 1)];
+  const early = kyivHourNow() < SHIFT_START; // до 9 ранку — ще триває вчорашня ніч/доба
+  if (kind === "day") return [kyivAt(0, SHIFT_START), kyivAt(0, SHIFT_START + 12)];
+  if (kind === "night") return early ? [kyivAt(-1, 21), kyivAt(0, SHIFT_START)] : [kyivAt(0, 21), kyivAt(1, SHIFT_START)];
+  if (kind === "full") return early ? [kyivAt(-1, SHIFT_START), kyivAt(0, SHIFT_START)] : [kyivAt(0, SHIFT_START), kyivAt(1, SHIFT_START)];
   return null;
 }
 
@@ -684,9 +934,9 @@ function renderPresence() {
   app.replaceChildren(
     h("div", { class: "top" },
       h("button", { onclick: () => { renderChat(); }, "aria-label": "Назад" }, "←"),
-      h("div", { class: "grow" }, h("h1", {}, "Хто на зміні"), h("div", { class: "sub" }, S.chat.name))),
+      h("div", { class: "grow" }, h("h1", {}, "Хто на зміні"), h("div", { class: "sub" }, chatName(S.chat)))),
     h("div", { class: "page" },
-      h("div", { class: "card lbl" }, "День 9–21 · Ніч 21–9 · Доба 9–9. «+1 год / +2 год» — викликали допомогти зараз. «Пішов» — зняти зі зміни зараз."),
+      h("div", { class: "card lbl" }, "Тимчасово, поки немає графіка. День 9–21 · Ніч 21–9 · Доба 9–9. «+1 / +2 год» — викликали допомогти зараз. «Пішов» — зняти зі зміни зараз."),
       people.map((id) => h("div", { class: "card" },
         h("div", { style: "display:flex;align-items:center;gap:8px;margin-bottom:8px" },
           h("span", { class: `dot ${isGreen(id) ? "green" : "red"}`, "aria-hidden": "true" }),
@@ -704,20 +954,26 @@ function renderPresence() {
 // ---------- керування (адміністратор) ----------
 
 const DEFAULT_PHRASES = [
-  ["supervisor", "Ідіть за мною."],
-  ["supervisor", "Я покажу, що куди перенести."],
-  ["supervisor", "Зараз у вас перерва 10 хвилин."],
-  ["supervisor", "Зараз у вас перерва 20 хвилин."],
-  ["supervisor", "Зараз у вас перерва 30 хвилин."],
-  ["supervisor", "Зараз у вас обід 30 хвилин."],
-  ["supervisor", "Поверніться на робоче місце."],
-  ["supervisor", "Приберіть робоче місце."],
-  ["supervisor", "Добре, дякую."],
-  ["worker", "Я йду на перерву."],
-  ["worker", "Я повернувся."],
-  ["worker", "Я не зрозумів, поясніть, будь ласка."],
-  ["worker", "Робота зроблена."],
-  ["worker", "Потрібна допомога."],
+  ["supervisor", "work", "Ідіть за мною."],
+  ["supervisor", "work", "Я покажу, що куди перенести."],
+  ["supervisor", "work", "Допоможіть, будь ласка, тут."],
+  ["supervisor", "work", "Поверніться на робоче місце."],
+  ["supervisor", "work", "Приберіть робоче місце."],
+  ["supervisor", "work", "Помийте обладнання."],
+  ["supervisor", "work", "Добре, дякую."],
+  ["supervisor", "work", "Роботу зроблено добре."],
+  ["supervisor", "break", "Зараз у вас перерва 10 хвилин."],
+  ["supervisor", "break", "Зараз у вас перерва 20 хвилин."],
+  ["supervisor", "break", "Зараз у вас перерва 30 хвилин."],
+  ["supervisor", "break", "Зараз у вас обід 30 хвилин."],
+  ["supervisor", "break", "Перерва закінчилась, повертайтеся до роботи."],
+  ["worker", "work", "Робота зроблена."],
+  ["worker", "work", "Я не зрозумів, поясніть, будь ласка."],
+  ["worker", "work", "Потрібна допомога."],
+  ["worker", "work", "Щось зламалося."],
+  ["worker", "break", "Можна мені перерву?"],
+  ["worker", "break", "Я йду на перерву."],
+  ["worker", "break", "Я повернувся."],
 ];
 const PHRASE_LANGS = ["ta", "ml", "en", "hi"];
 
@@ -766,7 +1022,7 @@ async function renderAdmin() {
   f.role.id = "nRole";
   const createForm = h("form", { class: "card form" },
     h("strong", {}, "Новий акаунт"),
-    h("label", { for: "nName" }, "Ім'я, як показувати в чаті", f.name),
+    h("label", { for: "nName" }, "Ім'я, як показувати в чаті (завскладам — просто ім'я: Люда)", f.name),
     h("label", { for: "nLogin" }, "Логін (латиницею, без пробілів)", f.login),
     h("label", { for: "nPass" }, "Пароль (мін. 6 символів)", f.pass),
     h("label", { for: "nLang" }, "Мова перекладу", f.lang),
@@ -784,12 +1040,24 @@ async function renderAdmin() {
     } catch (err) { toast(err.message); }
   });
 
-  // Чати
+  // Чати змін: один на кожного завсклада
   const isMember = (c, p) => (members ?? []).some((m) => m.chat_id === c.id && m.user_id === p.id);
-  const chatCards = (chats ?? []).map((c) => h("div", { class: "card" },
-    h("div", { style: "display:flex;gap:8px;align-items:center" },
-      h("strong", { style: "flex:1" }, c.name),
-      h("span", { class: "lbl" }, c.kind === "shift" ? `зміна · ${nameOf(c.supervisor_id)}` : (c.admins_only_post ? "тема · пишуть адміни" : "тема"))),
+  const shiftChats = (chats ?? []).filter((c) => c.kind === "shift");
+  const noChat = supervisors.filter((s) => !shiftChats.some((c) => c.supervisor_id === s.id));
+  const makeShiftChat = async (s) => {
+    const nm = s.display_name.replace(/^завсклад\s+/i, "").trim();
+    const { data: chat, error } = await sb.from("chats").insert({
+      name: `Завсклад ${nm}`, name_en: `Supervisor ${latin(nm)}`, kind: "shift", supervisor_id: s.id, sort: 40,
+    }).select().single();
+    if (error) return toast(error.message);
+    const ids = [...workers.map((p) => p.id), s.id];
+    await sb.from("chat_members").insert(ids.map((user_id) => ({ chat_id: chat.id, user_id })));
+    toast(`Створено: ${chat.name}`);
+    renderAdmin();
+  };
+
+  const chatCards = (chats ?? []).map((c) => h("details", { class: "card" },
+    h("summary", {}, h("strong", {}, c.name), h("span", { class: "lbl" }, ` · ${c.name_en ?? ""}`)),
     h("div", { class: "members" }, people.filter((p) => p.role !== "admin").map((p) => {
       const cb = h("input", { type: "checkbox", id: `m-${c.id}-${p.id}`, checked: isMember(c, p) });
       cb.addEventListener("change", async () => {
@@ -807,66 +1075,43 @@ async function renderAdmin() {
       renderAdmin();
     } }, "Додати всіх працівників")));
 
-  const cName = h("input", { id: "cName", required: true, placeholder: "Зміна Люди / Поломки" });
-  const cKind = h("select", { id: "cKind" }, h("option", { value: "topic" }, "Тема"), h("option", { value: "shift" }, "Зміна завсклада"));
-  const cSup = h("select", { id: "cSup" }, h("option", { value: "" }, "—"),
-    supervisors.map((p) => h("option", { value: p.id }, p.display_name)));
-  const cOnly = h("input", { type: "checkbox", id: "cOnly" });
-  const chatForm = h("form", { class: "card form" },
-    h("strong", {}, "Новий чат"),
-    h("label", { for: "cName" }, "Назва", cName),
-    h("label", { for: "cKind" }, "Тип", cKind),
-    h("label", { for: "cSup" }, "Завсклад (для чату зміни)", cSup),
-    h("label", { for: "cOnly", style: "flex-direction:row;align-items:center;gap:8px" }, cOnly, "Пишуть тільки адміністратори (Інформація)"),
-    h("button", { class: "btn", type: "submit" }, "Створити"));
-  chatForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const shift = cKind.value === "shift";
-    if (shift && !cSup.value) return toast("Виберіть завсклада");
-    const { data: chat, error } = await sb.from("chats").insert({
-      name: cName.value.trim(), kind: cKind.value, supervisor_id: shift ? cSup.value : null,
-      admins_only_post: cOnly.checked, sort: shift ? 0 : 10,
-    }).select().single();
-    if (error) return toast(error.message);
-    const ids = new Set(workers.map((p) => p.id));
-    if (shift) ids.add(cSup.value);
-    if (ids.size) await sb.from("chat_members").insert([...ids].map((user_id) => ({ chat_id: chat.id, user_id })));
-    toast("Чат створено");
-    renderAdmin();
-  });
-
   // Готові фрази
   const AUD = { supervisor: "для завскладів", worker: "для працівників", all: "для всіх" };
-  const phraseCards = S.phrases.map((p) => h("div", { class: "card" },
-    h("div", { style: "display:flex;gap:8px;align-items:flex-start" },
-      h("div", { style: "flex:1" }, h("strong", {}, p.uk), h("div", { class: "lbl" }, AUD[p.audience])),
+  const CAT = { work: "Робота", break: "Перерва" };
+  const phraseCards = S.phrases.map((p) => h("details", { class: "card" },
+    h("summary", {}, h("strong", {}, p.uk), h("span", { class: "lbl" }, ` · ${AUD[p.audience]} · ${CAT[p.category ?? "work"]}`)),
+    (p.translations ?? []).map((x) => h("div", { style: "margin-top:6px" },
+      h("div", { class: "orig" }, h("span", { class: "tag" }, LANG_SHORT[x.lang] ?? x.lang), h("span", { class: "otext" }, x.text),
+        speakBtn(`ph-${p.id}-${x.lang}`, x.text, x.lang, true)),
+      h("div", { class: "check" }, `Як зрозуміють: «${x.back}»`))),
+    h("div", { class: "btnrow", style: "margin-top:8px" },
+      h("select", { onchange: async (e) => { await sb.from("phrases").update({ category: e.target.value }).eq("id", p.id); toast("Збережено"); } },
+        Object.entries(CAT).map(([k, v]) => h("option", { value: k, selected: k === (p.category ?? "work") }, v))),
       h("button", { class: "btn light small", onclick: async () => {
         if (!confirm(`Видалити фразу «${p.uk}»?`)) return;
         await sb.from("phrases").delete().eq("id", p.id);
         renderAdmin();
-      } }, "Видалити")),
-    h("details", {}, h("summary", {}, "Переклади й перевірка"),
-      (p.translations ?? []).map((x) => h("div", { style: "margin-top:6px" },
-        part(`ph-${p.id}-${x.lang}`, LANG_NAMES[x.lang] ?? x.lang, x.text, x.lang),
-        h("div", { class: "check" }, `Як зрозуміють: «${x.back}»`))))));
+      } }, "Видалити"))));
 
   const phText = h("textarea", { id: "phText", rows: 2, placeholder: "Наприклад: Перенесіть ящики на склад." });
   const phAud = h("select", { id: "phAud" }, Object.entries(AUD).map(([k, v]) => h("option", { value: k }, v)));
+  const phCat = h("select", { id: "phCat" }, Object.entries(CAT).map(([k, v]) => h("option", { value: k }, v)));
   const phPreview = h("div", { class: "preview", hidden: true });
+  const phSubmit = h("button", { class: "btn", type: "submit" }, "Перекласти й перевірити");
   const phForm = h("form", { class: "card form" },
     h("strong", {}, "Нова фраза"),
     h("label", { for: "phText" }, "Текст українською", phText),
     h("label", { for: "phAud" }, "Для кого", phAud),
-    phPreview,
-    h("button", { class: "btn", type: "submit" }, "Перекласти й перевірити"));
+    h("label", { for: "phCat" }, "Категорія", phCat),
+    phPreview, phSubmit);
   let phPending = null;
-  phText.addEventListener("input", () => { phPending = null; phPreview.hidden = true; });
+  phText.addEventListener("input", () => { phPending = null; phPreview.hidden = true; phSubmit.textContent = "Перекласти й перевірити"; });
   phForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const uk = phText.value.trim();
     if (!uk) return;
     if (phPending) {
-      const { error } = await sb.from("phrases").insert({ uk, audience: phAud.value, translations: phPending, sort: S.phrases.length });
+      const { error } = await sb.from("phrases").insert({ uk, audience: phAud.value, category: phCat.value, translations: phPending, sort: S.phrases.length });
       if (error) return toast(error.message);
       toast("Фразу збережено");
       return renderAdmin();
@@ -875,26 +1120,27 @@ async function renderAdmin() {
     phPreview.replaceChildren(h("div", { class: "lbl" }, "Перекладаю…"));
     try { phPending = await translatePhrase(uk); } catch { phPreview.hidden = true; return toast("Не вдалося перекласти"); }
     phPreview.replaceChildren(
-      ...phPending.map((x) => h("div", {}, part(`np-${x.lang}`, LANG_NAMES[x.lang], x.text, x.lang),
+      ...phPending.map((x) => h("div", { class: "pv" },
+        h("div", { class: "orig" }, h("span", { class: "tag" }, LANG_SHORT[x.lang]), h("span", { class: "otext" }, x.text)),
         h("div", { class: "check" }, `Як зрозуміють: «${x.back}»`))),
       h("div", { class: "lbl" }, "Якщо все правильно — натисніть кнопку ще раз, щоб зберегти."));
-    phForm.querySelector("button[type=submit]").textContent = "Зберегти фразу";
+    phSubmit.textContent = "Зберегти фразу";
   });
 
-  const seedBtn = h("button", { class: "btn light", type: "button", onclick: async () => {
+  const have = new Set(S.phrases.map((p) => p.uk));
+  const todo = DEFAULT_PHRASES.filter(([, , uk]) => !have.has(uk));
+  const seedBtn = todo.length ? h("button", { class: "btn light", type: "button", onclick: async () => {
     seedBtn.disabled = true;
-    const have = new Set(S.phrases.map((p) => p.uk));
-    const todo = DEFAULT_PHRASES.filter(([, uk]) => !have.has(uk));
     let i = 0;
-    for (const [audience, uk] of todo) {
+    for (const [audience, category, uk] of todo) {
       seedBtn.textContent = `Перекладаю ${++i} з ${todo.length}…`;
       try {
         const translations = await translatePhrase(uk);
-        await sb.from("phrases").insert({ uk, audience, translations, sort: S.phrases.length + i });
+        await sb.from("phrases").insert({ uk, audience, category, translations, sort: S.phrases.length + i });
       } catch { toast(`Не вдалося: ${uk}`); }
     }
     renderAdmin();
-  } }, "Додати стандартні фрази");
+  } }, `Додати рекомендовані фрази (${todo.length})`) : null;
 
   app.replaceChildren(
     h("div", { class: "top" },
@@ -906,11 +1152,15 @@ async function renderAdmin() {
         h("thead", {}, h("tr", {}, h("th", {}, "Ім'я"), h("th", {}, "Мова й роль"), h("th", {}, ""))),
         h("tbody", {}, peopleRows))),
       createForm,
-      h("h2", {}, "Чати й учасники"),
-      chatForm,
+      h("h2", {}, "Чати завскладів"),
+      noChat.length
+        ? h("div", { class: "card form" }, h("div", { class: "lbl" }, "Для цих завскладів ще немає чату зміни:"),
+          noChat.map((s) => h("button", { class: "btn light", type: "button", onclick: () => makeShiftChat(s) }, `Створити чат: ${s.display_name}`)))
+        : h("div", { class: "lbl" }, "У кожного завсклада є свій чат."),
+      h("h2", {}, "Усі чати й учасники"),
       chatCards,
       h("h2", {}, "Готові фрази"),
-      S.phrases.length < DEFAULT_PHRASES.length ? seedBtn : null,
+      seedBtn,
       phForm,
       phraseCards));
 }
