@@ -78,3 +78,7 @@ create policy messages_send on public.messages for insert to authenticated
 
 -- Нові повідомлення приходять у чат миттєво
 alter publication supabase_realtime add table public.messages;
+
+-- Доступ для тих, хто увійшов (що саме можна — вирішують правила вище)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.profiles, public.chats, public.chat_members, public.messages to authenticated;

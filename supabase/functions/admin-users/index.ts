@@ -18,10 +18,22 @@ function json(data: unknown, status = 200) {
   });
 }
 
+function serviceKey(): string {
+  // Старі проєкти: SUPABASE_SERVICE_ROLE_KEY; нові: SUPABASE_SECRET_KEYS = {"default":"sb_secret_..."}
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legacy) return legacy;
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    return keys.default ?? Object.values(keys)[0] as string;
+  } catch {
+    return "";
+  }
+}
+
 function adminClient(): SupabaseClient {
   return createClient(
     Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    serviceKey(),
     { auth: { persistSession: false } },
   );
 }
