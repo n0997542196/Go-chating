@@ -46,7 +46,9 @@ const S = {
 
 const t = (k) => (S.me?.lang === "uk" ? TXT.uk : TXT.en)[k] ?? k;
 const isAdmin = () => S.me?.role === "admin";
-const app = document.getElementById("app");
+const appEl = document.getElementById("app");
+// replaceChildren без порожніх місць (null/false не мають з'являтися як текст)
+const app = { replaceChildren: (...kids) => appEl.replaceChildren(...kids.flat().filter((k) => k != null && k !== false)) };
 
 // ---------- маленькі помічники ----------
 
