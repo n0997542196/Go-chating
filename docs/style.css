@@ -205,3 +205,17 @@ details.card summary { min-height: 32px; }
 .viewas { position: sticky; top: 0; z-index: 5; background: #6B4A00; color: #fff; font-size: 13px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .viewas button { border: 0; border-radius: 8px; background: rgba(255,255,255,.2); color: #fff; min-height: 32px; padding: 0 10px; }
 a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* --- перерви й ранній уход --- */
+.brkslot { padding: 8px 10px; background: #E6F4EA; border-bottom: 1px solid #BFE3CB; display: flex; flex-direction: column; gap: 8px; }
+.brkslot.lateb { background: #FDECEC; border-color: #F3C4C4; }
+.brk { display: flex; flex-direction: column; gap: 8px; }
+.brklabel { font-size: 20px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; color: #1B5E33; }
+.lateb .brklabel { color: var(--err); }
+.backbtn { min-height: 52px; font-size: 18px; background: #1E9E4A; }
+.leavebtn { border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 12px; min-height: 44px; font-size: 15px; }
+.reason { min-height: 48px; border: 1px solid var(--line); border-radius: 12px; background: #F8F7F3; font-size: 16px; text-align: left; padding: 0 14px; }
+.reason.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+.reqbar { border: 0; background: #FFF4D6; color: #6B4A00; font-weight: 600; min-height: 44px; padding: 8px 12px; text-align: left; }
+.reqcard { border: 2px solid #E8A33A; }
+.shiftline.alert { background: #C62828; color: #fff; font-weight: 600; }

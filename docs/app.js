@@ -31,6 +31,10 @@ const TXT = {
     retry: "Повторити", queued: "Немає інтернету — надішлеться, коли з'явиться зв'язок", read: "прочитали",
     myShift: "Моя зміна", now: "зараз", until: "до", inTime: "через", noShift: "Змін найближчим часом немає",
     h: "год", m: "хв", original: "оригінал",
+    backBtn: "✅ Я на робочому місці", onBreak: "☕ Перерва", left: "залишилось", late: "⏰ Запізнення",
+    leaveEarly: "🏠 Мені треба піти раніше", leaveTitle: "Чому треба піти раніше?", sick: "Мені погано", pain: "Болить",
+    family: "Сімейні причини", other: "Інше", comment: "Коментар (можна голосом через клавіатуру)",
+    sendReq: "Надіслати завскладу", reqSent: "Завсклад отримав ваше прохання", backOk: "Добре! Ви на робочому місці",
   },
   en: {
     signOut: "Exit", chats: "Chats", admin: "Admin", back: "Back", typeHere: "Type or speak…",
@@ -47,14 +51,19 @@ const TXT = {
     retry: "Retry", queued: "No internet — it will be sent when the connection is back", read: "read",
     myShift: "My shift", now: "now", until: "until", inTime: "in", noShift: "No shift soon",
     h: "h", m: "min", original: "original",
+    backBtn: "✅ I am at my workplace", onBreak: "☕ Break", left: "left", late: "⏰ Late",
+    leaveEarly: "🏠 I need to leave early", leaveTitle: "Why do you need to leave early?", sick: "I feel sick", pain: "I have pain",
+    family: "Family problem", other: "Other", comment: "Comment (you can use the keyboard microphone)",
+    sendReq: "Send to supervisor", reqSent: "Your supervisor got your request", backOk: "Good! You are at your workplace",
   },
 };
 
 const S = {
   me: null, profiles: {}, chat: null, members: [], messages: [], reactions: new Map(), reads: new Map(),
   presence: [], phrases: [], mentions: [], channel: null, timer: null, speakingId: null, firstOpen: true,
-  myPresence: [], real: null,
+  myPresence: [], real: null, myBreaks: [], breaks: [], events: [], meChannel: null,
 };
+const REASONS = { sick: "I feel sick", pain: "I have pain", family: "Family problem", other: "Other reason" };
 
 const t = (k) => (S.me?.lang === "uk" ? TXT.uk : TXT.en)[k] ?? k;
 const isAdmin = () => S.me?.role === "admin";
@@ -243,6 +252,104 @@ async function loadMyPresence() {
   S.myPresence = data ?? [];
 }
 
+async function loadMyBreaks() {
+  const { data } = await sb.from("breaks").select("*").eq("user_id", S.me.id).eq("status", "on_break").order("starts_at");
+  S.myBreaks = data ?? [];
+}
+
+// ---------- моя перерва й ранній уход (працівник) ----------
+
+const mmss = (ms) => {
+  const sec = Math.max(0, Math.round(ms / 1000));
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+};
+
+function breakSlot() {
+  const slot = h("div", { class: "brkslot" });
+  fillBreakSlot(slot);
+  return slot;
+}
+
+function refreshBreakSlots() { document.querySelectorAll(".brkslot").forEach(fillBreakSlot); }
+
+function fillBreakSlot(slot) {
+  clearInterval(slot._timer);
+  const b = S.myBreaks[S.myBreaks.length - 1];
+  const now = Date.now();
+  const cur = S.myPresence.find((p) => Date.parse(p.starts_at) <= now && Date.parse(p.ends_at) > now);
+  const kids = [];
+  if (b) {
+    const label = h("div", { class: "brklabel" });
+    const tick = () => {
+      if (!label.isConnected && slot._started) return clearInterval(slot._timer);
+      const left = Date.parse(b.planned_end) - Date.now();
+      label.textContent = left > 0 ? `${t("onBreak")} · ${mmss(left)} ${t("left")}` : `${t("late")} · +${dur(-left)}`;
+      slot.classList.toggle("lateb", left <= 0);
+    };
+    slot._started = false;
+    tick();
+    slot._started = true;
+    slot._timer = setInterval(tick, 1000);
+    kids.push(h("div", { class: "brk" }, label,
+      h("button", { type: "button", class: "btn backbtn", onclick: () => imBack(b) }, t("backBtn"))));
+  } else {
+    slot.classList.remove("lateb");
+  }
+  if (S.me.role === "worker" && cur && !b) {
+    kids.push(h("button", { type: "button", class: "leavebtn", onclick: () => renderLeave(cur) }, t("leaveEarly")));
+  }
+  slot.hidden = !kids.length;
+  slot.replaceChildren(...kids);
+}
+
+async function imBack(b) {
+  const { error } = await sb.from("breaks").update({ status: "back", back_at: new Date().toISOString() }).eq("id", b.id);
+  if (error) return toast(error.message);
+  S.myBreaks = S.myBreaks.filter((x) => x.id !== b.id);
+  refreshBreakSlots();
+  toast(t("backOk"));
+}
+
+function renderLeave(presence) {
+  let reason = null;
+  const comment = h("textarea", { id: "lvComment", rows: 3 });
+  const send = h("button", { class: "btn", type: "button", disabled: true }, t("sendReq"));
+  const pick = (k) => {
+    reason = k;
+    document.querySelectorAll(".reason").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
+    send.disabled = false;
+  };
+  send.addEventListener("click", async () => {
+    send.disabled = true;
+    await sendLeaveRequest(presence.chat_id, reason, comment.value.trim());
+  });
+  app.replaceChildren(
+    h("div", { class: "top" },
+      h("button", { onclick: renderChats, "aria-label": t("back") }, "←"),
+      h("div", { class: "grow" }, h("h1", {}, t("leaveEarly")))),
+    h("div", { class: "page" },
+      h("h2", {}, t("leaveTitle")),
+      h("div", { class: "card form" },
+        ["sick", "pain", "family", "other"].map((k) => h("button", { type: "button", class: "reason", "data-k": k, onclick: () => pick(k) }, t(k))),
+        h("label", { for: "lvComment" }, t("comment"), comment),
+        send)));
+}
+
+async function sendLeaveRequest(chatId, reasonKey, comment) {
+  const reasonText = `${REASONS[reasonKey]}${comment ? ` — ${comment}` : ""}`;
+  const { data: ev, error } = await sb.from("shift_events")
+    .insert({ chat_id: chatId, user_id: S.me.id, kind: "leave_request", reason: reasonText, created_by: S.real?.id ?? S.me.id })
+    .select().single();
+  if (error) return toast(error.message);
+  callFn("notify", { action: "event", event_id: ev.id }).catch(() => {});
+  const { data: chat } = await sb.from("chats").select("*").eq("id", chatId).single();
+  await openChat(chat);
+  const body = `🏠 I need to leave the shift early. Reason: ${REASONS[reasonKey]}.${comment ? ` ${comment}` : ""}`;
+  await queueMessage({ chat_id: chatId, sender_id: S.me.id, mentions: chat.supervisor_id ? [chat.supervisor_id] : [],
+    kind: "text", lang: "en", body, translations: [] }, { needsTranslate: true, targets: targetLangs("en") });
+  toast(t("reqSent"));
+}
+
 async function start() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return renderLogin();
@@ -260,7 +367,12 @@ async function start() {
     return;
   }
   document.documentElement.lang = SPEECH[S.me.lang] ?? "en";
-  await Promise.all([loadPhrases(), loadMyPresence()]);
+  await Promise.all([loadPhrases(), loadMyPresence(), loadMyBreaks()]);
+  if (S.meChannel) sb.removeChannel(S.meChannel);
+  S.meChannel = sb.channel(`me-${S.me.id}`)
+    .on("postgres_changes", { event: "*", schema: "public", table: "breaks", filter: `user_id=eq.${S.me.id}` },
+      async () => { await loadMyBreaks(); refreshBreakSlots(); })
+    .subscribe();
   flushOutbox();
   renderChats();
 }
@@ -345,6 +457,25 @@ function shiftLine() {
   return S.me.role === "worker" ? t("noShift") : "";
 }
 
+/** Тривоги для адміністратора й завсклада: хто не повернувся з перерви, хто йде раніше. */
+async function alertLines(chats) {
+  if (S.me.role === "worker") return [];
+  const since = new Date(Date.now() - 18 * 3600 * 1000).toISOString();
+  const lateIso = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+  const [{ data: late }, { data: evs }] = await Promise.all([
+    sb.from("breaks").select("*").eq("status", "on_break").lte("planned_end", lateIso),
+    sb.from("shift_events").select("*").gte("created_at", since).order("created_at", { ascending: false }),
+  ]);
+  const cn = (id) => { const c = chats.find((x) => x.id === id); return c ? chatName(c) : ""; };
+  const lines = (late ?? []).map((b) => `⚠️ ${nameOf(b.user_id)}: не повернувся з перерви (+${dur(Date.now() - Date.parse(b.planned_end))}) · ${cn(b.chat_id)}`);
+  const L = { leave_request: "🏠 просить піти", early_leave: "🏠 відпущено додому", not_returned: "⚠️ не повернувся", complaint: "⚠️ скарга" };
+  for (const e of evs ?? []) {
+    if (e.kind === "leave_request" && e.handled) continue;
+    lines.push(`${L[e.kind]}: ${nameOf(e.user_id)} ${time(e.created_at)}${e.reason ? ` — ${e.reason}` : ""} · ${cn(e.chat_id)}`);
+  }
+  return lines.map((x) => ({ alert: true, text: x }));
+}
+
 /** Для адміністратора й завскладу: чия зараз зміна і хто на зміні. */
 function todayLines(chats, pres) {
   if (S.me.role === "worker") return [];
@@ -376,7 +507,9 @@ function board(extraLines = []) {
   return h("div", { class: "board" },
     h("div", { class: "boardrow" }, clock, wx),
     line,
-    extraLines.map((x) => h("div", { class: "shiftline" }, x)));
+    extraLines.map((x) => (typeof x === "string"
+      ? h("div", { class: "shiftline" }, x)
+      : h("div", { class: "shiftline alert" }, x.text))));
 }
 
 // ---------- список чатів ----------
@@ -414,7 +547,8 @@ async function renderChats() {
       h("div", { class: "grow" }, h("h1", {}, S.me.display_name), h("div", { class: "sub" }, LANG_NAMES[S.me.lang])),
       isAdmin() ? h("button", { onclick: renderAdmin }, t("admin")) : null,
       h("button", { onclick: signOut }, t("signOut"))),
-    board(todayLines(list, pres ?? [])),
+    board([...todayLines(list, pres ?? []), ...(await alertLines(list))]),
+    breakSlot(),
     h("div", { class: "page chatlist" },
       pushBar(),
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
@@ -498,6 +632,28 @@ function leaveChat() {
   window.speechSynthesis?.cancel();
 }
 
+async function loadBreaks() {
+  const since = new Date(Date.now() - 12 * 3600 * 1000).toISOString();
+  const [{ data: br }, { data: ev }] = await Promise.all([
+    sb.from("breaks").select("*").eq("chat_id", S.chat.id).gte("starts_at", since),
+    canManagePresence()
+      ? sb.from("shift_events").select("*").eq("chat_id", S.chat.id).eq("kind", "leave_request").eq("handled", false)
+      : Promise.resolve({ data: [] }),
+  ]);
+  S.breaks = br ?? [];
+  S.events = ev ?? [];
+}
+
+const openBreak = (uid) => S.breaks.filter((b) => b.user_id === uid && b.status === "on_break")
+  .sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at))[0];
+
+function breakTag(uid) {
+  const b = openBreak(uid);
+  if (!b) return "";
+  const left = Date.parse(b.planned_end) - Date.now();
+  return left > 0 ? ` ☕${Math.ceil(left / 60000)}′` : ` ⏰+${Math.floor(-left / 60000)}′`;
+}
+
 async function loadPresence() {
   const since = new Date(Date.now() - 36 * 3600 * 1000).toISOString();
   const { data } = await sb.from("shift_presence").select("*").eq("chat_id", S.chat.id).gt("ends_at", since);
@@ -538,6 +694,7 @@ async function openChat(chat) {
     sb.from("messages").select("*").eq("chat_id", chat.id).order("created_at", { ascending: false }).limit(200),
     loadPresence(),
   ]);
+  await loadBreaks();
   S.members = (mem ?? []).map((m) => m.user_id);
   const saved = (msgs ?? []).reverse();
   const pending = outbox.all().filter((x) => x.row.chat_id === chat.id && !saved.some((m) => m.id === x.row.id))
@@ -556,6 +713,10 @@ async function openChat(chat) {
     })
     .on("postgres_changes", { event: "*", schema: "public", table: "shift_presence", filter: `chat_id=eq.${chat.id}` },
       async () => { await loadPresence(); redrawPeople(); })
+    .on("postgres_changes", { event: "*", schema: "public", table: "breaks", filter: `chat_id=eq.${chat.id}` },
+      async () => { await loadBreaks(); redrawPeople(); })
+    .on("postgres_changes", { event: "*", schema: "public", table: "shift_events", filter: `chat_id=eq.${chat.id}` },
+      async () => { await loadBreaks(); redrawPeople(); })
     .subscribe();
 
   S.timer = setInterval(redrawPeople, 60 * 1000); // хтось закінчив зміну — стає червоним
@@ -742,7 +903,7 @@ function fillPeople(wrap) {
   const summary = h("button", { type: "button", class: "summary", "aria-expanded": peopleOpen ? "true" : "false",
     onclick: () => { peopleOpen = !peopleOpen; fillPeople(wrap); } },
     h("span", { class: "dot green", "aria-hidden": "true" }), ` ${green.length} ${t("onShift")}`,
-    green.length ? `: ${green.map(nameOf).join(", ")}` : "",
+    green.length ? `: ${green.map((id) => nameOf(id) + breakTag(id)).join(", ")}` : "",
     h("span", { class: "chev" }, peopleOpen ? " ▴" : " ▾"));
   const chips = peopleOpen ? h("div", { class: "chiprow" }, people.map((id) => {
     const picked = S.mentions.includes(id);
@@ -752,7 +913,7 @@ function fillPeople(wrap) {
         S.mentions = picked ? S.mentions.filter((x) => x !== id) : [...S.mentions, id];
         redrawPeople();
       },
-    }, h("span", { class: `dot ${isGreen(id) ? "green" : "red"}`, "aria-hidden": "true" }), nameOf(id));
+    }, h("span", { class: `dot ${isGreen(id) ? "green" : "red"}`, "aria-hidden": "true" }), nameOf(id), breakTag(id));
   })) : null;
   wrap.replaceChildren(...[summary, chips].filter(Boolean));
 }
@@ -782,7 +943,31 @@ function myPhrases() {
   return S.phrases.filter((p) => role === "admin" || p.audience === "all" || p.audience === role);
 }
 
+async function startBreaks(minutes, who) {
+  const ids = who.length ? who : S.members.filter((id) => isGreen(id) && S.profiles[id]?.role === "worker");
+  if (!ids.length) return;
+  const now = Date.now();
+  const rows = ids.map((user_id) => ({
+    chat_id: S.chat.id, user_id, starts_at: new Date(now).toISOString(),
+    planned_end: new Date(now + minutes * 60000).toISOString(), created_by: S.real?.id ?? S.me.id,
+  }));
+  const { error } = await sb.from("breaks").insert(rows);
+  if (error) toast(error.message);
+  await loadBreaks();
+  redrawPeople();
+}
+
+async function endBreaksNow() {
+  await sb.from("breaks").update({ planned_end: new Date().toISOString() })
+    .eq("chat_id", S.chat.id).eq("status", "on_break").gt("planned_end", new Date().toISOString());
+  await loadBreaks();
+  redrawPeople();
+}
+
 async function sendPhrase(p) {
+  const who = [...S.mentions];
+  if (canManagePresence() && p.break_minutes) startBreaks(p.break_minutes, who);
+  if (canManagePresence() && p.ends_break) endBreaksNow();
   const myLang = S.me.lang;
   const own = myLang === "uk" ? null : (p.translations ?? []).find((x) => x.lang === myLang);
   const lang = myLang === "uk" || !own ? "uk" : myLang;
@@ -902,7 +1087,11 @@ function renderChat() {
       h("button", { onclick: renderChats, "aria-label": t("chats") }, S.me.role === "supervisor" ? "☰" : "←"),
       h("div", { class: "grow" }, h("h1", {}, chatName(chat))),
       canManagePresence() ? h("button", { onclick: renderPresence, "aria-label": "Хто на зміні" }, "🕘") : null),
+    breakSlot(),
     isShift ? peopleStrip() : null,
+    canManagePresence() && S.events.length
+      ? h("button", { type: "button", class: "reqbar", onclick: renderPresence }, `🏠 ${S.events.length}: ${S.events.map((e) => nameOf(e.user_id)).join(", ")} — просить піти раніше`)
+      : null,
     list,
     canWrite
       ? h("div", { class: "compose" },
@@ -960,13 +1149,57 @@ async function setPresence(uid, kind, hours = 0, startAt = null) {
   renderPresence();
 }
 
-async function endPresence(uid) {
+async function endPresence(uid, rerender = true) {
   const now = new Date().toISOString();
   await sb.from("shift_presence").delete().eq("chat_id", S.chat.id).eq("user_id", uid).gt("starts_at", now);
   await sb.from("shift_presence").update({ ends_at: now })
     .eq("chat_id", S.chat.id).eq("user_id", uid).lte("starts_at", now).gt("ends_at", now);
   await loadPresence();
+  if (rerender) renderPresence();
+}
+
+async function addEvent(uid, kind, reason, handled = true) {
+  const { data: ev, error } = await sb.from("shift_events")
+    .insert({ chat_id: S.chat.id, user_id: uid, kind, reason: reason || null, handled, created_by: S.real?.id ?? S.me.id })
+    .select().single();
+  if (error) return toast(error.message);
+  callFn("notify", { action: "event", event_id: ev.id }).catch(() => {});
+}
+
+/** Відпустити додому зараз (завсклад або адміністратор) */
+async function releaseHome(uid, reason, request = null) {
+  await endPresence(uid, false);
+  await sb.from("breaks").update({ status: "back", back_at: new Date().toISOString() })
+    .eq("chat_id", S.chat.id).eq("user_id", uid).eq("status", "on_break");
+  if (request) await sb.from("shift_events").update({ handled: true }).eq("id", request.id);
+  await addEvent(uid, "early_leave", reason || request?.reason);
+  await loadBreaks();
+  toast(`${nameOf(uid)}: відпущено додому`);
   renderPresence();
+}
+
+async function markBack(b) {
+  await sb.from("breaks").update({ status: "back", back_at: b.back_at ?? new Date().toISOString() }).eq("id", b.id);
+  await loadBreaks();
+  renderPresence();
+}
+
+async function markNotReturned(uid, b) {
+  const reason = prompt(`${nameOf(uid)}: не повернувся з перерви. Коментар (необов'язково):`, "");
+  if (reason === null) return;
+  if (b) await sb.from("breaks").update({ status: "not_returned", note: reason || null }).eq("id", b.id);
+  await addEvent(uid, "not_returned", reason);
+  await loadBreaks();
+  renderPresence();
+}
+
+function breakText(uid) {
+  const b = S.breaks.filter((x) => x.user_id === uid).sort((a, c) => Date.parse(c.starts_at) - Date.parse(a.starts_at))[0];
+  if (!b) return null;
+  const left = Date.parse(b.planned_end) - Date.now();
+  if (b.status === "on_break") return left > 0 ? `☕ перерва до ${time(b.planned_end)}` : `⏰ запізнюється +${dur(-left)}`;
+  if (b.status === "back") return `✅ повернувся з перерви о ${time(b.back_at)}`;
+  return `⚠️ не повернувся з перерви (${time(b.planned_end)})`;
 }
 
 function presenceText(uid) {
@@ -979,13 +1212,22 @@ function presenceText(uid) {
 
 function renderPresence() {
   const people = S.members.filter((id) => S.profiles[id]?.role !== "admin")
-    .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+    .sort((a, b) => Number(isGreen(b)) - Number(isGreen(a)) || nameOf(a).localeCompare(nameOf(b)));
   const btn = (label, fn) => h("button", { type: "button", class: "btn light small", onclick: fn }, label);
   app.replaceChildren(
     h("div", { class: "top" },
       h("button", { onclick: () => { renderChat(); }, "aria-label": "Назад" }, "←"),
       h("div", { class: "grow" }, h("h1", {}, "Хто на зміні"), h("div", { class: "sub" }, chatName(S.chat)))),
     h("div", { class: "page" },
+      S.events.map((e) => h("div", { class: "card form reqcard" },
+        h("strong", {}, `🏠 ${nameOf(e.user_id)} просить піти раніше (${time(e.created_at)})`),
+        h("div", {}, e.reason ?? ""),
+        h("div", { class: "btnrow" },
+          h("button", { type: "button", class: "btn small", onclick: () => releaseHome(e.user_id, null, e) }, "Відпустити"),
+          h("button", { type: "button", class: "btn light small", onclick: async () => {
+            await sb.from("shift_events").update({ handled: true }).eq("id", e.id);
+            await loadBreaks(); renderPresence();
+          } }, "Не відпускати")))),
       h("div", { class: "card lbl" }, "Тимчасово, поки немає графіка. День 9–21 · Ніч 21–9 · Доба 9–9. «+1 / +2 год» — викликали допомогти зараз. «Викликати на певний час» — наприклад, 06.12 о 00:00 на 2 год. «Пішов» — зняти зі зміни зараз."),
       people.map((id) => h("div", { class: "card" },
         h("div", { style: "display:flex;align-items:center;gap:8px;margin-bottom:8px" },
@@ -998,7 +1240,16 @@ function renderPresence() {
           isAdmin() ? btn("Доба", () => setPresence(id, "full")) : null,
           btn("+1 год", () => setPresence(id, "call", 1)),
           btn("+2 год", () => setPresence(id, "call", 2)),
-          btn("Пішов", () => endPresence(id))),
+          btn("🏠 Відпустити додому", () => {
+            const r = prompt(`Відпустити ${nameOf(id)} додому зараз. Причина (необов'язково):`, "");
+            if (r !== null) releaseHome(id, r);
+          })),
+        breakText(id) ? h("div", { class: "lbl", style: "margin-top:6px" }, breakText(id)) : null,
+        S.breaks.some((b) => b.user_id === id && b.status !== "not_returned" && Date.now() - Date.parse(b.starts_at) < 3 * 3600 * 1000)
+          ? h("div", { class: "btnrow", style: "margin-top:6px" },
+            openBreak(id) ? btn("✅ Повернувся", () => markBack(openBreak(id))) : null,
+            btn("⚠️ Не повернувся", () => markNotReturned(id, openBreak(id) ?? S.breaks.filter((b) => b.user_id === id).sort((a, c) => Date.parse(c.starts_at) - Date.parse(a.starts_at))[0])))
+          : null,
         callForm(id)))));
 }
 

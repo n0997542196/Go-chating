@@ -7,6 +7,10 @@
 //  - чат зміни: ті, хто зараз «зелений» (на зміні), і всі згадані в повідомленні;
 //  - чат теми: усі учасники та адміністратори.
 // Відправник сповіщення не отримує.
+//
+// { action: "tick" } — щохвилини (pg_cron): нагадування про кінець перерви працівнику
+// і тривога адміністраторам та завскладу, якщо через 10 хв після кінця перерви
+// працівник не натиснув «Я на робочому місці». Повторно не надсилає.
 
 import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -62,15 +66,85 @@ async function vapidKeys(db: SupabaseClient): Promise<{ publicKey: string; priva
   return keys;
 }
 
+type Payload = { title: string; body: string; chat_id?: string; tag?: string; urgent?: boolean };
+
+/** Надіслати сповіщення людям; текст може залежати від мови отримувача. */
+async function pushTo(db: SupabaseClient, ids: string[], make: (lang: string) => Payload) {
+  if (!ids.length) return 0;
+  const [{ data: subs }, { data: people }] = await Promise.all([
+    db.from("push_subscriptions").select("*").in("user_id", ids),
+    db.from("profiles").select("id, lang").in("id", ids),
+  ]);
+  const langOf = Object.fromEntries((people ?? []).map((p) => [p.id, p.lang]));
+  let sent = 0;
+  await Promise.all((subs ?? []).map(async (s) => {
+    const p = make(langOf[s.user_id] ?? "en");
+    try {
+      await webpush.sendNotification(
+        { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+        JSON.stringify(p),
+        { TTL: 60 * 60 * 12, urgency: p.urgent ? "high" : "normal" },
+      );
+      sent++;
+    } catch (e) {
+      const code = (e as { statusCode?: number }).statusCode;
+      if (code === 404 || code === 410) await db.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
+      else console.error("push failed", code, (e as Error).message);
+    }
+  }));
+  return sent;
+}
+
+async function tick(db: SupabaseClient) {
+  const now = Date.now();
+  const nowIso = new Date(now).toISOString();
+  const graceIso = new Date(now - 10 * 60 * 1000).toISOString();
+
+  // 1) кінець перерви — нагадати працівнику
+  const { data: due } = await db.from("breaks").select("*")
+    .eq("status", "on_break").eq("reminded", false).lte("planned_end", nowIso);
+  for (const b of due ?? []) {
+    await db.from("breaks").update({ reminded: true }).eq("id", b.id);
+    await pushTo(db, [b.user_id], (lang) => lang === "uk"
+      ? { title: "☕ Перерва закінчилась", body: "Поверніться на робоче місце й натисніть «Я на робочому місці».", chat_id: b.chat_id, tag: `brk-${b.id}`, urgent: true }
+      : { title: "☕ Break is over", body: "Go back to work and press “I am at my workplace”.", chat_id: b.chat_id, tag: `brk-${b.id}`, urgent: true });
+  }
+
+  // 2) +10 хв і досі не на місці — тривога адміністраторам і завскладу
+  const { data: late } = await db.from("breaks").select("*")
+    .eq("status", "on_break").eq("alerted", false).lte("planned_end", graceIso);
+  let alerts = 0;
+  for (const b of late ?? []) {
+    await db.from("breaks").update({ alerted: true }).eq("id", b.id);
+    const [{ data: chat }, { data: worker }, { data: admins }] = await Promise.all([
+      db.from("chats").select("name, supervisor_id").eq("id", b.chat_id).single(),
+      db.from("profiles").select("display_name").eq("id", b.user_id).single(),
+      db.from("profiles").select("id").eq("role", "admin"),
+    ]);
+    const ids = [...new Set([...(admins ?? []).map((a) => a.id), ...(chat?.supervisor_id ? [chat.supervisor_id] : [])])];
+    const mins = Math.round((now - Date.parse(b.planned_end)) / 60000);
+    alerts += await pushTo(db, ids, () => ({
+      title: "⚠️ Не повернувся з перерви",
+      body: `${worker?.display_name ?? "?"} — +${mins} хв · ${chat?.name ?? ""}`,
+      chat_id: b.chat_id, tag: `late-${b.id}`, urgent: true,
+    }));
+  }
+  return { reminded: (due ?? []).length, late: (late ?? []).length, alerts };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
   const db = adminClient();
-  const me = await callerProfile(db, req);
-  if (!me) return json({ error: "not signed in" }, 401);
-
   const body = await req.json().catch(() => ({}));
   const keys = await vapidKeys(db);
+  webpush.setVapidDetails("mailto:admin@users.gochat.app", keys.publicKey, keys.privateKey);
+
+  // Перевірка за розкладом: нічого не змінює, крім позначок «нагадано/тривогу надіслано»
+  if (body.action === "tick") return json(await tick(db));
+
+  const me = await callerProfile(db, req);
+  if (!me) return json({ error: "not signed in" }, 401);
 
   if (body.action === "key") return json({ publicKey: keys.publicKey });
 
@@ -81,6 +155,31 @@ Deno.serve(async (req) => {
       endpoint: s.endpoint, user_id: me.id, p256dh: s.keys.p256dh, auth: s.keys.auth,
     });
     return error ? json({ error: error.message }, 400) : json({ ok: true });
+  }
+
+  // Подія зміни (відпустили додому, не повернувся, просить піти) — сповістити адміністраторів і завсклада
+  if (body.action === "event") {
+    const { data: ev } = await db.from("shift_events").select("*").eq("id", body.event_id).single();
+    if (!ev) return json({ error: "event not found" }, 404);
+    const [{ data: chat }, { data: worker }, { data: admins }] = await Promise.all([
+      db.from("chats").select("name, supervisor_id").eq("id", ev.chat_id).single(),
+      db.from("profiles").select("display_name").eq("id", ev.user_id).single(),
+      db.from("profiles").select("id").eq("role", "admin"),
+    ]);
+    const allowed = me.role === "admin" || chat?.supervisor_id === me.id || ev.user_id === me.id;
+    if (!allowed) return json({ error: "forbidden" }, 403);
+    const TITLES: Record<string, string> = {
+      leave_request: "🏠 Просить піти раніше", early_leave: "🏠 Відпущено додому",
+      not_returned: "⚠️ Не повернувся з перерви", complaint: "⚠️ Скарга завсклада",
+    };
+    const ids = [...new Set([...(admins ?? []).map((a) => a.id), ...(chat?.supervisor_id ? [chat.supervisor_id] : [])])]
+      .filter((id) => id !== me.id);
+    const sent = await pushTo(db, ids, () => ({
+      title: TITLES[ev.kind] ?? "Go Chating",
+      body: `${worker?.display_name ?? "?"}${ev.reason ? `: ${ev.reason}` : ""} · ${chat?.name ?? ""}`,
+      chat_id: ev.chat_id, tag: `ev-${ev.id}`, urgent: true,
+    }));
+    return json({ sent });
   }
 
   if (body.action !== "send") return json({ error: "unknown action" }, 400);
@@ -120,8 +219,6 @@ Deno.serve(async (req) => {
   ]);
   const langOf = Object.fromEntries((people ?? []).map((p) => [p.id, p.lang]));
   const nameOf = Object.fromEntries((people ?? []).map((p) => [p.id, p.display_name]));
-
-  webpush.setVapidDetails("mailto:admin@users.gochat.app", keys.publicKey, keys.privateKey);
 
   let sent = 0;
   await Promise.all((subs ?? []).map(async (s) => {
