@@ -1,5 +1,5 @@
 // Керування акаунтами (тільки для адміністратора).
-// { action: "create", login, password, display_name, lang, role }
+// { action: "create", login, password, display_name, lang, role: "admin"|"supervisor"|"worker" }
 // { action: "update", id, display_name?, lang?, role? }
 // { action: "password", id, password }
 
@@ -55,6 +55,7 @@ async function callerProfile(req: Request) {
 
 const LOGIN_DOMAIN = "users.gochat.app"; // те саме, що в docs/config.js
 const LANGS = ["uk", "ta", "ml", "en", "hi"];
+const ROLES = ["admin", "supervisor", "worker"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -83,7 +84,7 @@ Deno.serve(async (req) => {
       login,
       display_name: String(body.display_name ?? login).trim(),
       lang: body.lang,
-      role: body.role === "admin" ? "admin" : "worker",
+      role: ROLES.includes(body.role) ? body.role : "worker",
     });
     if (pErr) {
       await db.auth.admin.deleteUser(data.user.id);
@@ -96,7 +97,7 @@ Deno.serve(async (req) => {
     const patch: Record<string, string> = {};
     if (body.display_name) patch.display_name = String(body.display_name).trim();
     if (LANGS.includes(body.lang)) patch.lang = body.lang;
-    if (body.role === "admin" || body.role === "worker") patch.role = body.role;
+    if (ROLES.includes(body.role)) patch.role = body.role;
     const { error } = await db.from("profiles").update(patch).eq("id", body.id);
     return error ? json({ error: error.message }, 400) : json({ ok: true });
   }

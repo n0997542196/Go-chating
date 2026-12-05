@@ -105,3 +105,51 @@ td, th { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: lef
 }
 #toast.show { opacity: 1; }
 .sr { position: absolute; left: -9999px; }
+
+/* --- крок 2: зміни, присутність, згадки, реакції, фрази --- */
+.page h2 { font-size: 18px; margin: 12px 0 0; }
+.chatlist button { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.chatlist .count { font-size: 13px; font-weight: 500; color: var(--muted); }
+.pushbar {
+  width: 100%; border: 0; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 600;
+  background: #FFF4D6; color: #6B4A00; text-align: left;
+}
+.form { display: flex; flex-direction: column; gap: 10px; }
+.lbl { font-size: 12px; color: var(--muted); }
+.btn.small { min-height: 40px; padding: 0 12px; font-size: 14px; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.people {
+  display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; background: var(--card);
+  border-bottom: 1px solid var(--line); flex-shrink: 0;
+}
+.person {
+  flex-shrink: 0; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 18px; background: #F8F7F3; font-size: 14px; color: var(--text);
+}
+.person.picked { background: var(--brand); color: #fff; border-color: var(--brand); }
+.dot { width: 10px; height: 10px; border-radius: 5px; flex-shrink: 0; display: inline-block; }
+.dot.green { background: #1E9E4A; box-shadow: 0 0 0 2px #CDEFD8; }
+.dot.red { background: #C62828; box-shadow: 0 0 0 2px #F6D2D2; }
+
+.mentions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { border: 0; border-radius: 14px; background: var(--brand); color: #fff; min-height: 32px; padding: 0 10px; font-size: 14px; }
+.msg .mention { font-size: 13px; font-weight: 600; color: #8A4B12; }
+.msg.forme { box-shadow: 0 0 0 2px #E8A33A; }
+
+.phrases { display: flex; flex-wrap: wrap; gap: 6px; max-height: 40vh; overflow-y: auto; }
+.phrase {
+  border: 1px solid var(--line); background: #F8F7F3; border-radius: 12px; min-height: 44px;
+  padding: 8px 12px; font-size: 15px; text-align: left; color: var(--text);
+}
+
+.reacts { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.react {
+  min-height: 32px; min-width: 32px; padding: 0 8px; border-radius: 16px; border: 1px solid var(--line);
+  background: rgba(255,255,255,.7); font-size: 15px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted);
+}
+.react.mine { border-color: var(--brand); background: #E3F0F5; color: var(--text); }
+.react.add { border-style: dashed; }
+.picker { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+.picker .react { font-size: 20px; min-height: 40px; min-width: 40px; }
+td select { display: block; margin-bottom: 4px; width: 100%; }
