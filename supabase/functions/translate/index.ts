@@ -1,0 +1,160 @@
+// Переклад повідомлення на кілька мов + зворотний переклад для перевірки.
+// Вхід:  { text: string, source: "uk"|"ta"|..., targets: string[] }
+// Вихід: { source: string, text: string, translations: [{ lang, text, back }] }
+
+import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function json(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+}
+
+function adminClient(): SupabaseClient {
+  return createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    { auth: { persistSession: false } },
+  );
+}
+
+/** Повертає профіль того, хто викликає функцію, або null. */
+async function callerProfile(req: Request) {
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  if (!token) return null;
+  const admin = adminClient();
+  const { data, error } = await admin.auth.getUser(token);
+  if (error || !data.user) return null;
+  const { data: profile } = await admin
+    .from("profiles").select("*").eq("id", data.user.id).single();
+  return profile as { id: string; display_name: string; lang: string; role: string } | null;
+}
+
+// Словник заводу. Додавайте сюди слова, які мають перекладатися завжди однаково.
+// Після змін — заново розгорнути функцію translate.
+
+const NAMES = [
+  "Suma (Ukrainian: Сума)",
+  "Divya",
+  "Aswin (Ukrainian: Ашвін)",
+  "Rejaneesh (Ukrainian: Реджаніш)",
+  "Akshay",
+  "Manoj",
+  "Chethan",
+  "Natasha (Ukrainian: Наташа)",
+];
+
+const GLOSSARY = [
+  "supervisor / майстер / супервайзер → always the English loanword \"supervisor\" (never \"warehouse\")",
+  "зміна → shift",
+  "завод → factory",
+  "гуртожиток → hostel",
+  "світло / електрика → \"current\" (Indian English)",
+];
+
+
+
+
+const LANGS: Record<string, string> = {
+  uk: "Ukrainian (plain, everyday)",
+  ta: "SPOKEN colloquial Tamil as used in everyday conversation in Tamil Nadu, written in Tamil script. " +
+    "Use the forms people actually say (e.g. போறேன், வரேன், சாப்பிட), not literary/bookish Tamil. " +
+    "Keep common English loanwords Tamil speakers use (machine, shift, supervisor, current, room).",
+  ml: "spoken everyday Malayalam as used in Kerala, written in Malayalam script, " +
+    "keeping common English loanwords people use (machine, shift, supervisor, current).",
+  en: "very simple English, A1–A2 level, Indian English words (e.g. \"current\" not \"electricity\")",
+  hi: "simple spoken Hindi in Devanagari script",
+};
+
+const SYSTEM = `You are the translator inside a work chat at a Ukrainian dairy factory.
+Workers from India talk with Ukrainian managers. Translations must be faithful and natural.
+
+Rules:
+- Translate the meaning exactly. Never add, explain, soften or drop content.
+- Keep it short and simple, like a chat message.
+- If the input is Tamil or Malayalam typed in Latin letters (e.g. "naan saapida poren"), understand it as that language.
+- If the input has obvious voice-typing mistakes, translate what the person clearly meant.
+- Names are always spelled exactly: ${NAMES.join(", ")}.
+- Glossary: ${GLOSSARY.join("; ")}.
+- For each target also give "back": a literal translation of YOUR translation back into the source language,
+  so the sender can check what the reader will understand. Do not copy the original into "back" — really translate back.`;
+
+const TOOL = {
+  name: "deliver",
+  description: "Return the translations.",
+  input_schema: {
+    type: "object",
+    properties: {
+      source: { type: "string", description: "Language code of the original text (uk, ta, ml, en, hi)." },
+      translations: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            lang: { type: "string" },
+            text: { type: "string" },
+            back: { type: "string" },
+          },
+          required: ["lang", "text", "back"],
+        },
+      },
+    },
+    required: ["source", "translations"],
+  },
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+
+  const me = await callerProfile(req);
+  if (!me) return json({ error: "not signed in" }, 401);
+
+  const { text, source, targets } = await req.json().catch(() => ({}));
+  if (typeof text !== "string" || !text.trim() || text.length > 4000) {
+    return json({ error: "bad text" }, 400);
+  }
+  const src = LANGS[source] ? source : me.lang;
+  const wanted = [...new Set((targets ?? []) as string[])].filter((l) => LANGS[l] && l !== src);
+  if (wanted.length === 0) return json({ source: src, text, translations: [] });
+
+  const prompt =
+    `Source language (expected): ${src} — ${LANGS[src]}\n` +
+    `Translate into:\n${wanted.map((l) => `- ${l}: ${LANGS[l]}`).join("\n")}\n` +
+    `"back" must be in the source language.\n\nMessage:\n${text}`;
+
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "x-api-key": Deno.env.get("ANTHROPIC_API_KEY")!,
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      model: Deno.env.get("TRANSLATE_MODEL") ?? "claude-sonnet-5-5",
+      max_tokens: 2000,
+      system: SYSTEM,
+      tools: [TOOL],
+      tool_choice: { type: "tool", name: "deliver" },
+      messages: [{ role: "user", content: prompt }],
+    }),
+  });
+
+  if (!res.ok) {
+    console.error("anthropic error", res.status, await res.text());
+    return json({ error: "translation service error" }, 502);
+  }
+  const data = await res.json();
+  const out = data.content?.find((c: { type: string }) => c.type === "tool_use")?.input;
+  if (!out) return json({ error: "no translation" }, 502);
+
+  const translations = (out.translations ?? [])
+    .filter((t: { lang: string }) => wanted.includes(t.lang));
+  return json({ source: LANGS[out.source] ? out.source : src, text, translations });
+});
