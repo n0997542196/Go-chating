@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
   const prompt =
     `Source language (expected): ${src} — ${LANGS[src]}\n` +
     `Translate into:\n${wanted.map((l) => `- ${l}: ${LANGS[l]}`).join("\n")}\n` +
-    `"back" must be in the source language.\n\nMessage:\n${text}`;
+    `"back" must be in the source language.\nAlways answer by calling the deliver tool once.\n\nMessage:\n${text}`;
 
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -150,10 +150,9 @@ Deno.serve(async (req) => {
     },
     body: JSON.stringify({
       model: Deno.env.get("TRANSLATE_MODEL") ?? "claude-sonnet-5-5",
-      max_tokens: 2000,
+      max_tokens: 4000,
       system: SYSTEM,
       tools: [TOOL],
-      tool_choice: { type: "tool", name: "deliver" },
       messages: [{ role: "user", content: prompt }],
     }),
   });
@@ -163,7 +162,13 @@ Deno.serve(async (req) => {
     return json({ error: "translation service error" }, 502);
   }
   const data = await res.json();
-  const out = data.content?.find((c: { type: string }) => c.type === "tool_use")?.input;
+  // Відповідь приходить через інструмент "deliver"; про всяк випадок читаємо й JSON з тексту
+  let out = data.content?.find((c: { type: string }) => c.type === "tool_use")?.input;
+  if (!out) {
+    const txt = (data.content ?? []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("");
+    const m = txt.match(/\{[\s\S]*\}/);
+    try { out = m ? JSON.parse(m[0]) : null; } catch { out = null; }
+  }
   if (!out) return json({ error: "no translation" }, 502);
 
   const translations = (out.translations ?? [])
