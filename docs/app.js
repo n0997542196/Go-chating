@@ -132,11 +132,14 @@ function part(id, label, text, lang) {
 function renderLogin(errorText = "") {
   S.me = null;
   const login = h("input", { id: "login", autocomplete: "username", autocapitalize: "none", required: true });
-  const pass = h("input", { id: "pass", type: "password", autocomplete: "current-password", required: true });
+  const pass = h("input", { id: "pass", type: "password", autocomplete: "current-password", required: true, style: "flex:1;min-width:0" });
   const err = h("div", { class: "err" }, errorText);
   const form = h("form", { class: "card", style: "display:flex;flex-direction:column;gap:12px" },
     h("label", { for: "login" }, "Login / Логін", login),
-    h("label", { for: "pass" }, "Password / Пароль", pass),
+    h("label", { for: "pass" }, "Password / Пароль",
+      h("div", { style: "display:flex;gap:8px" }, pass,
+        h("button", { type: "button", class: "btn light", "aria-label": "Show password / Показати пароль",
+          onclick: () => { pass.type = pass.type === "password" ? "text" : "password"; } }, "👁"))),
     err,
     h("button", { class: "btn", type: "submit" }, "Sign in / Увійти"));
   form.addEventListener("submit", async (e) => {
