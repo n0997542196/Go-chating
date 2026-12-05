@@ -29,8 +29,10 @@ create table if not exists public.message_reads (
   primary key (message_id, user_id)
 );
 alter table public.message_reads enable row level security;
+drop policy if exists reads_admin on public.message_reads;
 create policy reads_admin on public.message_reads for select to authenticated
   using (public.is_admin() or user_id = auth.uid());
+drop policy if exists reads_mark on public.message_reads;
 create policy reads_mark on public.message_reads for insert to authenticated
   with check (
     user_id = auth.uid()
@@ -56,13 +58,13 @@ update public.chats set kind = 'topic', admins_only_post = false, name_en = 'Hea
 update public.chats set name = 'Завсклад Марина', name_en = 'Supervisor Marina' where name = 'Зміна Марини (тест)';
 
 insert into public.chats (name, name_en, kind, admins_only_post, sort)
-select v.name, v.name_en, v.kind, v.only, v.sort
+select v.name, v.name_en, v.kind, v.ro, v.sort
 from (values
   ('Як користуватися', 'How to use the app', 'info', true, 9),
   ('Безпека та правила', 'Safety & Rules', 'info', true, 11),
   ('Гуртожиток', 'Hostel', 'info', true, 12),
   ('Питання і відповіді', 'Ask & Answer', 'ask', false, 20)
-) as v(name, name_en, kind, only, sort)
+) as v(name, name_en, kind, ro, sort)
 where not exists (select 1 from public.chats c where c.name = v.name);
 
 -- Усі працівники — учасники всіх чатів, крім чатів змін (туди додаються окремо)
