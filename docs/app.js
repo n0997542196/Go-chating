@@ -379,7 +379,7 @@ async function start() {
 
 async function signOut() {
   leaveChat();
-  await sb.auth.signOut();
+  await sb.auth.signOut({ scope: "local" }); // вийти тільки на цьому пристрої
   renderLogin();
 }
 
