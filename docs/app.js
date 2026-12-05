@@ -53,7 +53,7 @@ const TXT = {
 const S = {
   me: null, profiles: {}, chat: null, members: [], messages: [], reactions: new Map(), reads: new Map(),
   presence: [], phrases: [], mentions: [], channel: null, timer: null, speakingId: null, firstOpen: true,
-  myPresence: [],
+  myPresence: [], real: null,
 };
 
 const t = (k) => (S.me?.lang === "uk" ? TXT.uk : TXT.en)[k] ?? k;
@@ -61,7 +61,16 @@ const isAdmin = () => S.me?.role === "admin";
 const isUk = () => S.me?.lang === "uk";
 const appEl = document.getElementById("app");
 // replaceChildren без порожніх місць (null/false не мають з'являтися як текст)
-const app = { replaceChildren: (...kids) => appEl.replaceChildren(...kids.flat(Infinity).filter((k) => k != null && k !== false)) };
+const app = {
+  replaceChildren: (...kids) => appEl.replaceChildren(...[viewAsBar(), ...kids].flat(Infinity).filter((k) => k != null && k !== false)),
+};
+
+// Режим «перегляд як» (тільки адміністратор і тільки тестові люди): кожна вкладка — своя людина
+function viewAsBar() {
+  if (!S.real || !S.me || S.real.id === S.me.id) return null;
+  return h("div", { class: "viewas" }, `👁 Перегляд як: ${S.me.display_name} (${ROLE_NAMES[S.me.role]}, ${LANG_SHORT[S.me.lang]})`,
+    h("button", { type: "button", onclick: () => { sessionStorage.removeItem("actAs"); location.href = location.pathname; } }, "✕ вийти"));
+}
 
 // ---------- маленькі помічники ----------
 
@@ -235,6 +244,11 @@ async function start() {
   if (!session) return renderLogin();
   await loadProfiles();
   S.me = S.profiles[session.user.id] ?? null;
+  S.real = S.me;
+  const asParam = new URLSearchParams(location.search).get("as");
+  if (asParam) { sessionStorage.setItem("actAs", asParam); history.replaceState(null, "", location.pathname); }
+  const actAs = sessionStorage.getItem("actAs");
+  if (S.me?.role === "admin" && actAs && S.profiles[actAs]?.is_test) S.me = S.profiles[actAs];
   if (!S.me) {
     app.replaceChildren(h("div", { class: "page" },
       h("div", { class: "card" }, TXT.uk.noProfile, h("br"), TXT.en.noProfile),
@@ -321,13 +335,25 @@ async function weather() {
 function shiftLine() {
   const now = Date.now();
   const cur = S.myPresence.find((p) => Date.parse(p.starts_at) <= now && Date.parse(p.ends_at) > now);
-  if (cur) return `🟢 ${t("myShift")}: ${t("now")}, ${t("until")} ${time(cur.ends_at)} (${dur(Date.parse(cur.ends_at) - now)})`;
+  if (cur) return `🟢 ${t("myShift")}: ${t("now")}, ${t("until")} ${day(cur.ends_at)} ${time(cur.ends_at)} (${dur(Date.parse(cur.ends_at) - now)})`;
   const next = S.myPresence.find((p) => Date.parse(p.starts_at) > now);
   if (next) return `⏰ ${t("myShift")}: ${day(next.starts_at)} ${time(next.starts_at)} — ${t("inTime")} ${dur(Date.parse(next.starts_at) - now)}`;
   return S.me.role === "worker" ? t("noShift") : "";
 }
 
-function board() {
+/** Для адміністратора й завскладу: чия зараз зміна і хто на зміні. */
+function todayLines(chats, pres) {
+  if (S.me.role === "worker") return [];
+  return chats.filter((c) => c.kind === "shift").map((c) => {
+    const green = [...new Set(pres.filter((p) => p.chat_id === c.id && isGreenIn([p], p.user_id)).map((p) => p.user_id))];
+    if (!green.length) return null;
+    const sup = c.supervisor_id && green.includes(c.supervisor_id);
+    const others = green.filter((id) => id !== c.supervisor_id).map(nameOf);
+    return `${sup ? "🟢" : "⚪"} ${chatName(c)} · ${t("onShift")}: ${others.join(", ") || "—"}`;
+  }).filter(Boolean);
+}
+
+function board(extraLines = []) {
   const clock = h("div", { class: "clock" });
   const wx = h("span", { class: "wx" });
   const line = h("div", { class: "shiftline" });
@@ -345,19 +371,22 @@ function board() {
   weather().then((w) => { if (w) wx.textContent = `${w.icon} ${w.temp > 0 ? "+" : ""}${w.temp}°C · ${isUk() ? "Гоща" : "Hoshcha"}`; });
   return h("div", { class: "board" },
     h("div", { class: "boardrow" }, clock, wx),
-    line);
+    line,
+    extraLines.map((x) => h("div", { class: "shiftline" }, x)));
 }
 
 // ---------- список чатів ----------
 
 async function renderChats() {
   leaveChat();
-  const [{ data: chats }, { data: pres }] = await Promise.all([
+  const [{ data: chats }, { data: pres }, { data: mem }] = await Promise.all([
     sb.from("chats").select("*").order("sort").order("name"),
     sb.from("shift_presence").select("chat_id,user_id,starts_at,ends_at").gt("ends_at", new Date().toISOString()),
+    sb.from("chat_members").select("chat_id").eq("user_id", S.me.id),
     loadMyPresence(),
   ]);
-  const list = chats ?? [];
+  const myChats = new Set((mem ?? []).map((m) => m.chat_id));
+  const list = (chats ?? []).filter((c) => isAdmin() || myChats.has(c.id));
   const amGreen = (c) => (pres ?? []).some((p) => p.chat_id === c.id && isGreenIn([p], S.me.id));
 
   // Хто зараз на зміні — одразу в чат своєї зміни; завсклад — у свій чат
@@ -381,7 +410,7 @@ async function renderChats() {
       h("div", { class: "grow" }, h("h1", {}, S.me.display_name), h("div", { class: "sub" }, LANG_NAMES[S.me.lang])),
       isAdmin() ? h("button", { onclick: renderAdmin }, t("admin")) : null,
       h("button", { onclick: signOut }, t("signOut"))),
-    board(),
+    board(todayLines(list, pres ?? [])),
     h("div", { class: "page chatlist" },
       pushBar(),
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
@@ -865,7 +894,7 @@ function renderChat() {
     h("div", { class: "top" },
       h("button", { onclick: renderChats, "aria-label": t("chats") }, S.me.role === "supervisor" ? "☰" : "←"),
       h("div", { class: "grow" }, h("h1", {}, chatName(chat))),
-      isAdmin() && isShift ? h("button", { onclick: renderPresence, "aria-label": "Хто на зміні" }, "🕘") : null),
+      canManagePresence() ? h("button", { onclick: renderPresence, "aria-label": "Хто на зміні" }, "🕘") : null),
     isShift ? peopleStrip() : null,
     list,
     canWrite
@@ -876,15 +905,28 @@ function renderChat() {
   list.scrollTop = list.scrollHeight;
 }
 
-// ---------- хто на зміні (адміністратор) ----------
+// ---------- хто на зміні (адміністратор або завсклад цієї зміни) ----------
+
+const canManagePresence = () => S.chat?.kind === "shift" && (isAdmin() || S.chat.supervisor_id === S.me.id);
 
 /** Дата/година за Києвом → момент часу (працює правильно навіть на телефоні з іншим часовим поясом). */
-function kyivAt(daysFromToday, hour) {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" })
-    .formatToParts(new Date()).map((p) => [p.type, p.value]));
-  const guess = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day + daysFromToday, hour));
+function kyivToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+
+/** "2026-12-06", 0, 0 → момент 06.12 00:00 за Києвом */
+function kyivDateTime(dateStr, hour, minute = 0, addDays = 0) {
+  const [y, mo, d] = dateStr.split("-").map(Number);
+  const guess = new Date(Date.UTC(y, mo - 1, d + addDays, hour, minute));
   const kyivHour = +new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(guess);
-  return new Date(guess.getTime() - (kyivHour - hour) * 3600 * 1000);
+  let diff = kyivHour - hour;
+  if (diff > 12) diff -= 24;
+  if (diff < -12) diff += 24;
+  return new Date(guess.getTime() - diff * 3600 * 1000);
+}
+
+function kyivAt(daysFromToday, hour) {
+  return kyivDateTime(kyivToday(), hour, 0, daysFromToday);
 }
 
 function kyivHourNow() {
@@ -899,8 +941,9 @@ function shiftWindow(kind) {
   return null;
 }
 
-async function setPresence(uid, kind, hours = 0) {
-  const win = kind === "call" ? [new Date(), new Date(Date.now() + hours * 3600 * 1000)] : shiftWindow(kind);
+async function setPresence(uid, kind, hours = 0, startAt = null) {
+  const from = startAt ?? new Date();
+  const win = kind === "call" ? [from, new Date(from.getTime() + hours * 3600 * 1000)] : shiftWindow(kind);
   const { error } = await sb.from("shift_presence").insert({
     chat_id: S.chat.id, user_id: uid, kind, created_by: S.me.id,
     starts_at: win[0].toISOString(), ends_at: win[1].toISOString(),
@@ -936,19 +979,34 @@ function renderPresence() {
       h("button", { onclick: () => { renderChat(); }, "aria-label": "Назад" }, "←"),
       h("div", { class: "grow" }, h("h1", {}, "Хто на зміні"), h("div", { class: "sub" }, chatName(S.chat)))),
     h("div", { class: "page" },
-      h("div", { class: "card lbl" }, "Тимчасово, поки немає графіка. День 9–21 · Ніч 21–9 · Доба 9–9. «+1 / +2 год» — викликали допомогти зараз. «Пішов» — зняти зі зміни зараз."),
+      h("div", { class: "card lbl" }, "Тимчасово, поки немає графіка. День 9–21 · Ніч 21–9 · Доба 9–9. «+1 / +2 год» — викликали допомогти зараз. «Викликати на певний час» — наприклад, 06.12 о 00:00 на 2 год. «Пішов» — зняти зі зміни зараз."),
       people.map((id) => h("div", { class: "card" },
         h("div", { style: "display:flex;align-items:center;gap:8px;margin-bottom:8px" },
           h("span", { class: `dot ${isGreen(id) ? "green" : "red"}`, "aria-hidden": "true" }),
           h("strong", {}, nameOf(id)),
           h("span", { class: "lbl", style: "margin-left:auto" }, presenceText(id))),
         h("div", { class: "btnrow" },
-          btn("День", () => setPresence(id, "day")),
-          btn("Ніч", () => setPresence(id, "night")),
-          btn("Доба", () => setPresence(id, "full")),
+          isAdmin() ? btn("День", () => setPresence(id, "day")) : null,
+          isAdmin() ? btn("Ніч", () => setPresence(id, "night")) : null,
+          isAdmin() ? btn("Доба", () => setPresence(id, "full")) : null,
           btn("+1 год", () => setPresence(id, "call", 1)),
           btn("+2 год", () => setPresence(id, "call", 2)),
-          btn("Пішов", () => endPresence(id)))))));
+          btn("Пішов", () => endPresence(id))),
+        callForm(id)))));
+}
+
+/** Викликати на певний час: дата, година, скільки годин */
+function callForm(uid) {
+  const d = h("input", { type: "date", value: kyivToday(), "aria-label": "Дата" });
+  const tm = h("input", { type: "time", value: "00:00", "aria-label": "Початок" });
+  const hrs = h("input", { type: "number", min: "1", max: "24", value: "2", style: "width:70px", "aria-label": "Годин" });
+  return h("details", { style: "margin-top:6px" },
+    h("summary", { class: "lbl" }, "Викликати на певний час…"),
+    h("div", { class: "btnrow", style: "margin-top:6px;align-items:center" }, d, tm, hrs, h("span", { class: "lbl" }, "год"),
+      h("button", { type: "button", class: "btn small", onclick: () => {
+        const [hh, mm] = tm.value.split(":").map(Number);
+        setPresence(uid, "call", Math.max(1, +hrs.value || 1), kyivDateTime(d.value, hh, mm));
+      } }, "Додати")));
 }
 
 // ---------- керування (адміністратор) ----------
@@ -1001,7 +1059,7 @@ async function renderAdmin() {
 
   // Люди
   const peopleRows = people.map((p) => h("tr", {},
-    h("td", {}, h("div", { style: "font-weight:600" }, p.display_name), h("div", { class: "lbl" }, p.login ?? "")),
+    h("td", {}, h("div", { style: "font-weight:600" }, p.is_test ? "🧪 " : "", p.display_name), h("div", { class: "lbl" }, p.login ?? "")),
     h("td", {}, langSelect(p.lang, save((v) => ({ id: p.id, lang: v }))),
       roleSelect(p.role, save((v) => ({ id: p.id, role: v })))),
     h("td", {}, h("button", { class: "btn light small", onclick: async () => {
@@ -1142,11 +1200,30 @@ async function renderAdmin() {
     renderAdmin();
   } }, `Додати рекомендовані фрази (${todo.length})`) : null;
 
+  const tests = people.filter((p) => p.is_test);
+  const testCard = h("div", { class: "card form" },
+    h("div", { class: "lbl" }, "Тестові люди — уявні. «Переглянути як» відкриває програму очима цієї людини в новій вкладці (у кожній вкладці — своя людина)."),
+    h("div", { class: "btnrow" }, tests.map((p) => h("a", { class: "btn light small", href: `?as=${p.id}`, target: "_blank", rel: "noopener" },
+      `👁 ${p.display_name} · ${LANG_SHORT[p.lang]}`))),
+    h("div", { class: "btnrow" },
+      h("button", { class: "btn light small", type: "button", onclick: async () => {
+        const pw = prompt("Однаковий пароль для ВСІХ тестових людей (мін. 6 символів):");
+        if (!pw) return;
+        try { const r = await callFn("admin-users", { action: "test_password", password: pw }); toast(`Пароль встановлено: ${r.count}`); }
+        catch (err) { toast(err.message); }
+      } }, "Пароль усім тестовим"),
+      h("button", { class: "btn light small", type: "button", onclick: async () => {
+        if (!confirm(`Видалити всіх тестових людей (${tests.length}), їхні повідомлення й чати тестових завскладів? Відновити не можна.`)) return;
+        try { const r = await callFn("admin-users", { action: "delete_tests" }); toast(`Видалено: ${r.count}`); renderAdmin(); }
+        catch (err) { toast(err.message); }
+      } }, "Видалити всіх тестових")));
+
   app.replaceChildren(
     h("div", { class: "top" },
       h("button", { onclick: renderChats, "aria-label": "Назад" }, "←"),
       h("div", { class: "grow" }, h("h1", {}, "Керування"))),
     h("div", { class: "page" },
+      tests.length ? [h("h2", {}, "🧪 Тестування"), testCard] : null,
       h("h2", {}, "Люди"),
       h("div", { class: "card" }, h("table", {},
         h("thead", {}, h("tr", {}, h("th", {}, "Ім'я"), h("th", {}, "Мова й роль"), h("th", {}, ""))),

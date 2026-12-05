@@ -202,3 +202,6 @@ td select { display: block; margin-bottom: 4px; width: 100%; }
 .plist { display: flex; flex-wrap: wrap; gap: 6px; }
 .pv { display: flex; flex-direction: column; gap: 4px; }
 details.card summary { min-height: 32px; }
+.viewas { position: sticky; top: 0; z-index: 5; background: #6B4A00; color: #fff; font-size: 13px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.viewas button { border: 0; border-radius: 8px; background: rgba(255,255,255,.2); color: #fff; min-height: 32px; padding: 0 10px; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }

@@ -93,11 +93,50 @@ Deno.serve(async (req) => {
     return json({ id: data.user.id });
   }
 
+  // Тестові люди: створюються БЕЗ пароля (пароль адміністратор задає сам кнопкою)
+  if (body.action === "create_test") {
+    const login = String(body.login ?? "").trim().toLowerCase();
+    if (!/^[a-z0-9._-]{2,30}$/.test(login)) return json({ error: "bad login" }, 400);
+    if (!LANGS.includes(body.lang)) return json({ error: "bad lang" }, 400);
+    const { data, error } = await db.auth.admin.createUser({ email: `${login}@${LOGIN_DOMAIN}`, email_confirm: true });
+    if (error) return json({ error: error.message }, 400);
+    const { error: pErr } = await db.from("profiles").insert({
+      id: data.user.id, login, display_name: String(body.display_name ?? login).trim(),
+      lang: body.lang, role: ROLES.includes(body.role) ? body.role : "worker", is_test: true,
+    });
+    if (pErr) {
+      await db.auth.admin.deleteUser(data.user.id);
+      return json({ error: pErr.message }, 400);
+    }
+    return json({ id: data.user.id });
+  }
+
+  // Однаковий пароль усім тестовим людям (вводить адміністратор)
+  if (body.action === "test_password") {
+    if (String(body.password ?? "").length < 6) return json({ error: "пароль: мінімум 6 символів" }, 400);
+    const { data: tests } = await db.from("profiles").select("id").eq("is_test", true);
+    for (const t of tests ?? []) await db.auth.admin.updateUserById(t.id, { password: body.password });
+    return json({ ok: true, count: (tests ?? []).length });
+  }
+
+  // Видалити всіх тестових людей разом з їхніми повідомленнями
+  if (body.action === "delete_tests") {
+    const { data: tests } = await db.from("profiles").select("id").eq("is_test", true);
+    const ids = (tests ?? []).map((t) => t.id);
+    if (ids.length) {
+      await db.from("messages").delete().in("sender_id", ids);
+      await db.from("chats").delete().in("supervisor_id", ids);
+    }
+    for (const id of ids) await db.auth.admin.deleteUser(id);
+    return json({ ok: true, count: ids.length });
+  }
+
   if (body.action === "update") {
     const patch: Record<string, string> = {};
     if (body.display_name) patch.display_name = String(body.display_name).trim();
     if (LANGS.includes(body.lang)) patch.lang = body.lang;
     if (ROLES.includes(body.role)) patch.role = body.role;
+    if (typeof body.is_test === "boolean") patch.is_test = body.is_test;
     const { error } = await db.from("profiles").update(patch).eq("id", body.id);
     return error ? json({ error: error.message }, 400) : json({ ok: true });
   }

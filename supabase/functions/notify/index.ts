@@ -86,7 +86,14 @@ Deno.serve(async (req) => {
   if (body.action !== "send") return json({ error: "unknown action" }, 400);
 
   const { data: msg } = await db.from("messages").select("*").eq("id", body.message_id).single();
-  if (!msg || msg.sender_id !== me.id) return json({ error: "message not found" }, 404);
+  if (!msg) return json({ error: "message not found" }, 404);
+  let sender = me;
+  if (msg.sender_id !== me.id) {
+    // адміністратор у режимі «перегляд як» тестової людини
+    const { data: s } = await db.from("profiles").select("*").eq("id", msg.sender_id).single();
+    if (me.role !== "admin" || !s?.is_test) return json({ error: "message not found" }, 404);
+    sender = s;
+  }
 
   const { data: chat } = await db.from("chats").select("*").eq("id", msg.chat_id).single();
   const { data: members } = await db.from("chat_members").select("user_id").eq("chat_id", msg.chat_id);
@@ -103,7 +110,7 @@ Deno.serve(async (req) => {
     const { data: admins } = await db.from("profiles").select("id").eq("role", "admin");
     (admins ?? []).forEach((a) => recipients.add(a.id));
   }
-  recipients.delete(me.id);
+  recipients.delete(sender.id);
   if (recipients.size === 0) return json({ sent: 0 });
 
   const ids = [...recipients];
@@ -123,7 +130,7 @@ Deno.serve(async (req) => {
     const text = msg.lang === lang ? msg.body : (tr?.text ?? msg.body);
     const mentioned = (msg.mentions ?? []).includes(s.user_id);
     const payload = JSON.stringify({
-      title: `${mentioned ? "🔔 " : ""}${chat?.name ?? "Go Chating"} · ${me.display_name}`,
+      title: `${mentioned ? "🔔 " : ""}${(langOf[s.user_id] === "uk" ? chat?.name : (chat?.name_en || chat?.name)) ?? "Go Chating"} · ${sender.display_name}`,
       body: mentioned ? `${nameOf[s.user_id] ?? ""}: ${text}` : text,
       chat_id: msg.chat_id,
       tag: msg.id,
