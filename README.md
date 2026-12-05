@@ -17,7 +17,7 @@
 
 ### 1. GitHub (5 хв)
 1. Зареєструйтеся на github.com.
-2. Натисніть **New repository** → назва `go-chating` → **Private** → **Create repository**.
+2. Натисніть **New repository** → назва `Go-chating` → залишити **Public** (безкоштовний GitHub Pages працює тільки з публічними; паролів і даних працівників у коді немає) → **Create repository**.
 3. Скажіть Claude назву акаунта — Claude завантажить туди код.
 
 ### 2. Supabase (15 хв)
