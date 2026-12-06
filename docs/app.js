@@ -142,11 +142,40 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } },
 };
 
-// Індійцям імена кирилицею показуємо латиницею (Люда → Lyuda)
+// Подвійні імена: українці бачать українське, індійці — англійське (або латиницю з кирилиці)
 const nameOf = (id) => {
-  const n = S.profiles[id]?.display_name ?? "?";
-  return isUk() || !/[а-яіїєґ]/i.test(n) ? n : latin(n);
+  const p = S.profiles[id];
+  if (!p) return "?";
+  if (isUk()) return p.name_uk || p.display_name;
+  const n = p.name_en || p.display_name;
+  return /[а-яіїєґ]/i.test(n) ? latin(n) : n;
 };
+
+function initials(id) {
+  return nameOf(id).replace(/[^\p{L}\s]/gu, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+}
+
+/** Кружечок з фото (або ініціалами); натиснути — фото на весь екран */
+function avatar(id, size = 32) {
+  const url = S.profiles[id]?.avatar_url;
+  const el = h("span", { class: "ava", style: `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.4)}px`,
+    role: url ? "button" : null, tabindex: url ? "0" : null, "aria-label": url ? `Фото ${nameOf(id)}` : null },
+  url ? h("img", { src: url, alt: "" }) : initials(id));
+  if (url) {
+    const open = (e) => { e.stopPropagation(); showPhoto(id); };
+    el.addEventListener("click", open);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter") open(e); });
+  }
+  return el;
+}
+
+function showPhoto(id) {
+  const box = h("div", { class: "lightbox", role: "dialog", "aria-label": nameOf(id) },
+    h("img", { src: S.profiles[id].avatar_url, alt: nameOf(id) }),
+    h("div", { class: "lbname" }, nameOf(id)));
+  box.addEventListener("click", () => box.remove());
+  document.body.append(box);
+}
 const fmt = (iso, opts) => new Intl.DateTimeFormat(isUk() ? "uk-UA" : "en-GB", { timeZone: TZ, ...opts }).format(new Date(iso));
 const time = (iso) => fmt(iso, { hour: "2-digit", minute: "2-digit" });
 const day = (iso) => fmt(iso, { day: "2-digit", month: "2-digit" });
@@ -817,6 +846,7 @@ function messageNode(m) {
   const extra = h("div", { class: "extra", hidden: true });
   const node = h("div", { class: `msg${mine ? " mine" : ""}${forMe ? " forme" : ""}`, "data-id": m.id },
     h("div", { class: "meta" },
+      mine ? null : avatar(m.sender_id, 24),
       h("span", { class: "who" }, nameOf(m.sender_id)),
       (m.mentions ?? []).length ? h("span", { class: "mention" }, `→ ${m.mentions.map(nameOf).join(", ")}`) : null,
       h("span", { class: "when" }, `${sameDay(m.created_at, new Date().toISOString()) ? "" : `${day(m.created_at)} `}${time(m.created_at)}`),
@@ -885,7 +915,7 @@ function fillFooter(footer, m, extra) {
         h("b", {}, `${LANG_SHORT[x.lang] ?? x.lang}: `), x.back))],
     }) }, icon("info", 18)));
   }
-  if ((isAdmin() || m.sender_id === S.me.id) && trs.some((x) => x.lang !== S.me.lang)) {
+  if (isAdmin() && trs.some((x) => x.lang !== S.me.lang)) {
     tools.push(h("button", { type: "button", class: "tool", "aria-label": t("otherLangs"), onclick: () => showExtra({
       kind: "langs",
       nodes: trs.filter((x) => x.lang !== S.me.lang).map((x) => h("div", { class: "orig" },
@@ -964,7 +994,7 @@ function fillPeople(wrap) {
         S.mentions = picked ? S.mentions.filter((x) => x !== id) : [...S.mentions, id];
         redrawPeople();
       },
-    }, h("span", { class: `dot ${isGreen(id) ? "green" : "red"}`, "aria-hidden": "true" }), nameOf(id), breakTag(id));
+    }, h("span", { class: `dot ${isGreen(id) ? "green" : "red"}`, "aria-hidden": "true" }), avatar(id, 22), nameOf(id), breakTag(id));
   })) : null;
   wrap.replaceChildren(...[summary, chips].filter(Boolean));
 }
@@ -1201,7 +1231,8 @@ async function renderRating() {
     const mic = attachMic(h("button", { type: "button", class: "round mic", "aria-label": "Mic" }, icon("mic")), ta, "uk");
     return h("div", { class: "card form" },
       h("div", { style: "display:flex;justify-content:space-between;gap:8px" },
-        h("strong", {}, nameOf(id)), h("span", { class: "lbl" }, `на зміні ${dur(worked.get(id))}`)),
+        h("span", { style: "display:flex;align-items:center;gap:8px" }, avatar(id, 40), h("strong", {}, nameOf(id))),
+        h("span", { class: "lbl" }, `на зміні ${dur(worked.get(id))}`)),
       stars,
       h("div", { class: "row", style: "display:flex;gap:8px;align-items:flex-end" }, mic, ta));
   });
@@ -1371,6 +1402,7 @@ function renderPresence() {
       people.map((id) => h("div", { class: "card" },
         h("div", { style: "display:flex;align-items:center;gap:8px;margin-bottom:8px" },
           h("span", { class: `dot ${isGreen(id) ? "green" : "red"}`, "aria-hidden": "true" }),
+          avatar(id, 32),
           h("strong", {}, nameOf(id)),
           h("span", { class: "lbl", style: "margin-left:auto" }, presenceText(id))),
         h("div", { class: "btnrow" },
@@ -1407,6 +1439,17 @@ function callForm(uid) {
 }
 
 // ---------- керування (адміністратор) ----------
+
+/** Зменшити фото перед завантаженням (щоб не займало багато місця) */
+async function shrinkImage(file, max) {
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * k);
+  c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise((res) => c.toBlob(res, "image/jpeg", 0.85));
+}
 
 const DEFAULT_PHRASES = [
   ["supervisor", "work", "Ідіть за мною."],
@@ -1455,8 +1498,40 @@ async function renderAdmin() {
   };
 
   // Люди
+  const saveField = (p, field) => async (e) => {
+    const v = e.target.value.trim() || null;
+    const { error } = await sb.from("profiles").update({ [field]: v }).eq("id", p.id);
+    if (error) return toast(error.message);
+    S.profiles[p.id][field] = v;
+    toast("Збережено");
+  };
+  const photoInput = (p) => {
+    const inp = h("input", { type: "file", accept: "image/*", class: "sr", id: `ph-${p.id}` });
+    inp.addEventListener("change", async () => {
+      const file = inp.files?.[0];
+      if (!file) return;
+      try {
+        const blob = await shrinkImage(file, 480);
+        const path = `${p.id}-${Date.now()}.jpg`;
+        const { error } = await sb.storage.from("avatars").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+        if (error) throw error;
+        const url = sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+        const { error: e2 } = await sb.from("profiles").update({ avatar_url: url }).eq("id", p.id);
+        if (e2) throw e2;
+        toast("Фото збережено");
+        renderAdmin();
+      } catch (err) { toast(err.message ?? "Не вдалося завантажити фото"); }
+    });
+    return h("label", { for: inp.id, class: "btn light small", style: "flex-direction:row;cursor:pointer" }, inp, "📷 Фото");
+  };
   const peopleRows = people.map((p) => h("tr", {},
-    h("td", {}, h("div", { style: "font-weight:600" }, p.is_test ? "🧪 " : "", p.display_name), h("div", { class: "lbl" }, p.login ?? "")),
+    h("td", {},
+      h("div", { style: "display:flex;align-items:center;gap:8px" }, avatar(p.id, 36),
+        h("div", {}, h("div", { style: "font-weight:600" }, p.is_test ? "🧪 " : "", p.display_name), h("div", { class: "lbl" }, p.login ?? ""))),
+      p.role !== "admin" ? h("div", { class: "names" },
+        h("input", { value: p.name_uk ?? "", placeholder: "Ім'я українською (Ре́джі)", "aria-label": "Ім'я українською", onchange: saveField(p, "name_uk") }),
+        h("input", { value: p.name_en ?? "", placeholder: "Name in English (Rejaneesh)", "aria-label": "Ім'я англійською", onchange: saveField(p, "name_en") }),
+        photoInput(p)) : null),
     h("td", {}, langSelect(p.lang, save((v) => ({ id: p.id, lang: v }))),
       roleSelect(p.role, save((v) => ({ id: p.id, role: v })))),
     h("td", {}, h("button", { class: "btn light small", onclick: async () => {
@@ -1620,6 +1695,27 @@ async function renderAdmin() {
         r.comment ? h("div", { class: "lbl" }, `💬 ${r.comment}`) : null))
       : h("div", { class: "lbl" }, "Оцінок ще немає."));
 
+  const { data: glossary } = await sb.from("glossary").select("*").order("uk");
+  const gUk = h("input", { id: "gUk", placeholder: "склад", required: true });
+  const gWord = h("input", { id: "gWord", placeholder: "godown", required: true });
+  const gForm = h("form", { class: "card form" },
+    h("div", { class: "lbl" }, "Слова, які вивчать працівники. Перекладач завжди використовує саме їх — і завсклад, і працівник бачать однакові назви."),
+    (glossary ?? []).map((g) => h("div", { class: "rateline", style: "display:flex;gap:8px;align-items:center" },
+      h("span", { style: "flex:1" }, h("strong", {}, g.uk), ` → ${g.word}`, g.note ? h("span", { class: "lbl" }, ` (${g.note})`) : null),
+      h("button", { type: "button", class: "btn light small", onclick: async () => {
+        await sb.from("glossary").delete().eq("id", g.id); renderAdmin();
+      } }, "✕"))),
+    h("div", { class: "btnrow", style: "align-items:flex-end" },
+      h("label", { for: "gUk", style: "flex:1" }, "Українською", gUk),
+      h("label", { for: "gWord", style: "flex:1" }, "Слово для працівників", gWord),
+      h("button", { class: "btn small", type: "submit" }, "Додати")));
+  gForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { error } = await sb.from("glossary").insert({ uk: gUk.value.trim(), word: gWord.value.trim() });
+    if (error) return toast(error.message);
+    renderAdmin();
+  });
+
   const tests = people.filter((p) => p.is_test);
   const testCard = h("div", { class: "card form" },
     h("div", { class: "lbl" }, "Тестові люди — уявні. «Переглянути як» відкриває програму очима цієї людини в новій вкладці (у кожній вкладці — своя людина)."),
@@ -1646,6 +1742,8 @@ async function renderAdmin() {
       tests.length ? [h("h2", {}, "🧪 Тестування"), testCard] : null,
       h("h2", {}, "⭐ Оцінки"),
       ratingsCard,
+      h("h2", {}, "📖 Словник заводу"),
+      gForm,
       h("h2", {}, "Люди"),
       h("div", { class: "card" }, h("table", {},
         h("thead", {}, h("tr", {}, h("th", {}, "Ім'я"), h("th", {}, "Мова й роль"), h("th", {}, ""))),

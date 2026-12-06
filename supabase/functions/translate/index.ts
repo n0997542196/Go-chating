@@ -137,7 +137,14 @@ Deno.serve(async (req) => {
   const wanted = [...new Set((targets ?? []) as string[])].filter((l) => LANGS[l] && l !== src);
   if (wanted.length === 0) return json({ source: src, text, translations: [] });
 
+  // Словник заводу з бази: ці слова завжди перекладаються саме так
+  const { data: gl } = await adminClient().from("glossary").select("uk, word, note");
+  const factoryWords = (gl ?? []).map((g) => `"${g.uk}"${g.note ? ` (${g.note})` : ""} ↔ "${g.word}"`).join("; ");
+
   const prompt =
+    (factoryWords
+      ? `Factory words the workers learned — ALWAYS use the right-hand word (as an English loanword written in the target script, or as is in English) for the left-hand Ukrainian word, and translate it back to the Ukrainian word: ${factoryWords}\n`
+      : "") +
     `Source language (expected): ${src} — ${LANGS[src]}\n` +
     `Translate into:\n${wanted.map((l) => `- ${l}: ${LANGS[l]}`).join("\n")}\n` +
     `"back" must be in the source language.\nAlways answer by calling the deliver tool once.\n\nMessage:\n${text}`;
