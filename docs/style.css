@@ -226,3 +226,4 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .star { width: 48px; height: 48px; border: 0; background: transparent; font-size: 32px; color: #B9B3A6; line-height: 1; }
 .star.on { color: #E0A100; }
 .rateline { border-top: 1px solid var(--line); padding-top: 6px; }
+.chatlist button.start { background: #FFF4D6; border: 2px solid #E8A33A; }

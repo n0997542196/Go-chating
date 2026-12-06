@@ -27,7 +27,7 @@ const TXT = {
     noPhrases: "Фраз ще немає", adminsOnly: "Тут пишуть тільки адміністратори",
     pushAsk: "Увімкнути сповіщення на цьому телефоні", pushOn: "Сповіщення увімкнено",
     pushNo: "Сповіщення тут не працюють. На iPhone спочатку додайте сайт на початковий екран.",
-    gInfo: "📌 Інформація", gAsk: "💬 Питання", gTopic: "Теми", gShift: "Завскладі",
+    gStart: "👋 Почніть тут", gInfo: "📌 Інформація", gAsk: "💬 Питання", gTopic: "Теми", gShift: "Завскладі",
     work: "Робота", break: "Перерва", sending: "надсилається", sent: "надіслано", failed: "не надіслано",
     retry: "Повторити", queued: "Немає інтернету — надішлеться, коли з'явиться зв'язок", read: "прочитали",
     myShift: "Моя зміна", now: "зараз", until: "до", inTime: "через", noShift: "Змін найближчим часом немає",
@@ -47,7 +47,7 @@ const TXT = {
     noPhrases: "No quick messages yet", adminsOnly: "Only managers write here",
     pushAsk: "Turn on notifications on this phone", pushOn: "Notifications are on",
     pushNo: "Notifications do not work here. On iPhone first add the site to the Home Screen.",
-    gInfo: "📌 Information", gAsk: "💬 Ask & Answer", gTopic: "Topics", gShift: "Supervisors",
+    gStart: "👋 Start here", gInfo: "📌 Information", gAsk: "💬 Ask & Answer", gTopic: "Topics", gShift: "Supervisors",
     work: "Work", break: "Break", sending: "sending", sent: "sent", failed: "not sent",
     retry: "Retry", queued: "No internet — it will be sent when the connection is back", read: "read",
     myShift: "My shift", now: "now", until: "until", inTime: "in", noShift: "No shift soon",
@@ -398,6 +398,7 @@ async function start() {
       async () => { await loadMyBreaks(); refreshBreakSlots(); })
     .subscribe();
   flushOutbox();
+  checkOnboard();
   renderChats();
 }
 
@@ -429,6 +430,7 @@ async function enablePush() {
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
     await callFn("notify", { action: "subscribe", subscription: sub.toJSON() });
     toast(t("pushOn"));
+    checkOnboard();
     document.querySelector(".pushbar")?.remove();
   } catch (e) {
     console.error(e);
@@ -448,6 +450,20 @@ function pushBar() {
   }
   if (Notification.permission === "denied") return null;
   return h("button", { class: "pushbar", type: "button", onclick: enablePush }, "🔔 ", t("pushAsk"));
+}
+
+// ---------- «Почніть тут»: інструкція й розклад угорі, доки людина не ознайомилась (+7 днів) ----------
+
+const isStartChat = (c) => c.kind === "info" && (c.sort ?? 99) <= 2;
+const startPinned = () => !S.me.onboarded_at || Date.now() - Date.parse(S.me.onboarded_at) < 7 * 24 * 3600 * 1000;
+
+async function checkOnboard() {
+  if (S.me.onboarded_at || (S.real && S.real.id !== S.me.id)) return;
+  const readHowto = store.get(`howto:${S.me.id}`);
+  const pushOn = "Notification" in window && Notification.permission === "granted";
+  if (!readHowto || !pushOn) return;
+  const { error } = await sb.rpc("mark_onboarded");
+  if (!error) S.me.onboarded_at = new Date().toISOString();
 }
 
 // ---------- табло: годинник, погода, моя зміна ----------
@@ -566,6 +582,7 @@ async function renderChats() {
     c.kind === "shift" ? h("span", { class: "count" }, `🟢 ${greenCount(c)}`) : null);
 
   const groups = [["info", "gInfo"], ["ask", "gAsk"], ["topic", "gTopic"], ["shift", "gShift"]];
+  const pinned = startPinned() ? list.filter(isStartChat) : [];
   app.replaceChildren(
     h("div", { class: "top" },
       h("div", { class: "grow" }, h("h1", {}, S.me.display_name), h("div", { class: "sub" }, LANG_NAMES[S.me.lang])),
@@ -576,8 +593,9 @@ async function renderChats() {
     h("div", { class: "page chatlist" },
       pushBar(),
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
+      pinned.length ? [h("h2", {}, t("gStart")), pinned.map((c) => { const b = chatBtn(c); b.classList.add("start"); return b; })] : null,
       groups.map(([kind, label]) => {
-        const items = list.filter((c) => c.kind === kind);
+        const items = list.filter((c) => c.kind === kind && !pinned.includes(c));
         if (kind === "shift") items.sort((a, b) => greenCount(b) - greenCount(a)); // поточна зміна — першою
         if (!items.length) return null;
         return kind === "ask" ? items.map(chatBtn) : [h("h2", {}, t(label)), items.map(chatBtn)];
@@ -713,6 +731,7 @@ function setReaction(r, redraw = true) {
 async function openChat(chat) {
   leaveChat();
   S.chat = chat;
+  if (isStartChat(chat) && (chat.sort ?? 99) === 1) { store.set(`howto:${S.me.id}`, 1); checkOnboard(); }
   const [{ data: mem }, { data: msgs }] = await Promise.all([
     sb.from("chat_members").select("user_id").eq("chat_id", chat.id),
     sb.from("messages").select("*").eq("chat_id", chat.id).order("created_at", { ascending: false }).limit(200),
