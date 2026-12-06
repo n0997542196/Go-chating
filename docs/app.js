@@ -455,6 +455,8 @@ function pushBar() {
 // ---------- «Почніть тут»: інструкція й розклад угорі, доки людина не ознайомилась (+7 днів) ----------
 
 const isStartChat = (c) => c.kind === "info" && (c.sort ?? 99) <= 2;
+const isHowto = (c) => c.kind === "info" && c.sort === 1;     // «Як користуватися»
+const isSchedule = (c) => c.kind === "info" && c.sort === 2;  // «Розклад» — завжди першим
 const startPinned = () => !S.me.onboarded_at || Date.now() - Date.parse(S.me.onboarded_at) < 7 * 24 * 3600 * 1000;
 
 async function checkOnboard() {
@@ -582,7 +584,12 @@ async function renderChats() {
     c.kind === "shift" ? h("span", { class: "count" }, `🟢 ${greenCount(c)}`) : null);
 
   const groups = [["info", "gInfo"], ["ask", "gAsk"], ["topic", "gTopic"], ["shift", "gShift"]];
-  const pinned = startPinned() ? list.filter(isStartChat) : [];
+  // «Розклад» завжди першим; «Як користуватися» — угорі, доки людина не ознайомилась (+7 днів), потім у самому низу
+  const schedule = list.filter(isSchedule);
+  const howto = list.filter(isHowto);
+  const howtoTop = startPinned();
+  const pinned = [...schedule, ...(howtoTop ? howto : [])];
+  const bottom = howtoTop ? [] : howto;
   app.replaceChildren(
     h("div", { class: "top" },
       h("div", { class: "grow" }, h("h1", {}, S.me.display_name), h("div", { class: "sub" }, LANG_NAMES[S.me.lang])),
@@ -593,13 +600,14 @@ async function renderChats() {
     h("div", { class: "page chatlist" },
       pushBar(),
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
-      pinned.length ? [h("h2", {}, t("gStart")), pinned.map((c) => { const b = chatBtn(c); b.classList.add("start"); return b; })] : null,
+      pinned.map((c) => { const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : "start"); return b; }),
       groups.map(([kind, label]) => {
-        const items = list.filter((c) => c.kind === kind && !pinned.includes(c));
+        const items = list.filter((c) => c.kind === kind && !pinned.includes(c) && !bottom.includes(c));
         if (kind === "shift") items.sort((a, b) => greenCount(b) - greenCount(a)); // поточна зміна — першою
         if (!items.length) return null;
         return kind === "ask" ? items.map(chatBtn) : [h("h2", {}, t(label)), items.map(chatBtn)];
-      })));
+      }),
+      bottom.length ? [h("h2", { class: "muted" }, "ℹ️"), bottom.map(chatBtn)] : null));
 }
 
 // ---------- черга надсилання (без інтернету повідомлення не губляться) ----------
