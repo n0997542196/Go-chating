@@ -834,7 +834,7 @@ function fillFooter(footer, m, extra) {
         h("b", {}, `${LANG_SHORT[x.lang] ?? x.lang}: `), x.back))],
     }) }, icon("info", 18)));
   }
-  if (isAdmin() && trs.length > 1) {
+  if ((isAdmin() || m.sender_id === S.me.id) && trs.some((x) => x.lang !== S.me.lang)) {
     tools.push(h("button", { type: "button", class: "tool", "aria-label": t("otherLangs"), onclick: () => showExtra({
       kind: "langs",
       nodes: trs.filter((x) => x.lang !== S.me.lang).map((x) => h("div", { class: "orig" },
@@ -1032,13 +1032,11 @@ function renderChat() {
     if (!body) return;
     if (pending) return doSend();
     const targets = targetLangs(S.me.lang);
-    if (!targets.length) { pending = { source: S.me.lang, text: body, translations: [] }; return doSend(); }
-    if (!navigator.onLine) {
-      // без інтернету: відкладаємо разом із перекладом
-      clearText();
-      return queueMessage({ chat_id: chat.id, sender_id: S.me.id, mentions: S.mentions, kind: "text",
-        lang: S.me.lang, body, translations: [] }, { needsTranslate: true, targets });
-    }
+    // Надсилаємо одразу: повідомлення з'являється з ⏳, переклад робиться в дорозі.
+    // Перевірити «як зрозуміють» можна потім значком ⓘ під повідомленням.
+    clearText();
+    return queueMessage({ chat_id: chat.id, sender_id: S.me.id, mentions: S.mentions, kind: "text",
+      lang: S.me.lang, body, translations: [] }, { needsTranslate: targets.length > 0, targets });
     goBtn.disabled = true;
     preview.hidden = false;
     preview.replaceChildren(h("div", { class: "lbl" }, t("translating")));
