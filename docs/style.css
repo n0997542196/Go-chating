@@ -219,3 +219,10 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .reqbar { border: 0; background: #FFF4D6; color: #6B4A00; font-weight: 600; min-height: 44px; padding: 8px 12px; text-align: left; }
 .reqcard { border: 2px solid #E8A33A; }
 .shiftline.alert { background: #C62828; color: #fff; font-weight: 600; }
+
+/* --- оцінки --- */
+.ratebar { border: 0; background: #FFE9A8; color: #5A3E00; font-weight: 700; font-size: 16px; min-height: 48px; padding: 8px 12px; }
+.stars { display: flex; gap: 4px; }
+.star { width: 48px; height: 48px; border: 0; background: transparent; font-size: 32px; color: #B9B3A6; line-height: 1; }
+.star.on { color: #E0A100; }
+.rateline { border-top: 1px solid var(--line); padding-top: 6px; }

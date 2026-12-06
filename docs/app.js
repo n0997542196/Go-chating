@@ -11,7 +11,8 @@ const LANG_SHORT = { uk: "UA", ta: "TA", ml: "ML", en: "EN", hi: "HI" };
 const SPEECH = { uk: "uk-UA", ta: "ta-IN", ml: "ml-IN", en: "en-IN", hi: "hi-IN" };
 const EMOJIS = ["👍", "👎", "🙂", "🙁", "❗", "❓", "✅", "❌"];
 const ROLE_NAMES = { admin: "Адміністратор", supervisor: "Завсклад", worker: "Працівник" };
-const SHIFT_START = 9; // денна зміна 9–21, нічна 21–9, доба 9–9
+// ТИМЧАСОВО для тесту 06.12: зміни з 10:00 (день 10–22, ніч 22–10, доба 10–10). Потім повернути 9.
+const SHIFT_START = 10;
 const GOSHCHA = { lat: 50.6, lon: 26.67 }; // погода для Гощі
 
 // Тексти інтерфейсу: українською для українців, простою англійською для інших
@@ -204,6 +205,29 @@ function speakBtn(id, text, lang, small = false) {
   const btn = h("button", { class: `speak${small ? " small" : ""}`, type: "button", "aria-label": `🔊 ${LANG_NAMES[lang] ?? lang}` },
     icon("speaker", small ? 16 : 18));
   btn.addEventListener("click", () => speak(id, text, lang, btn));
+  return btn;
+}
+
+/** Голосовий ввід у поле (де браузер підтримує) */
+function attachMic(btn, field, lang) {
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  btn.addEventListener("click", () => {
+    if (!Rec) return toast(t("micNo"));
+    if (rec) { rec.stop(); return; }
+    rec = new Rec();
+    rec.lang = SPEECH[lang] ?? "uk-UA";
+    rec.interimResults = false;
+    rec.onresult = (e) => {
+      const said = Array.from(e.results).map((r) => r[0].transcript).join(" ");
+      field.value = (field.value ? `${field.value} ` : "") + said;
+      field.dispatchEvent(new Event("input"));
+    };
+    rec.onerror = () => toast(t("micNo"));
+    rec.onend = () => { rec = null; btn.classList.remove("on"); };
+    btn.classList.add("on");
+    rec.start();
+  });
   return btn;
 }
 
@@ -1084,8 +1108,10 @@ function renderChat() {
     h("div", { class: "top" },
       h("button", { onclick: renderChats, "aria-label": t("chats") }, S.me.role === "supervisor" ? "☰" : "←"),
       h("div", { class: "grow" }, h("h1", {}, chatName(chat))),
+      canManagePresence() ? h("button", { onclick: renderRating, "aria-label": "Оцінки за зміну" }, "⭐") : null,
       canManagePresence() ? h("button", { onclick: renderPresence, "aria-label": "Хто на зміні" }, "🕘") : null),
     breakSlot(),
+    ratingBar(),
     isShift ? peopleStrip() : null,
     canManagePresence() && S.events.length
       ? h("button", { type: "button", class: "reqbar", onclick: renderPresence }, `🏠 ${S.events.length}: ${S.events.map((e) => nameOf(e.user_id)).join(", ")} — просить піти раніше`)
@@ -1097,6 +1123,93 @@ function renderChat() {
         h("div", { class: "row" }, phraseBtn, micBtn, text, goBtn))
       : h("div", { class: "compose" }, h("div", { class: "lbl", style: "text-align:center" }, t("adminsOnly"))));
   list.scrollTop = list.scrollHeight;
+}
+
+// ---------- оцінки за зміну (завсклад, адміністратор) ----------
+
+/** Зміна завсклада в цьому чаті: поточна або щойно завершена (до 6 год тому). */
+function supervisorWindow() {
+  const sup = S.chat?.supervisor_id;
+  const now = Date.now();
+  const rows = S.presence.filter((p) => p.user_id === sup && Date.parse(p.starts_at) <= now && Date.parse(p.ends_at) > now - 6 * 3600 * 1000)
+    .sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
+  if (rows.length) return { from: Date.parse(rows[0].starts_at), to: Date.parse(rows[0].ends_at), row: rows[0] };
+  return { from: now - 24 * 3600 * 1000, to: now, row: null };
+}
+
+/** Кнопка для завсклада: за 2 год до кінця зміни і до 6 год після */
+function ratingBar() {
+  if (S.chat?.kind !== "shift" || S.chat.supervisor_id !== S.me.id) return null;
+  const w = supervisorWindow();
+  if (!w.row || w.to - Date.now() > 2 * 3600 * 1000) return null;
+  return h("button", { type: "button", class: "ratebar", onclick: renderRating }, "⭐ Закінчити зміну й оцінити працівників");
+}
+
+async function renderRating() {
+  const w = supervisorWindow();
+  const shiftDate = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(w.from));
+  const overlap = (p) => Math.max(0, Math.min(Date.parse(p.ends_at), w.to, Date.now()) - Math.max(Date.parse(p.starts_at), w.from));
+  const worked = new Map();
+  for (const p of S.presence) {
+    if (S.profiles[p.user_id]?.role !== "worker") continue;
+    const ms = overlap(p);
+    if (ms > 0) worked.set(p.user_id, (worked.get(p.user_id) ?? 0) + ms);
+  }
+  const { data: old } = await sb.from("ratings").select("*").eq("chat_id", S.chat.id).eq("shift_date", shiftDate);
+  const state = new Map((old ?? []).map((r) => [r.user_id, { score: r.score, comment: r.comment ?? "" }]));
+  const people = [...worked.keys()].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+
+  const cards = people.map((id) => {
+    const st = state.get(id) ?? { score: 0, comment: "" };
+    state.set(id, st);
+    const stars = h("div", { class: "stars", role: "radiogroup", "aria-label": `Оцінка ${nameOf(id)}` });
+    const drawStars = () => stars.replaceChildren(...[1, 2, 3, 4, 5].map((n) => h("button", {
+      type: "button", class: `star${n <= st.score ? " on" : ""}`, role: "radio", "aria-checked": n === st.score ? "true" : "false",
+      "aria-label": `${n}`, onclick: () => { st.score = n; drawStars(); },
+    }, n <= st.score ? "★" : "☆")));
+    drawStars();
+    const ta = h("textarea", { rows: 2, placeholder: "Коментар (необов'язково) — можна голосом 🎤", "aria-label": `Коментар ${nameOf(id)}` });
+    ta.value = st.comment;
+    ta.addEventListener("input", () => { st.comment = ta.value; });
+    const mic = attachMic(h("button", { type: "button", class: "round mic", "aria-label": "Mic" }, icon("mic")), ta, "uk");
+    return h("div", { class: "card form" },
+      h("div", { style: "display:flex;justify-content:space-between;gap:8px" },
+        h("strong", {}, nameOf(id)), h("span", { class: "lbl" }, `на зміні ${dur(worked.get(id))}`)),
+      stars,
+      h("div", { class: "row", style: "display:flex;gap:8px;align-items:flex-end" }, mic, ta));
+  });
+
+  const save = h("button", { class: "btn", type: "button" }, S.chat.supervisor_id === S.me.id && w.row && w.to > Date.now()
+    ? "Зберегти оцінки й закінчити зміну" : "Зберегти оцінки");
+  save.addEventListener("click", async () => {
+    const rows = [...state.entries()].filter(([, v]) => v.score > 0).map(([user_id, v]) => ({
+      chat_id: S.chat.id, supervisor_id: S.chat.supervisor_id, user_id, shift_date: shiftDate,
+      score: v.score, comment: v.comment.trim() || null,
+    }));
+    const missing = people.filter((id) => !(state.get(id)?.score > 0)).map(nameOf);
+    if (missing.length && !confirm(`Без оцінки: ${missing.join(", ")}. Зберегти так?`)) return;
+    save.disabled = true;
+    if (rows.length) {
+      const { error } = await sb.from("ratings").upsert(rows, { onConflict: "chat_id,user_id,shift_date" });
+      if (error) { save.disabled = false; return toast(error.message); }
+    }
+    if (S.chat.supervisor_id === S.me.id && w.row && w.to > Date.now()) {
+      await sb.from("shift_presence").update({ ends_at: new Date().toISOString() }).eq("id", w.row.id);
+      await loadPresence();
+    }
+    toast("Оцінки збережено");
+    renderChat();
+  });
+
+  app.replaceChildren(
+    h("div", { class: "top" },
+      h("button", { onclick: renderChat, "aria-label": "Назад" }, "←"),
+      h("div", { class: "grow" }, h("h1", {}, "⭐ Оцінки за зміну"),
+        h("div", { class: "sub" }, `${chatName(S.chat)} · ${day(new Date(w.from).toISOString())} ${time(new Date(w.from).toISOString())} – ${day(new Date(w.to).toISOString())} ${time(new Date(w.to).toISOString())}`))),
+    h("div", { class: "page" },
+      h("div", { class: "card lbl" }, "1 — дуже погано, 5 — відмінно. Коментар можна надиктувати 🎤. Оцінки бачать адміністратори; працівники — лише якщо адміністратор це дозволить."),
+      people.length ? cards : h("div", { class: "card" }, "За цю зміну немає працівників у графіку."),
+      save));
 }
 
 // ---------- хто на зміні (адміністратор або завсклад цієї зміни) ----------
@@ -1130,7 +1243,8 @@ function kyivHourNow() {
 function shiftWindow(kind) {
   const early = kyivHourNow() < SHIFT_START; // до 9 ранку — ще триває вчорашня ніч/доба
   if (kind === "day") return [kyivAt(0, SHIFT_START), kyivAt(0, SHIFT_START + 12)];
-  if (kind === "night") return early ? [kyivAt(-1, 21), kyivAt(0, SHIFT_START)] : [kyivAt(0, 21), kyivAt(1, SHIFT_START)];
+  const NIGHT = SHIFT_START + 12;
+  if (kind === "night") return early ? [kyivAt(-1, NIGHT), kyivAt(0, SHIFT_START)] : [kyivAt(0, NIGHT), kyivAt(1, SHIFT_START)];
   if (kind === "full") return early ? [kyivAt(-1, SHIFT_START), kyivAt(0, SHIFT_START)] : [kyivAt(0, SHIFT_START), kyivAt(1, SHIFT_START)];
   return null;
 }
@@ -1226,7 +1340,7 @@ function renderPresence() {
             await sb.from("shift_events").update({ handled: true }).eq("id", e.id);
             await loadBreaks(); renderPresence();
           } }, "Не відпускати")))),
-      h("div", { class: "card lbl" }, "Тимчасово, поки немає графіка. День 9–21 · Ніч 21–9 · Доба 9–9. «+1 / +2 год» — викликали допомогти зараз. «Викликати на певний час» — наприклад, 06.12 о 00:00 на 2 год. «Пішов» — зняти зі зміни зараз."),
+      h("div", { class: "card lbl" }, `Тимчасово, поки немає графіка. День ${SHIFT_START}–${SHIFT_START + 12} · Ніч ${SHIFT_START + 12}–${SHIFT_START} · Доба ${SHIFT_START}–${SHIFT_START}.`+"  «+1 / +2 год» — викликали допомогти зараз. «Викликати на певний час» — наприклад, 06.12 о 00:00 на 2 год. «Відпустити додому» — зняти зі зміни зараз."),
       people.map((id) => h("div", { class: "card" },
         h("div", { style: "display:flex;align-items:center;gap:8px;margin-bottom:8px" },
           h("span", { class: `dot ${isGreen(id) ? "green" : "red"}`, "aria-hidden": "true" }),
@@ -1456,6 +1570,29 @@ async function renderAdmin() {
     renderAdmin();
   } }, `Додати рекомендовані фрази (${todo.length})`) : null;
 
+  const [{ data: ratings }, { data: settings }] = await Promise.all([
+    sb.from("ratings").select("*").order("shift_date", { ascending: false }).order("created_at", { ascending: false }).limit(60),
+    sb.from("app_settings").select("*"),
+  ]);
+  const visible = (settings ?? []).find((x) => x.key === "ratings_visible")?.value === "true";
+  const avg = new Map();
+  for (const r of ratings ?? []) avg.set(r.user_id, [...(avg.get(r.user_id) ?? []), r.score]);
+  const visToggle = h("input", { type: "checkbox", id: "rVis", checked: visible });
+  visToggle.addEventListener("change", async () => {
+    const { error } = await sb.from("app_settings").upsert({ key: "ratings_visible", value: visToggle.checked ? "true" : "false" });
+    toast(error ? error.message : (visToggle.checked ? "Працівники бачать свої оцінки" : "Оцінки приховано від працівників"));
+  });
+  const ratingsCard = h("div", { class: "card form" },
+    h("label", { for: "rVis", style: "flex-direction:row;align-items:center;gap:8px;color:var(--text);font-size:15px" }, visToggle, "Працівники бачать свої оцінки"),
+    avg.size ? h("div", { class: "lbl" }, "Середня оцінка: " + [...avg.entries()]
+      .map(([id, xs]) => `${S.profiles[id]?.display_name ?? "?"} ${(xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(1)}`).join(" · ")) : null,
+    (ratings ?? []).length
+      ? (ratings ?? []).map((r) => h("div", { class: "rateline" },
+        h("div", {}, h("strong", {}, S.profiles[r.user_id]?.display_name ?? "?"), ` ${"★".repeat(r.score)}${"☆".repeat(5 - r.score)}`,
+          h("span", { class: "lbl" }, ` · ${r.shift_date.split("-").reverse().slice(0, 2).join(".")} · ${S.profiles[r.supervisor_id]?.display_name ?? ""}`)),
+        r.comment ? h("div", { class: "lbl" }, `💬 ${r.comment}`) : null))
+      : h("div", { class: "lbl" }, "Оцінок ще немає."));
+
   const tests = people.filter((p) => p.is_test);
   const testCard = h("div", { class: "card form" },
     h("div", { class: "lbl" }, "Тестові люди — уявні. «Переглянути як» відкриває програму очима цієї людини в новій вкладці (у кожній вкладці — своя людина)."),
@@ -1480,6 +1617,8 @@ async function renderAdmin() {
       h("div", { class: "grow" }, h("h1", {}, "Керування"))),
     h("div", { class: "page" },
       tests.length ? [h("h2", {}, "🧪 Тестування"), testCard] : null,
+      h("h2", {}, "⭐ Оцінки"),
+      ratingsCard,
       h("h2", {}, "Люди"),
       h("div", { class: "card" }, h("table", {},
         h("thead", {}, h("tr", {}, h("th", {}, "Ім'я"), h("th", {}, "Мова й роль"), h("th", {}, ""))),
