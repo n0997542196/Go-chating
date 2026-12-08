@@ -233,7 +233,7 @@ async function fillWords(me: { role: string }) {
       `Languages:\n${langs.map((l: string) => `- ${l}: ${LANGS[l]}`).join("\n")}\n` +
       `Names of people stay names (meaning: the name and the role in the note). Numbers: meaning is the digit and the word in that language.\n` +
       `завсклад always means "supervisor" — use the English loanword supervisor in the meaning (the workers know it), never "warehouse" or "store in-charge".\n` +
-      `In "latin" mark the stress of every word of the entry (also in the note), e.g. lyu-DA (zav-SKLAD).\n` +
+      `In "latin" mark the stress of every word of the entry (also in the note), e.g. LYU-da (zav-SKLAD).\n` +
       `Always answer by calling the deliver_words tool once.\n\nWords:\n` +
       part.map((r) => `${r.id}: ${r.uk}${r.note ? ` (${r.note})` : ""}`).join("\n");
     const res = await fetch("https://api.anthropic.com/v1/messages", {
