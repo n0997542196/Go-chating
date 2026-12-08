@@ -36,6 +36,9 @@ const TXT = {
     leaveEarly: "🏠 Мені треба піти раніше", leaveTitle: "Чому треба піти раніше?", sick: "Мені погано", pain: "Болить",
     family: "Сімейні причини", other: "Інше", comment: "Коментар (можна голосом через клавіатуру)",
     sendReq: "Надіслати завскладу", reqSent: "Завсклад отримав ваше прохання", backOk: "Добре! Ви на робочому місці",
+    words: "📖 Словник заводу", wordsHint: "Українські слова, які працівники вчать: натисніть 🔊, щоб почути.",
+    c_people: "👤 Люди", c_products: "🥛 Продукти", c_actions: "🧹 Що робити", c_places: "🚪 Місця", c_numbers: "🔢 Числа", c_words: "💬 Щодня",
+    forWorkers: "👷 Бачать тільки працівники", forSupervisors: "🧑‍💼 Бачать тільки завскладі", forAll: "Бачать усі",
   },
   en: {
     signOut: "Exit", chats: "Chats", admin: "Admin", back: "Back", typeHere: "Type or speak…",
@@ -56,6 +59,9 @@ const TXT = {
     leaveEarly: "🏠 I need to leave early", leaveTitle: "Why do you need to leave early?", sick: "I feel sick", pain: "I have pain",
     family: "Family problem", other: "Other", comment: "Comment (you can use the keyboard microphone)",
     sendReq: "Send to supervisor", reqSent: "Your supervisor got your request", backOk: "Good! You are at your workplace",
+    words: "📖 Ukrainian words", wordsHint: "Learn these Ukrainian words. Press 🔊 to listen.",
+    c_people: "👤 People", c_products: "🥛 Products", c_actions: "🧹 Work", c_places: "🚪 Places", c_numbers: "🔢 Numbers", c_words: "💬 Every day",
+    forWorkers: "👷 Workers only", forSupervisors: "🧑‍💼 Supervisors only", forAll: "Everyone",
   },
 };
 
@@ -209,7 +215,8 @@ function latin(s) {
 
 // ---------- озвучка ----------
 
-function speak(id, text, lang, btn) {
+function speak(id, text, lang, btn, rate = 1) {
+  text = text.replace(/\u0301/g, "");
   const synth = window.speechSynthesis;
   if (!synth) return toast(t("noVoice"));
   if (S.speakingId === id) { synth.cancel(); S.speakingId = null; btn.classList.remove("on"); return; }
@@ -222,6 +229,7 @@ function speak(id, text, lang, btn) {
   document.querySelectorAll(".speak.on").forEach((b) => b.classList.remove("on"));
   const u = new SpeechSynthesisUtterance(text);
   u.lang = code;
+  u.rate = rate;
   if (voice) u.voice = voice;
   const done = () => { if (S.speakingId === id) S.speakingId = null; btn.classList.remove("on"); };
   u.onend = done; u.onerror = done;
@@ -230,10 +238,10 @@ function speak(id, text, lang, btn) {
   synth.speak(u);
 }
 
-function speakBtn(id, text, lang, small = false) {
+function speakBtn(id, text, lang, small = false, rate = 1) {
   const btn = h("button", { class: `speak${small ? " small" : ""}`, type: "button", "aria-label": `🔊 ${LANG_NAMES[lang] ?? lang}` },
     icon("speaker", small ? 16 : 18));
-  btn.addEventListener("click", () => speak(id, text, lang, btn));
+  btn.addEventListener("click", () => speak(id, text, lang, btn, rate));
   return btn;
 }
 
@@ -292,6 +300,14 @@ function renderLogin(errorText = "") {
 async function loadProfiles() {
   const { data } = await sb.from("profiles").select("*").order("display_name");
   S.profiles = Object.fromEntries((data ?? []).map((p) => [p.id, p]));
+}
+
+const ALL_LANGS = ["uk", "ta", "ml", "hi", "en"];
+async function loadSettings() {
+  const { data } = await sb.from("app_settings").select("*");
+  const v = (data ?? []).find((x) => x.key === "active_langs")?.value;
+  S.activeLangs = v ? v.split(",").map((x) => x.trim()) : ALL_LANGS;
+  if (!S.activeLangs.includes("uk")) S.activeLangs.push("uk");
 }
 
 async function loadPhrases() {
@@ -420,7 +436,7 @@ async function start() {
     return;
   }
   document.documentElement.lang = SPEECH[S.me.lang] ?? "en";
-  await Promise.all([loadPhrases(), loadMyPresence(), loadMyBreaks()]);
+  await Promise.all([loadPhrases(), loadMyPresence(), loadMyBreaks(), loadSettings()]);
   if (S.meChannel) sb.removeChannel(S.meChannel);
   S.meChannel = sb.channel(`me-${S.me.id}`)
     .on("postgres_changes", { event: "*", schema: "public", table: "breaks", filter: `user_id=eq.${S.me.id}` },
@@ -613,6 +629,14 @@ async function renderChats() {
     c.kind === "shift" ? h("span", { class: "count" }, `🟢 ${greenCount(c)}`) : null);
 
   const groups = [["info", "gInfo"], ["ask", "gAsk"], ["topic", "gTopic"], ["shift", "gShift"]];
+  const wordsBtn = h("button", { class: "words", onclick: renderWords }, h("span", {}, t("words")));
+  const showWords = S.me.role !== "supervisor";
+  const grouped = (items) => groups.map(([kind, label]) => {
+    const xs = items.filter((c) => c.kind === kind && !pinned.includes(c) && !bottom.includes(c));
+    if (kind === "shift") xs.sort((a, b) => greenCount(b) - greenCount(a)); // поточна зміна — першою
+    if (!xs.length) return null;
+    return kind === "ask" ? xs.map(chatBtn) : [h("h2", {}, t(label)), xs.map(chatBtn)];
+  });
   // «Розклад» завжди першим; «Як користуватися» — угорі, доки людина не ознайомилась (+7 днів), потім у самому низу
   const schedule = list.filter(isSchedule);
   const howto = list.filter(isHowto);
@@ -630,12 +654,12 @@ async function renderChats() {
       pushBar(),
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
       pinned.map((c) => { const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : "start"); return b; }),
-      groups.map(([kind, label]) => {
-        const items = list.filter((c) => c.kind === kind && !pinned.includes(c) && !bottom.includes(c));
-        if (kind === "shift") items.sort((a, b) => greenCount(b) - greenCount(a)); // поточна зміна — першою
-        if (!items.length) return null;
-        return kind === "ask" ? items.map(chatBtn) : [h("h2", {}, t(label)), items.map(chatBtn)];
-      }),
+      isAdmin()
+        // адміністратори бачать усе й розуміють, хто що бачить
+        ? [grouped(list.filter((c) => (c.audience ?? "all") === "all")),
+          h("h2", { class: "aud" }, t("forWorkers")), wordsBtn, grouped(list.filter((c) => c.audience === "worker")),
+          h("h2", { class: "aud" }, t("forSupervisors")), list.filter((c) => c.audience === "supervisor").map(chatBtn)]
+        : [showWords ? wordsBtn : null, grouped(list)],
       bottom.length ? [h("h2", { class: "muted" }, "ℹ️"), bottom.map(chatBtn)] : null));
 }
 
@@ -834,7 +858,20 @@ function cachedTr(m, lang) {
   return (m.translations ?? []).find((x) => x.lang === lang) ?? store.get(`tr:${m.id}:${lang}`);
 }
 
+/** Якщо в повідомленні лише одна мова, крім української, — показуємо обидві повністю:
+ *  оригінал зверху, переклад знизу (завсклад може просто повернути телефон до працівника) */
+function pairOf(m) {
+  const trs = (m.translations ?? []).filter((x) => x.text);
+  const foreign = new Set([m.lang, ...trs.map((x) => x.lang)].filter((l) => l && l !== "uk"));
+  if (foreign.size !== 1) return null;
+  const other = m.lang === "uk" ? [...foreign][0] : "uk";
+  const tr = cachedTr(m, other);
+  return tr?.text ? { lang: other, text: tr.text } : null;
+}
+
 function messageNode(m) {
+  const pair = pairOf(m);
+  if (pair) return pairNode(m, pair);
   const mine = m.sender_id === S.me.id;
   const myLang = S.me.lang;
   const forMe = (m.mentions ?? []).includes(S.me.id);
@@ -876,6 +913,34 @@ function messageNode(m) {
       : null,
     footer,
     extra);
+  fillFooter(footer, m, extra);
+  return node;
+}
+
+function msgMeta(m) {
+  const mine = m.sender_id === S.me.id;
+  return h("div", { class: "meta" },
+    mine ? null : avatar(m.sender_id, 24),
+    h("span", { class: "who" }, nameOf(m.sender_id)),
+    (m.mentions ?? []).length ? h("span", { class: "mention" }, `→ ${m.mentions.map(nameOf).join(", ")}`) : null,
+    h("span", { class: "when" }, `${sameDay(m.created_at, new Date().toISOString()) ? "" : `${day(m.created_at)} `}${time(m.created_at)}`),
+    statusNode(m));
+}
+
+function pairNode(m, pair) {
+  const mine = m.sender_id === S.me.id;
+  const forMe = (m.mentions ?? []).includes(S.me.id);
+  const part = (key, text, lang, cls) => h("div", { class: `main part${cls}` },
+    h("span", { class: "tag" }, LANG_SHORT[lang] ?? lang),
+    h("div", { class: "txt", lang: SPEECH[lang] }, text),
+    speakBtn(`${m.id}-${key}`, text, lang));
+  const footer = h("div", { class: "foot", "data-mid": m.id });
+  const extra = h("div", { class: "extra", hidden: true });
+  const node = h("div", { class: `msg pair${mine ? " mine" : ""}${forMe ? " forme" : ""}`, "data-id": m.id },
+    msgMeta(m),
+    part("o", m.body, m.lang, ""),
+    part("t", pair.text, pair.lang, " second"),
+    footer, extra);
   fillFooter(footer, m, extra);
   return node;
 }
@@ -965,7 +1030,8 @@ function targetLangs(sourceLang) {
     readers = S.members;
   }
   const langs = readers.map((id) => S.profiles[id]?.lang);
-  return [...new Set([...langs, ...admins, "uk"])].filter((l) => l && l !== sourceLang);
+  return [...new Set([...langs, ...admins, "uk"])]
+    .filter((l) => l && l !== sourceLang && (S.activeLangs ?? ALL_LANGS).includes(l));
 }
 
 // Люди в чаті зміни: згорнутий рядок 🟢/🔴, розгорнути — вибрати, кому
@@ -1438,6 +1504,75 @@ function callForm(uid) {
       } }, "Додати")));
 }
 
+// ---------- Словник заводу: українські слова для вивчення ----------
+
+const WORD_CATS = ["people", "products", "actions", "places", "numbers", "words"];
+
+async function renderWords() {
+  leaveChat();
+  const { data } = await sb.from("glossary").select("*").order("sort").order("uk");
+  const words = data ?? [];
+  const myLang = S.me.lang;
+  const shownLangs = isAdmin() ? S.activeLangs.filter((l) => l !== "uk") : (myLang === "uk" ? [] : [myLang]);
+
+  const card = (w) => h("div", { class: "word" },
+    h("div", { class: "wtop" },
+      h("span", { class: "wuk", lang: "uk" }, w.uk),
+      w.note ? h("span", { class: "lbl" }, ` · ${w.note}`) : null,
+      h("span", { class: "grow" }),
+      speakBtn(`w-${w.id}`, w.uk, "uk", false, 0.8),
+      isAdmin() ? h("button", { type: "button", class: "btn light small", "aria-label": "Видалити", onclick: async () => {
+        if (!confirm(`Видалити «${w.uk}»?`)) return;
+        await sb.from("glossary").delete().eq("id", w.id); renderWords();
+      } }, "✕") : null),
+    w.latin ? h("div", { class: "wlatin" }, w.latin) : null,
+    shownLangs.map((l) => {
+      const x = w.translations?.[l];
+      if (!x) return h("div", { class: "lbl" }, `${LANG_SHORT[l]}: …`);
+      return h("div", { class: "wtr", lang: SPEECH[l] },
+        isAdmin() ? h("span", { class: "tag" }, LANG_SHORT[l]) : null,
+        h("span", { class: "wsound" }, x.sound), " = ", h("b", {}, x.meaning));
+    }));
+
+  let adminBox = null;
+  if (isAdmin()) {
+    const uk = h("input", { id: "wUk", placeholder: "сметана (наголос: смета́на)", required: true });
+    const cat = h("select", { id: "wCat" }, WORD_CATS.map((c) => h("option", { value: c }, t(`c_${c}`))));
+    const note = h("input", { id: "wNote", placeholder: "необов'язково: завсклад, 5…" });
+    const form = h("form", { class: "card form" },
+      h("div", { class: "lbl" }, "Додайте слово українською. Наголос: після наголошеної букви вставте знак ́ (або напишіть без нього). Потім натисніть «Перекласти нові слова»."),
+      h("label", { for: "wUk" }, "Слово", uk),
+      h("div", { class: "btnrow" }, h("label", { for: "wCat", style: "flex:1" }, "Розділ", cat), h("label", { for: "wNote", style: "flex:1" }, "Примітка", note)),
+      h("div", { class: "btnrow" },
+        h("button", { class: "btn small", type: "submit" }, "Додати"),
+        h("button", { class: "btn light small", type: "button", onclick: async (e) => {
+          const b = e.currentTarget; b.disabled = true; b.textContent = "Перекладаю… (до хвилини)";
+          try { const r = await callFn("translate", { action: "words" }); toast(`Готово: ${r.done}`); }
+          catch (err) { toast(err.message); }
+          renderWords();
+        } }, "🔄 Перекласти нові слова")));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await sb.from("glossary").insert({ uk: uk.value.trim(), category: cat.value, note: note.value.trim() || null, sort: 100 });
+      if (error) return toast(error.message);
+      renderWords();
+    });
+    adminBox = form;
+  }
+
+  app.replaceChildren(
+    h("div", { class: "top" },
+      h("button", { onclick: renderChats, "aria-label": t("back") }, "←"),
+      h("div", { class: "grow" }, h("h1", {}, t("words")))),
+    h("div", { class: "page" },
+      h("div", { class: "lbl" }, t("wordsHint")),
+      adminBox,
+      WORD_CATS.map((c) => {
+        const xs = words.filter((w) => w.category === c);
+        return xs.length ? [h("h2", {}, t(`c_${c}`)), xs.map(card)] : null;
+      })));
+}
+
 // ---------- керування (адміністратор) ----------
 
 /** Зменшити фото перед завантаженням (щоб не займало багато місця) */
@@ -1695,26 +1830,21 @@ async function renderAdmin() {
         r.comment ? h("div", { class: "lbl" }, `💬 ${r.comment}`) : null))
       : h("div", { class: "lbl" }, "Оцінок ще немає."));
 
-  const { data: glossary } = await sb.from("glossary").select("*").order("uk");
-  const gUk = h("input", { id: "gUk", placeholder: "склад", required: true });
-  const gWord = h("input", { id: "gWord", placeholder: "godown", required: true });
-  const gForm = h("form", { class: "card form" },
-    h("div", { class: "lbl" }, "Слова, які вивчать працівники. Перекладач завжди використовує саме їх — і завсклад, і працівник бачать однакові назви."),
-    (glossary ?? []).map((g) => h("div", { class: "rateline", style: "display:flex;gap:8px;align-items:center" },
-      h("span", { style: "flex:1" }, h("strong", {}, g.uk), ` → ${g.word}`, g.note ? h("span", { class: "lbl" }, ` (${g.note})`) : null),
-      h("button", { type: "button", class: "btn light small", onclick: async () => {
-        await sb.from("glossary").delete().eq("id", g.id); renderAdmin();
-      } }, "✕"))),
-    h("div", { class: "btnrow", style: "align-items:flex-end" },
-      h("label", { for: "gUk", style: "flex:1" }, "Українською", gUk),
-      h("label", { for: "gWord", style: "flex:1" }, "Слово для працівників", gWord),
-      h("button", { class: "btn small", type: "submit" }, "Додати")));
-  gForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const { error } = await sb.from("glossary").insert({ uk: gUk.value.trim(), word: gWord.value.trim() });
-    if (error) return toast(error.message);
-    renderAdmin();
-  });
+  // Мови перекладу: переклад робиться тільки на увімкнені мови
+  const langNames = { ta: "Тамільська", ml: "Малаялам", hi: "Гінді", en: "Англійська" };
+  const langCard = h("div", { class: "card form" },
+    h("div", { class: "lbl" }, "Переклад робиться тільки на ці мови. Інші не показуються, щоб не заважали."),
+    Object.entries(langNames).map(([k, v]) => {
+      const box = h("input", { type: "checkbox", checked: S.activeLangs.includes(k) });
+      box.addEventListener("change", async () => {
+        const next = ALL_LANGS.filter((l) => l === "uk" || (l === k ? box.checked : S.activeLangs.includes(l)));
+        const { error } = await sb.from("app_settings").upsert({ key: "active_langs", value: next.join(",") });
+        if (error) return toast(error.message);
+        S.activeLangs = next;
+        toast("Збережено");
+      });
+      return h("label", { class: "check" }, box, ` ${v}`);
+    }));
 
   const tests = people.filter((p) => p.is_test);
   const testCard = h("div", { class: "card form" },
@@ -1742,8 +1872,8 @@ async function renderAdmin() {
       tests.length ? [h("h2", {}, "🧪 Тестування"), testCard] : null,
       h("h2", {}, "⭐ Оцінки"),
       ratingsCard,
-      h("h2", {}, "📖 Словник заводу"),
-      gForm,
+      h("h2", {}, "🌍 Мови перекладу"),
+      langCard,
       h("h2", {}, "Люди"),
       h("div", { class: "card" }, h("table", {},
         h("thead", {}, h("tr", {}, h("th", {}, "Ім'я"), h("th", {}, "Мова й роль"), h("th", {}, ""))),

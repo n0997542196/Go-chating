@@ -65,7 +65,7 @@ const NAMES = [
 
 const GLOSSARY = [
   "завсклад / майстер / супервайзер → always the English loanword \"supervisor\" (never \"warehouse\")",
-  "склад (storage room at the factory) → \"godown\" (Indian English loanword; in Tamil/Malayalam write it as godown in their script), NEVER \"warehouse\"",
+  "склад (storage room at the factory) → storage room / godown, NEVER \"warehouse\"",
   "зміна → shift",
   "завод → factory",
   "гуртожиток → hostel",
@@ -129,7 +129,9 @@ Deno.serve(async (req) => {
   const me = await callerProfile(req);
   if (!me) return json({ error: "not signed in" }, 401);
 
-  const { text, source, targets } = await req.json().catch(() => ({}));
+  const body = await req.json().catch(() => ({}));
+  if (body.action === "words") return await fillWords(me);
+  const { text, source, targets } = body;
   if (typeof text !== "string" || !text.trim() || text.length > 4000) {
     return json({ error: "bad text" }, 400);
   }
@@ -137,14 +139,7 @@ Deno.serve(async (req) => {
   const wanted = [...new Set((targets ?? []) as string[])].filter((l) => LANGS[l] && l !== src);
   if (wanted.length === 0) return json({ source: src, text, translations: [] });
 
-  // Словник заводу з бази: ці слова завжди перекладаються саме так
-  const { data: gl } = await adminClient().from("glossary").select("uk, word, note");
-  const factoryWords = (gl ?? []).map((g) => `"${g.uk}"${g.note ? ` (${g.note})` : ""} ↔ "${g.word}"`).join("; ");
-
   const prompt =
-    (factoryWords
-      ? `Factory words the workers learned — ALWAYS use the right-hand word (as an English loanword written in the target script, or as is in English) for the left-hand Ukrainian word, and translate it back to the Ukrainian word: ${factoryWords}\n`
-      : "") +
     `Source language (expected): ${src} — ${LANGS[src]}\n` +
     `Translate into:\n${wanted.map((l) => `- ${l}: ${LANGS[l]}`).join("\n")}\n` +
     `"back" must be in the source language.\nAlways answer by calling the deliver tool once.\n\nMessage:\n${text}`;
@@ -183,3 +178,90 @@ Deno.serve(async (req) => {
     .filter((t: { lang: string }) => wanted.includes(t.lang));
   return json({ source: LANGS[out.source] ? out.source : src, text, translations });
 });
+
+// ---------- Словник заводу: значення й вимова українських слів мовою працівників ----------
+
+const WORDS_TOOL = {
+  name: "deliver_words",
+  description: "Return meaning and pronunciation for each Ukrainian word.",
+  input_schema: {
+    type: "object",
+    properties: {
+      items: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            latin: { type: "string", description: "How the Ukrainian word sounds, in simple Latin letters for Indian speakers; stressed syllable in CAPITALS, syllables split by '-', e.g. mo-lo-KO" },
+            langs: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  lang: { type: "string" },
+                  meaning: { type: "string", description: "What the word means, in that language (short, everyday)" },
+                  sound: { type: "string", description: "How the UKRAINIAN word sounds, written in that language's script so a reader can say it" },
+                },
+                required: ["lang", "meaning", "sound"],
+              },
+            },
+          },
+          required: ["id", "latin", "langs"],
+        },
+      },
+    },
+    required: ["items"],
+  },
+};
+
+async function fillWords(me: { role: string }) {
+  if (me.role !== "admin") return json({ error: "admins only" }, 403);
+  const db = adminClient();
+  const { data: setting } = await db.from("app_settings").select("value").eq("key", "active_langs").maybeSingle();
+  const langs = (setting?.value ?? "uk,ta").split(",").map((x: string) => x.trim()).filter((l: string) => l !== "uk" && LANGS[l]);
+  const { data: rows } = await db.from("glossary").select("id, uk, note, latin, translations");
+  const todo = (rows ?? []).filter((r) => !r.latin || langs.some((l: string) => !r.translations?.[l]));
+  if (!todo.length || !langs.length) return json({ done: 0 });
+
+  let done = 0;
+  for (let i = 0; i < todo.length; i += 25) {
+    const part = todo.slice(i, i + 25);
+    const prompt =
+      `Indian workers at a Ukrainian dairy factory are LEARNING these Ukrainian words. The acute accent marks the stressed vowel.\n` +
+      `For each word give the Latin pronunciation and, for each language below, the meaning and the pronunciation of the Ukrainian word written in that language's script.\n` +
+      `Languages:\n${langs.map((l: string) => `- ${l}: ${LANGS[l]}`).join("\n")}\n` +
+      `Names of people stay names (meaning: the name and the role in the note). Numbers: meaning is the digit and the word in that language.\n` +
+      `Always answer by calling the deliver_words tool once.\n\nWords:\n` +
+      part.map((r) => `${r.id}: ${r.uk}${r.note ? ` (${r.note})` : ""}`).join("\n");
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": Deno.env.get("ANTHROPIC_API_KEY")!,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        model: Deno.env.get("TRANSLATE_MODEL") ?? "claude-sonnet-5-5",
+        max_tokens: 8000,
+        tools: [WORDS_TOOL],
+        messages: [{ role: "user", content: prompt }],
+      }),
+    });
+    if (!res.ok) {
+      console.error("anthropic error", res.status, await res.text());
+      return json({ error: "translation service error", done }, 502);
+    }
+    const data = await res.json();
+    const out = data.content?.find((c: { type: string }) => c.type === "tool_use")?.input;
+    for (const it of out?.items ?? []) {
+      const row = part.find((r) => r.id === it.id);
+      if (!row) continue;
+      const translations = { ...(row.translations ?? {}) };
+      for (const x of it.langs ?? []) if (langs.includes(x.lang)) translations[x.lang] = { meaning: x.meaning, sound: x.sound };
+      await db.from("glossary").update({ latin: it.latin, translations }).eq("id", row.id);
+      done++;
+    }
+  }
+  return json({ done });
+}
