@@ -109,6 +109,8 @@ Deno.serve(async (req) => {
   if (!me || me.role !== "admin") return json({ error: "admins only" }, 403);
 
   const body = await req.json().catch(() => ({}));
+  // пробіли на початку й у кінці пароля прибираємо (клавіатура телефона часто їх додає)
+  if (typeof body.password === "string") body.password = body.password.trim();
   const db = adminClient();
 
   if (body.action === "create") {

@@ -440,7 +440,7 @@ function renderLogin(errorText = "") {
     err.textContent = "";
     const l = login.value.trim().toLowerCase();
     const email = l.includes("@") ? l : `${l}@${LOGIN_DOMAIN}`;
-    const { error } = await sb.auth.signInWithPassword({ email, password: pass.value });
+    const { error } = await sb.auth.signInWithPassword({ email, password: pass.value.trim() }); // телефон часто додає пробіл у кінці
     if (error) err.textContent = "Wrong login or password / Неправильний логін або пароль";
     else start();
   });
