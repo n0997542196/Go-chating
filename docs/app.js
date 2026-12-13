@@ -65,6 +65,37 @@ const TXT = {
     c_people: "👤 People", c_products: "🥛 Products", c_actions: "🧹 Work", c_places: "🚪 Places", c_numbers: "🔢 Numbers", c_words: "💬 Every day",
     forWorkers: "👷 Workers only", forSupervisors: "🧑‍💼 Supervisors only", forAll: "Everyone",
   },
+  // Тамільська — для працівників з тамільською мовою (простою розмовною; звичні англійські слова залишені)
+  ta: {
+    signOut: "வெளியேறு", chats: "Chat", back: "பின்னால்", typeHere: "எழுதுங்க அல்லது பேசுங்க…",
+    send: "அனுப்பு", edit: "மாற்று", check: "அவங்களுக்கு இப்படி புரியும்", otherLangs: "மற்ற மொழிகள்",
+    noVoice: "இந்த phone-ல இந்த மொழிக்கு குரல் இல்ல", noChats: "இன்னும் எந்த chat-லயும் உங்களை சேர்க்கல.",
+    noProfile: "Account இன்னும் ready ஆகல. Manager-கிட்ட கேளுங்க.", trError: "மொழிபெயர்ப்பு ஆகல. மறுபடியும் முயற்சி பண்ணுங்க.",
+    micNo: "இங்க voice வேலை செய்யல — keyboard-ல இருக்கிற mic-ஐ use பண்ணுங்க",
+    micAllow: "Browser settings-ல mic-க்கு அனுமதி கொடுங்க",
+    translating: "மொழிபெயர்க்குது…", translate: "மொழிபெயர்", onShift: "shift-ல", offShift: "shift-ல இல்ல", to: "யாருக்கு",
+    noPhrases: "இன்னும் ready messages இல்ல", adminsOnly: "இங்க manager மட்டும் தான் எழுதுவாங்க",
+    pushAsk: "இந்த phone-ல notifications on பண்ணுங்க", pushOn: "Notifications on ஆயிடுச்சு",
+    pushNo: "இங்க notifications வேலை செய்யாது. iPhone-ல முதல்ல site-ஐ Home Screen-ல சேருங்க.",
+    gStart: "👋 இங்க ஆரம்பிங்க", gInfo: "📌 தகவல்", gAsk: "💬 கேள்வி & பதில்", gTopic: "தலைப்புகள்", gShift: "Supervisors",
+    work: "வேலை", break: "Break", sending: "அனுப்புது", sent: "அனுப்பியாச்சு", failed: "அனுப்பல",
+    retry: "மறுபடி அனுப்பு", queued: "Internet இல்ல — connection வந்ததும் அனுப்பும்", read: "படிச்சாங்க",
+    myShift: "என் shift", now: "இப்போ", until: "வரை", inTime: "இன்னும்", noShift: "சீக்கிரம் shift இல்ல",
+    h: "மணி", m: "நிமி", original: "மூலம்",
+    backBtn: "✅ வேலை இடத்துக்கு வந்துட்டேன்", onBreak: "☕ Break", left: "மீதி", late: "⏰ லேட்",
+    leaveEarly: "🏠 சீக்கிரம் வீட்டுக்கு போகணும்", leaveTitle: "ஏன் சீக்கிரம் போகணும்?", sick: "உடம்பு சரியில்ல", pain: "வலிக்குது",
+    family: "குடும்ப பிரச்சனை", other: "வேற காரணம்", comment: "கருத்து (keyboard mic-லயும் சொல்லலாம்)",
+    sendReq: "Supervisor-க்கு அனுப்பு", reqSent: "உங்க கோரிக்கை supervisor-க்கு போயிடுச்சு", backOk: "சரி! நீங்க வேலை இடத்துல இருக்கீங்க",
+    words: "📖 உக்ரைனிய வார்த்தைகள்", wordsHint: "இந்த உக்ரைனிய வார்த்தைகளை கத்துக்கோங்க. கேட்க 🔊 அழுத்துங்க.",
+    c_people: "👤 ஆட்கள்", c_products: "🥛 பொருட்கள்", c_actions: "🧹 வேலை", c_places: "🚪 இடங்கள்", c_numbers: "🔢 எண்கள்", c_words: "💬 தினமும்",
+  },
+};
+
+// Назви розділів тамільською (за українською назвою)
+const CHAT_TA = {
+  "Як користуватися": "App எப்படி use பண்றது", "Розклад": "Shift அட்டவணை", "Інформація": "தகவல்",
+  "Безпека та правила": "பாதுகாப்பு & விதிகள்", "Гуртожиток": "Hostel", "Документи": "ஆவணங்கள்",
+  "Питання і відповіді": "கேள்வி & பதில்", "Поломки": "பழுது / Breakdowns", "Здоров'я": "உடல்நலம் / Health",
 };
 
 const S = {
@@ -74,7 +105,7 @@ const S = {
 };
 const REASONS = { sick: "I feel sick", pain: "I have pain", family: "Family problem", other: "Other reason" };
 
-const t = (k) => (S.me?.lang === "uk" ? TXT.uk : TXT.en)[k] ?? k;
+const t = (k) => (TXT[S.me?.lang] ?? TXT.en)[k] ?? TXT.en[k] ?? k;
 const isAdmin = () => S.me?.role === "admin";
 const isUk = () => S.me?.lang === "uk";
 const appEl = document.getElementById("app");
@@ -184,11 +215,11 @@ function showPhoto(id) {
   box.addEventListener("click", () => box.remove());
   document.body.append(box);
 }
-const fmt = (iso, opts) => new Intl.DateTimeFormat(isUk() ? "uk-UA" : "en-GB", { timeZone: TZ, ...opts }).format(new Date(iso));
+const fmt = (iso, opts) => new Intl.DateTimeFormat(isUk() ? "uk-UA" : S.me?.lang === "ta" ? "ta-IN" : "en-GB", { timeZone: TZ, ...opts }).format(new Date(iso));
 const time = (iso) => fmt(iso, { hour: "2-digit", minute: "2-digit" });
 const day = (iso) => fmt(iso, { day: "2-digit", month: "2-digit" });
 const sameDay = (a, b) => day(a) === day(b);
-const chatName = (c) => (isUk() ? c.name : (c.name_en || c.name));
+const chatName = (c) => (isUk() ? c.name : (S.me?.lang === "ta" && CHAT_TA[c.name]) || c.name_en || c.name);
 
 function dur(ms) {
   const mins = Math.max(0, Math.round(ms / 60000));
