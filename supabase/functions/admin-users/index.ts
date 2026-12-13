@@ -175,6 +175,14 @@ Deno.serve(async (req) => {
     return json({ ok: true, count: (list ?? []).length });
   }
 
+  // Хто вже заходив і в кого увімкнені сповіщення (для Керування)
+  if (body.action === "status") {
+    const { data: users } = await db.auth.admin.listUsers({ perPage: 1000 });
+    const { data: subs } = await db.from("push_subscriptions").select("user_id");
+    const withPush = new Set((subs ?? []).map((x) => x.user_id));
+    return json((users?.users ?? []).map((u) => ({ id: u.id, last_sign_in_at: u.last_sign_in_at ?? null, push: withPush.has(u.id) })));
+  }
+
   // Тестові люди: створюються БЕЗ пароля (пароль адміністратор задає сам кнопкою)
   if (body.action === "create_test") {
     const login = String(body.login ?? "").trim().toLowerCase();

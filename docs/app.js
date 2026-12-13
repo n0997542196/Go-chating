@@ -28,6 +28,7 @@ const TXT = {
     noPhrases: "Фраз ще немає", adminsOnly: "Тут пишуть тільки адміністратори",
     pushAsk: "Увімкнути сповіщення на цьому телефоні", pushOn: "Сповіщення увімкнено",
     pushNo: "Сповіщення тут не працюють. На iPhone спочатку додайте сайт на початковий екран.",
+    pushBlocked: "Сповіщення заблоковано. У Chrome: ⋮ → Налаштування → Налаштування сайтів → Сповіщення → дозволити цей сайт.",
     gStart: "👋 Почніть тут", gInfo: "📌 Інформація", gAsk: "💬 Питання", gTopic: "Теми", gShift: "Завскладі",
     work: "Робота", break: "Перерва", sending: "надсилається", sent: "надіслано", failed: "не надіслано",
     retry: "Повторити", queued: "Немає інтернету — надішлеться, коли з'явиться зв'язок", read: "прочитали",
@@ -52,6 +53,7 @@ const TXT = {
     noPhrases: "No quick messages yet", adminsOnly: "Only managers write here",
     pushAsk: "Turn on notifications on this phone", pushOn: "Notifications are on",
     pushNo: "Notifications do not work here. On iPhone first add the site to the Home Screen.",
+    pushBlocked: "Notifications are blocked. In Chrome: ⋮ → Settings → Site settings → Notifications → Allow this site.",
     gStart: "👋 Start here", gInfo: "📌 Information", gAsk: "💬 Ask & Answer", gTopic: "Topics", gShift: "Supervisors",
     work: "Work", break: "Break", sending: "sending", sent: "sent", failed: "not sent",
     retry: "Retry", queued: "No internet — it will be sent when the connection is back", read: "read",
@@ -77,6 +79,7 @@ const TXT = {
     noPhrases: "இன்னும் ready messages இல்ல", adminsOnly: "இங்க manager மட்டும் தான் எழுதுவாங்க",
     pushAsk: "இந்த phone-ல notifications on பண்ணுங்க", pushOn: "Notifications on ஆயிடுச்சு",
     pushNo: "இங்க notifications வேலை செய்யாது. iPhone-ல முதல்ல site-ஐ Home Screen-ல சேருங்க.",
+    pushBlocked: "Notifications block ஆகியிருக்கு. Chrome-ல ⋮ → Settings → Site settings → Notifications → இந்த site-க்கு Allow பண்ணுங்க.",
     gStart: "👋 இங்க ஆரம்பிங்க", gInfo: "📌 தகவல்", gAsk: "💬 கேள்வி & பதில்", gTopic: "தலைப்புகள்", gShift: "Supervisors",
     work: "வேலை", break: "Break", sending: "அனுப்புது", sent: "அனுப்பியாச்சு", failed: "அனுப்பல",
     retry: "மறுபடி அனுப்பு", queued: "Internet இல்ல — connection வந்ததும் அனுப்பும்", read: "படிச்சாங்க",
@@ -639,7 +642,7 @@ async function enablePush() {
 }
 
 function pushBar() {
-  if (!pushSupported()) return null;
+  if (!pushSupported()) return h("div", { class: "pushbar off" }, "🔕 ", t("pushNo"));
   if (Notification.permission === "granted") {
     navigator.serviceWorker.ready.then(async (reg) => {
       const sub = await reg.pushManager.getSubscription();
@@ -648,7 +651,7 @@ function pushBar() {
     });
     return null;
   }
-  if (Notification.permission === "denied") return null;
+  if (Notification.permission === "denied") return h("div", { class: "pushbar off" }, "🔕 ", t("pushBlocked"));
   return h("button", { class: "pushbar", type: "button", onclick: enablePush }, "🔔 ", t("pushAsk"));
 }
 
@@ -1798,10 +1801,20 @@ async function renderAdmin() {
     });
     return h("label", { for: inp.id, class: "btn light small", style: "flex-direction:row;cursor:pointer" }, inp, "📷 Фото");
   };
+  // Хто заходив і в кого сповіщення
+  let status = {};
+  try { status = Object.fromEntries((await callFn("admin-users", { action: "status" })).map((x) => [x.id, x])); } catch { /* не страшно */ }
+  const statusLine = (p) => {
+    const st = status[p.id];
+    if (!st) return null;
+    return h("div", { class: "lbl" },
+      st.last_sign_in_at ? `✅ заходив ${day(st.last_sign_in_at)} ${time(st.last_sign_in_at)}` : "⏳ ще не заходив",
+      " · ", st.push ? "🔔 сповіщення є" : "🔕 сповіщень немає");
+  };
   const peopleRows = people.map((p) => h("tr", {},
     h("td", {},
       h("div", { style: "display:flex;align-items:center;gap:8px" }, avatar(p.id, 36),
-        h("div", {}, h("div", { style: "font-weight:600" }, p.is_test ? "🧪 " : "", p.display_name), h("div", { class: "lbl" }, p.login ?? ""))),
+        h("div", {}, h("div", { style: "font-weight:600" }, p.is_test ? "🧪 " : "", p.display_name), h("div", { class: "lbl" }, p.login ?? ""), statusLine(p))),
       p.role !== "admin" ? h("div", { class: "names" },
         h("input", { value: p.name_uk ?? "", placeholder: "Ім'я українською (Ре́джі)", "aria-label": "Ім'я українською", onchange: saveField(p, "name_uk") }),
         h("input", { value: p.name_en ?? "", placeholder: "Name in English (Rejaneesh)", "aria-label": "Ім'я англійською", onchange: saveField(p, "name_en") }),

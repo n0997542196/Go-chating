@@ -259,3 +259,4 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .wsound { color: #555; }
 label.check { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .chatlist button.common { background: #E8F5E9; border-color: #9CCC9F; font-weight: 600; }
+.pushbar.off { background: #FDECEA; border-color: #F3B8B0; color: #8A2A1E; font-weight: 500; font-size: 14px; }
