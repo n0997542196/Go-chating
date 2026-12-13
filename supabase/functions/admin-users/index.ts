@@ -77,6 +77,11 @@ async function placeInChats(db: SupabaseClient, id: string, role: string, name: 
   if (auds.length) {
     const { data: chats } = await db.from("chats").select("id, audience, kind").in("audience", auds);
     const rows = (chats ?? []).filter((c) => c.kind !== "shift").map((c) => ({ chat_id: c.id, user_id: id }));
+    if (role === "guest") {
+      // гостям — ще й «Як користуватися» (загальна інструкція)
+      const { data: howto } = await db.from("chats").select("id").eq("kind", "info").eq("sort", 1);
+      for (const c of howto ?? []) rows.push({ chat_id: c.id, user_id: id });
+    }
     if (rows.length) await db.from("chat_members").upsert(rows, { onConflict: "chat_id,user_id", ignoreDuplicates: true });
   }
   if (role === "worker") {
