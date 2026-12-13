@@ -554,7 +554,7 @@ function renderLogin(errorText = "") {
     else start();
   });
   app.replaceChildren(
-    h("div", { class: "top" }, h("div", { class: "grow" }, h("h1", {}, "Go Chating"), h("div", { class: "sub" }, "Гощаночка"))),
+    h("div", { class: "top" }, h("div", { class: "grow" }, h("h1", {}, "Gochat"), h("div", { class: "sub" }, "Гощаночка"))),
     h("div", { class: "page" }, form));
 }
 

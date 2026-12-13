@@ -1,7 +1,7 @@
 // Service worker: встановлення на телефон і сповіщення.
 // Завжди бере свіжі файли з мережі, а без мережі показує збережені.
-const CACHE = "gochat-v23";
-const SHELL = ["./", "index.html", "style.css", "app.js", "config.js", "manifest.webmanifest", "icon-192.png"];
+const CACHE = "gochat-v24";
+const SHELL = ["./", "index.html", "style.css", "app.js", "config.js", "manifest.webmanifest", "gochat-icon-192.png", "gochat-icon-180.png", "gochat-icon-32.png", "gochat-badge-96.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -29,8 +29,8 @@ self.addEventListener("push", (e) => {
   e.waitUntil(self.registration.showNotification(d.title || "Go Chating", {
     body: d.body || "",
     tag: d.tag,
-    icon: "icon-192.png",
-    badge: "icon-192.png",
+    icon: "gochat-icon-192.png",
+    badge: "gochat-badge-96.png",
     data: { chat_id: d.chat_id },
   }));
 });
