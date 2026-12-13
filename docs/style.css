@@ -260,3 +260,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 label.check { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .chatlist button.common { background: #E8F5E9; border-color: #9CCC9F; font-weight: 600; }
 .pushbar.off { background: #FDECEA; border-color: #F3B8B0; color: #8A2A1E; font-weight: 500; font-size: 14px; }
+
+/* --- чат на висоту екрана: гортається тільки список, поле вводу завжди видно --- */
+#app.chatmode { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+#app.chatmode .msgs { min-height: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#app.chatmode .compose { flex-shrink: 0; padding-bottom: max(8px, env(safe-area-inset-bottom)); }

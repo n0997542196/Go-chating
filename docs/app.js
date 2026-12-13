@@ -114,8 +114,41 @@ const isUk = () => S.me?.lang === "uk";
 const appEl = document.getElementById("app");
 // replaceChildren без порожніх місць (null/false не мають з'являтися як текст)
 const app = {
-  replaceChildren: (...kids) => appEl.replaceChildren(...[viewAsBar(), ...kids].flat(Infinity).filter((k) => k != null && k !== false)),
+  replaceChildren: (...kids) => {
+    appEl.replaceChildren(...[viewAsBar(), ...kids].flat(Infinity).filter((k) => k != null && k !== false));
+    // у чаті: екран фіксованої висоти, гортається тільки список повідомлень, поле вводу завжди внизу
+    appEl.classList.toggle("chatmode", !!appEl.querySelector(".msgs"));
+    fitHeight();
+  },
 };
+
+// Висота екрана з урахуванням клавіатури телефона
+function fitHeight() {
+  if (!appEl.classList.contains("chatmode")) { appEl.style.height = ""; return; }
+  const vv = window.visualViewport;
+  appEl.style.height = `${Math.round(vv ? vv.height : window.innerHeight)}px`;
+  if (vv) window.scrollTo(0, 0);
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", () => {
+    const list = document.querySelector(".msgs");
+    const atEnd = list && list.scrollHeight - list.scrollTop - list.clientHeight < 120;
+    fitHeight();
+    if (atEnd) toBottom(true);
+  });
+}
+
+/** Прокрутити чат донизу: завжди (force) або якщо людина й так була внизу */
+function toBottom(force = false) {
+  const list = document.querySelector(".msgs");
+  if (!list) return;
+  const near = list.scrollHeight - list.scrollTop - list.clientHeight < 200;
+  if (!force && !near) return;
+  const go = () => { list.scrollTop = list.scrollHeight; };
+  go();
+  requestAnimationFrame(go);
+  setTimeout(go, 150);
+}
 
 // Режим «перегляд як» (тільки адміністратор і тільки тестові люди): кожна вкладка — своя людина
 function viewAsBar() {
@@ -251,26 +284,83 @@ function latin(s) {
 
 // ---------- озвучка ----------
 
+// ---------- озвучка ----------
+// Спершу голос Soniox (однаковий на всіх телефонах, є тамільська й українська),
+// якщо не вийшло — вбудований голос телефона.
+const TTS_CACHE = new Map();
+let ttsKey = null; // { key, until }
+const SILENT_MP3 = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAABgAAAykAWlpaWlpaWlpaWlpaWlpaWnt7e3t7e3t7e3t7e3t7e3t7nJycnJycnJycnJycnJycnL29vb29vb29vb29vb29vb293t7e3t7e3t7e3t7e3t7e3t7/////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCowAAAAAAAAMpso+sIAAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=";
+let ttsAudio = null;
+
+function stopSpeaking() {
+  try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
+  if (ttsAudio) { try { ttsAudio.pause(); } catch { /* ignore */ } }
+  document.querySelectorAll(".speak.on").forEach((b) => b.classList.remove("on"));
+  S.speakingId = null;
+}
+
+async function sonioxSpeech(text, lang) {
+  const k = `${lang}|${text}`;
+  if (TTS_CACHE.has(k)) return TTS_CACHE.get(k);
+  if (!ttsKey || ttsKey.until < Date.now()) {
+    const r = await callFn("stt-key", {});
+    ttsKey = { key: r.api_key, until: Date.now() + 45000 };
+  }
+  const res = await fetch("https://tts-rt.soniox.com/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${ttsKey.key}` },
+    body: JSON.stringify({ model: "tts-rt-v2", language: lang, voice: "Adrian", text, audio_format: "mp3" }),
+  });
+  if (!res.ok) throw new Error(`tts ${res.status}`);
+  const url = URL.createObjectURL(await res.blob());
+  TTS_CACHE.set(k, url);
+  return url;
+}
+
 function speak(id, text, lang, btn, rate = 1) {
-  text = text.replace(/\u0301/g, "");
+  text = text.replace(/́/g, "");
+  if (S.speakingId === id) { stopSpeaking(); return; }
+  stopSpeaking();
+  S.speakingId = id;
+  btn.classList.add("on");
+  const done = () => { if (S.speakingId === id) S.speakingId = null; btn.classList.remove("on"); };
+
+  // iPhone дозволяє звук тільки після дотику: «розблоковуємо» плеєр одразу
+  if (!ttsAudio) ttsAudio = new Audio();
+  if (S.ttsMode !== "browser") {
+    ttsAudio.src = SILENT_MP3;
+    ttsAudio.play().catch(() => {});
+    sonioxSpeech(text, lang).then((url) => {
+      if (S.speakingId !== id) return;
+      ttsAudio.src = url;
+      ttsAudio.playbackRate = rate;
+      ttsAudio.onended = done;
+      ttsAudio.onerror = done;
+      return ttsAudio.play();
+    }).catch((e) => {
+      console.warn("tts", e);
+      S.ttsMode = "browser"; // Soniox недоступний — далі тільки голос телефона
+      if (S.speakingId === id) browserSpeak(text, lang, rate, done);
+    });
+    return;
+  }
+  browserSpeak(text, lang, rate, done);
+}
+
+function browserSpeak(text, lang, rate, done) {
   const synth = window.speechSynthesis;
-  if (!synth) return toast(t("noVoice"));
-  if (S.speakingId === id) { synth.cancel(); S.speakingId = null; btn.classList.remove("on"); return; }
+  if (!synth) { done(); return toast(t("noVoice")); }
   const code = SPEECH[lang] ?? lang;
   const voices = synth.getVoices();
   const voice = voices.find((v) => v.lang.replace("_", "-") === code)
     ?? voices.find((v) => v.lang.toLowerCase().startsWith(lang));
-  if (voices.length && !voice) return toast(t("noVoice"));
+  if (voices.length && !voice) { done(); return toast(t("noVoice")); }
   synth.cancel();
-  document.querySelectorAll(".speak.on").forEach((b) => b.classList.remove("on"));
   const u = new SpeechSynthesisUtterance(text);
   u.lang = code;
   u.rate = rate;
   if (voice) u.voice = voice;
-  const done = () => { if (S.speakingId === id) S.speakingId = null; btn.classList.remove("on"); };
   u.onend = done; u.onerror = done;
-  S.speakingId = id;
-  btn.classList.add("on");
   synth.speak(u);
 }
 
@@ -285,6 +375,8 @@ function speakBtn(id, text, lang, small = false, rate = 1) {
 function attachMic(btn, field, lang) {
   let session = null;
   const done = () => { session = null; btn.classList.remove("on"); };
+  // Зупинити й від'єднати від поля (після надсилання мікрофон нічого не дописує)
+  btn.stopMic = () => { if (session) { session.stop(true); session = null; } btn.classList.remove("on"); };
   btn.addEventListener("click", async () => {
     if (session) { session.stop(); return; }
     btn.classList.add("on");
@@ -309,15 +401,19 @@ function browserMic(field, lang, onEnd) {
   const rec = new Rec();
   rec.lang = SPEECH[lang] ?? "uk-UA";
   rec.interimResults = false;
+  const base = field.value ? `${field.value} ` : "";
+  let detached = false;
   rec.onresult = (e) => {
+    if (detached) return;
+    // замінюємо, а не дописуємо: деякі телефони присилають той самий результат кілька разів
     const said = Array.from(e.results).map((r) => r[0].transcript).join(" ");
-    field.value = (field.value ? `${field.value} ` : "") + said;
+    field.value = base + said;
     field.dispatchEvent(new Event("input"));
   };
-  rec.onerror = () => toast(t("micNo"));
+  rec.onerror = () => { if (!detached) toast(t("micNo")); };
   rec.onend = onEnd;
   rec.start();
-  return { stop: () => rec.stop() };
+  return { stop: (detach) => { if (detach) detached = true; try { rec.stop(); } catch { /* ignore */ } } };
 }
 
 // Мікрофон → 16-бітний звук шматками по ~0,1 с (однаково в Chrome, Safari й китайських браузерах)
@@ -343,6 +439,7 @@ async function sonioxStart(field, lang, onEnd) {
   const base = field.value ? `${field.value} ` : "";
   let finalText = "";
   let ended = false;
+  let detached = false; // після надсилання — більше нічого не пишемо в поле
   const queue = [];
   const sendAudio = (buf) => {
     if (ws.readyState === 1 && !queue.length) ws.send(buf);
@@ -407,14 +504,17 @@ async function sonioxStart(field, lang, onEnd) {
       if (!tk.text || tk.text.startsWith("<")) continue; // службові позначки
       if (tk.is_final) finalText += tk.text; else partial += tk.text;
     }
-    field.value = (base + finalText + partial).replace(/\s+/g, " ").trimStart();
-    field.dispatchEvent(new Event("input"));
+    if (!detached) {
+      field.value = (base + finalText + partial).replace(/\s+/g, " ").trimStart();
+      field.dispatchEvent(new Event("input"));
+    }
     if (r.finished) cleanup();
   };
   ws.onerror = () => cleanup();
   ws.onclose = () => cleanup();
 
-  const stop = () => {
+  const stop = (detach) => {
+    if (detach) { detached = true; stopAudio(); cleanup(); return; }
     stopAudio();
     if (ws.readyState === 1) { ws.send(""); setTimeout(cleanup, 4000); } // порожнє повідомлення = кінець
     else cleanup();
@@ -991,8 +1091,9 @@ function addMessage(m) {
   S.messages.push(m);
   const list = document.querySelector(".msgs");
   if (!list) return;
+  const near = list.scrollHeight - list.scrollTop - list.clientHeight < 200;
   list.append(messageNode(m));
-  list.scrollTop = list.scrollHeight;
+  toBottom(near || m.sender_id === S.me.id);
 }
 
 function updateMessage(id, patch) {
@@ -1000,7 +1101,11 @@ function updateMessage(id, patch) {
   if (i < 0) return;
   S.messages[i] = { ...S.messages[i], ...patch };
   const old = document.querySelector(`.msg[data-id="${id}"]`);
-  if (old) old.replaceWith(messageNode(S.messages[i]));
+  if (!old) return;
+  const list = document.querySelector(".msgs");
+  const near = list && list.scrollHeight - list.scrollTop - list.clientHeight < 200;
+  old.replaceWith(messageNode(S.messages[i]));
+  if (near) toBottom(true); // з'явився переклад — повідомлення стало вищим, лишаємось унизу
 }
 
 function statusNode(m) {
@@ -1333,9 +1438,14 @@ function renderChat() {
     });
   }
 
+  let lastSent = { body: "", at: 0 };
   async function doTranslate() {
+    micBtn.stopMic?.(); // мікрофон більше нічого не допише в поле
     const body = text.value.trim();
     if (!body) return;
+    // захист від подвійного натискання: той самий текст протягом 5 секунд не надсилаємо вдруге
+    if (body === lastSent.body && Date.now() - lastSent.at < 5000) { clearText(); return; }
+    lastSent = { body, at: Date.now() };
     if (pending) return doSend();
     const targets = targetLangs(S.me.lang);
     // Надсилаємо одразу: повідомлення з'являється з ⏳, переклад робиться в дорозі.
@@ -1387,7 +1497,7 @@ function renderChat() {
         preview, phrasePanel, mentionBox,
         h("div", { class: "row" }, phraseBtn, micBtn, text, goBtn))
       : h("div", { class: "compose" }, h("div", { class: "lbl", style: "text-align:center" }, t("adminsOnly"))));
-  list.scrollTop = list.scrollHeight;
+  toBottom(true);
 }
 
 // ---------- оцінки за зміну (завсклад, адміністратор) ----------
@@ -1650,6 +1760,101 @@ function callForm(uid) {
 
 const WORD_CATS = ["people", "products", "actions", "places", "numbers", "words"];
 
+// ---------- вимова українських слів: латиницею і тамільськими буквами (без ШІ, за правилами) ----------
+const UK_VOWELS = "аеєиіїоуюя";
+/** Слово → склади: [{ onset: [приголосні], v: голосна, stressed, coda: [приголосні] }] */
+function ukSyllables(word) {
+  const letters = [];
+  for (const ch of word.toLowerCase()) {
+    if (ch === "́") { if (letters.length) letters[letters.length - 1].stressed = true; continue; }
+    if (ch === "'" || ch === "’" || ch === "ʼ") continue;
+    if (ch === "ь") { if (letters.length) letters[letters.length - 1].soft = true; continue; }
+    if (!/[а-яіїєґ]/.test(ch)) continue;
+    letters.push({ ch, vowel: UK_VOWELS.includes(ch), stressed: false });
+  }
+  const vi = letters.map((l, i) => (l.vowel ? i : -1)).filter((i) => i >= 0);
+  if (!vi.length) return [];
+  const syl = vi.map((i) => ({ onset: [], v: letters[i], coda: [] }));
+  letters.slice(0, vi[0]).forEach((c) => syl[0].onset.push(c));
+  for (let k = 0; k < vi.length; k++) {
+    const between = letters.slice(vi[k] + 1, k + 1 < vi.length ? vi[k + 1] : letters.length);
+    if (k + 1 === vi.length) { syl[k].coda.push(...between); break; }
+    // «пр», «бл», «сл», «ст» тощо вимовляються разом — переносимо до наступного складу
+    const together = between.length >= 2 && ("рлв".includes(between[1].ch) || ("сш".includes(between[0].ch) && !between[0].soft && "ткп".includes(between[1].ch)));
+    if (between.length >= 2 && !together) { syl[k].coda.push(between[0]); syl[k + 1].onset.push(...between.slice(1)); }
+    else syl[k + 1].onset.push(...between);
+  }
+  const single = syl.length === 1;
+  syl.forEach((x) => { x.stressed = x.v.stressed || single; });
+  return syl;
+}
+const LAT = { а: "a", б: "b", в: "v", г: "h", ґ: "g", д: "d", е: "e", є: "ye", ж: "zh", з: "z", и: "y", і: "i", ї: "yi", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "shch", ю: "yu", я: "ya" };
+function latinOf(uk) {
+  return uk.split(/\s+/).map((w) => {
+    const syl = ukSyllables(w);
+    if (!syl.length) return w;
+    return syl.map((x) => {
+      const part = [...x.onset, x.v, ...x.coda].map((l) => LAT[l.ch] + (l.soft ? "'" : "")).join("");
+      return x.stressed ? part.toUpperCase() : part;
+    }).join("-");
+  }).join(" ");
+}
+// Тамільське письмо: приголосна (+ знак голосної); наголошена голосна — довга
+const TA_C = { б: ["ப"], в: ["வ"], г: ["ஹ"], ґ: ["க"], д: ["ட"], ж: ["ஜ"], з: ["ஸ"], й: ["ய"], к: ["க"], л: ["ல"], м: ["ம"], н: ["ன"], п: ["ப"], р: ["ர"], с: ["ஸ"], т: ["ட"], ф: ["ஃப"], х: ["ஹ"], ц: ["ட", "ஸ"], ч: ["ச"], ш: ["ஷ"], щ: ["ஷ", "ச"] };
+const PULLI = "்";
+const TA_V = { // [знак коротка, знак довга, окремо коротка, окремо довга]
+  а: ["", "ா", "அ", "ஆ"], е: ["ெ", "ே", "எ", "ஏ"], и: ["ி", "ீ", "இ", "ஈ"], і: ["ி", "ீ", "இ", "ஈ"],
+  о: ["ொ", "ோ", "ஒ", "ஓ"], у: ["ு", "ூ", "உ", "ஊ"],
+};
+const IOTA = { я: "а", ю: "у", є: "е", ї: "і" };
+function tamilOf(uk) {
+  return uk.split(/\s+/).map((w) => ukSyllables(w).map((x) => {
+    const cons = (l, first) => (l.ch === "н" && first ? ["ந"] : TA_C[l.ch] ?? []);
+    let out = "";
+    const onset = x.onset.flatMap((l, i) => cons(l, i === 0 && x === ukSyllables(w)[0]));
+    const base = IOTA[x.v.ch] ?? x.v.ch;
+    const [sShort, sLong, iShort, iLong] = TA_V[base] ?? TA_V.а;
+    const sign = x.stressed ? sLong : sShort;
+    if (IOTA[x.v.ch]) {
+      // я/ю/є/ї: після приголосної — «и» + «й», інакше просто «й»
+      if (onset.length) out += onset.slice(0, -1).map((c) => c + PULLI).join("") + onset[onset.length - 1] + TA_V.и[0];
+      out += "ய" + sign;
+    } else if (onset.length) {
+      out += onset.slice(0, -1).map((c) => c + PULLI).join("") + onset[onset.length - 1] + sign;
+    } else out += x.stressed ? iLong : iShort;
+    out += x.coda.flatMap((l) => cons(l, false)).map((c) => c + PULLI).join("");
+    return out;
+  }).join("")).join(" ");
+}
+
+/** Перекласти слова словника заново: вимова — за правилами, значення — перекладачем (з перевіркою назад українською) */
+async function rebuildWords(words, onProgress) {
+  const langs = (S.activeLangs ?? []).filter((l) => l !== "uk");
+  let done = 0, failed = 0;
+  let i = 0;
+  const work = async () => {
+    while (i < words.length) {
+      const w = words[i++];
+      const plain = w.uk.replace(/́/g, "");
+      const note = (w.note ?? "").replace(/́/g, "");
+      try {
+        const r = await callFn("translate", { text: note ? `${plain} (${note})` : plain, source: "uk", targets: langs });
+        const translations = {};
+        for (const x of r.translations ?? []) {
+          translations[x.lang] = { meaning: x.text, back: x.back, sound: x.lang === "ta" ? tamilOf(w.uk) : latinOf(w.uk) };
+        }
+        const latin = latinOf(w.uk) + (w.note && !/^\d+$/.test(w.note) ? ` (${latinOf(w.note)})` : "");
+        const { error } = await sb.from("glossary").update({ latin, translations }).eq("id", w.id);
+        if (error) throw error;
+      } catch (e) { console.warn("word", w.uk, e); failed++; }
+      done++;
+      onProgress?.(done, words.length);
+    }
+  };
+  await Promise.all([work(), work(), work()]);
+  return { done: done - failed, failed };
+}
+
 async function renderWords() {
   leaveChat();
   const { data } = await sb.from("glossary").select("*").order("sort").order("uk");
@@ -1673,7 +1878,8 @@ async function renderWords() {
       if (!x) return h("div", { class: "lbl" }, `${LANG_SHORT[l]}: …`);
       return h("div", { class: "wtr", lang: SPEECH[l] },
         isAdmin() ? h("span", { class: "tag" }, LANG_SHORT[l]) : null,
-        h("span", { class: "wsound" }, x.sound), " = ", h("b", {}, x.meaning));
+        h("span", { class: "wsound" }, x.sound), " = ", h("b", {}, x.meaning),
+        isAdmin() && x.back ? h("div", { class: "lbl" }, `↩ перевірка: ${x.back}`) : null);
     }));
 
   let adminBox = null;
@@ -1687,12 +1893,16 @@ async function renderWords() {
       h("div", { class: "btnrow" }, h("label", { for: "wCat", style: "flex:1" }, "Розділ", cat), h("label", { for: "wNote", style: "flex:1" }, "Примітка", note)),
       h("div", { class: "btnrow" },
         h("button", { class: "btn small", type: "submit" }, "Додати"),
-        h("button", { class: "btn light small", type: "button", onclick: async (e) => {
-          const b = e.currentTarget; b.disabled = true; b.textContent = "Перекладаю… (до хвилини)";
-          try { const r = await callFn("translate", { action: "words" }); toast(`Готово: ${r.done}`); }
-          catch (err) { toast(err.message); }
-          renderWords();
-        } }, "🔄 Перекласти нові слова")));
+        h("button", { class: "btn light small", type: "button", onclick: (e) => runRebuild(e.currentTarget, false) }, "🔄 Перекласти нові"),
+        h("button", { class: "btn light small", type: "button", onclick: (e) => runRebuild(e.currentTarget, true) }, "♻️ Перекласти всі заново")));
+    const runRebuild = async (b, all) => {
+      const list = all ? words : words.filter((w) => !w.latin || (S.activeLangs ?? []).some((l) => l !== "uk" && !w.translations?.[l]));
+      if (!list.length) return toast("Нових слів немає");
+      b.disabled = true;
+      const r = await rebuildWords(list, (d, n) => { b.textContent = `Перекладаю ${d}/${n}…`; });
+      toast(r.failed ? `Готово: ${r.done}, не вийшло: ${r.failed}` : `Готово: ${r.done}`);
+      renderWords();
+    };
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const { error } = await sb.from("glossary").insert({ uk: uk.value.trim(), category: cat.value, note: note.value.trim() || null, sort: 100 });
