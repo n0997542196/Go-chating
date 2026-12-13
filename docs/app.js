@@ -1986,11 +1986,15 @@ async function renderAdmin() {
   const fresh = people.filter((p) => p.needs_password && p.role !== "admin");
   const freshPass = h("input", { id: "freshPass", type: "text", autocomplete: "off", placeholder: "Пароль (мінімум 6 символів)" });
   const freshCard = fresh.length ? h("div", { class: "card form" },
-    h("div", {}, h("b", {}, "Ще без пароля: "), fresh.map((p) => p.display_name).join(", ")),
+    h("div", { class: "lbl" }, "Позначте, кому дати однаковий пароль:"),
+    fresh.map((p) => h("label", { class: "check" },
+      h("input", { type: "checkbox", class: "freshPick", value: p.id, checked: true }), ` ${p.display_name} · ${ROLE_NAMES[p.role]}`)),
     h("label", { for: "freshPass" }, "Один пароль для всіх них", freshPass),
     h("button", { class: "btn", type: "button", onclick: async () => {
       try {
-        const r = await callFn("admin-users", { action: "password_new", password: freshPass.value });
+        const ids = [...document.querySelectorAll(".freshPick:checked")].map((x) => x.value);
+        if (!ids.length) return toast("Нікого не позначено");
+        const r = await callFn("admin-users", { action: "password_new", password: freshPass.value, ids });
         toast(`Пароль задано: ${r.count}`);
         renderAdmin();
       } catch (err) { toast(err.message); }

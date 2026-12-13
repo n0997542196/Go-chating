@@ -158,7 +158,9 @@ Deno.serve(async (req) => {
   // Однаковий пароль усім новим людям без пароля (крім адміністраторів; вводить адміністратор)
   if (body.action === "password_new") {
     if (String(body.password ?? "").length < 6) return json({ error: "пароль: мінімум 6 символів" }, 400);
-    const { data: list } = await db.from("profiles").select("id").eq("needs_password", true).neq("role", "admin");
+    let q = db.from("profiles").select("id").eq("needs_password", true).neq("role", "admin");
+    if (Array.isArray(body.ids) && body.ids.length) q = q.in("id", body.ids);
+    const { data: list } = await q;
     for (const p of list ?? []) {
       await db.auth.admin.updateUserById(p.id, { password: body.password });
       await db.from("profiles").update({ needs_password: false }).eq("id", p.id);
