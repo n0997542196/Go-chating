@@ -18,6 +18,7 @@ const GOSHCHA = { lat: 50.6, lon: 26.67 }; // погода для Гощі
 // Тексти інтерфейсу: українською для українців, простою англійською для інших
 const TXT = {
   uk: {
+    fontBtn: "Aa", fontTitle: "Розмір тексту", fontHint: "Посуньте повзунок. Нижче видно, скільки повідомлень поміститься на вашому екрані.", fontDone: "Готово",
     signOut: "Вийти", chats: "Чати", admin: "Керування", back: "Назад", typeHere: "Пишіть або говоріть…",
     send: "Надіслати", edit: "Змінити", check: "Як зрозуміють", otherLangs: "Інші мови",
     noVoice: "На цьому телефоні немає голосу для цієї мови", noChats: "Вас ще не додали до жодного чату.",
@@ -43,6 +44,7 @@ const TXT = {
     forWorkers: "👷 Бачать тільки працівники", forSupervisors: "🧑‍💼 Бачать тільки завскладі", forAll: "Бачать усі",
   },
   en: {
+    fontBtn: "Aa", fontTitle: "Text size", fontHint: "Move the slider. Below you see how many messages fit on your screen.", fontDone: "Done",
     signOut: "Exit", chats: "Chats", admin: "Admin", back: "Back", typeHere: "Type or speak…",
     send: "Send", edit: "Change", check: "They will read", otherLangs: "Other languages",
     noVoice: "No voice for this language on this phone", noChats: "You are not in any chat yet.",
@@ -69,6 +71,7 @@ const TXT = {
   },
   // Тамільська — для працівників з тамільською мовою (простою розмовною; звичні англійські слова залишені)
   ta: {
+    fontBtn: "Aa", fontTitle: "எழுத்து அளவு", fontHint: "Slider-ஐ நகர்த்துங்க. உங்க screen-ல எத்தனை message தெரியும்னு கீழ பாக்கலாம்.", fontDone: "சரி",
     signOut: "வெளியேறு", chats: "Chat", back: "பின்னால்", typeHere: "எழுதுங்க / பேசுங்க…",
     send: "அனுப்பு", edit: "மாற்று", check: "அவங்களுக்கு இப்படி புரியும்", otherLangs: "மற்ற மொழிகள்",
     noVoice: "இந்த phone-ல இந்த மொழிக்கு குரல் இல்ல", noChats: "இன்னும் எந்த chat-லயும் உங்களை சேர்க்கல.",
@@ -861,6 +864,7 @@ function board(extraLines = []) {
 // ---------- список чатів ----------
 
 async function renderChats() {
+  const seq = S.seq = (S.seq ?? 0) + 1; // якщо людина вже відкрила іншу сторінку, старий список не перемальовує її
   leaveChat();
   const [{ data: chats }, { data: pres }, { data: mem }] = await Promise.all([
     sb.from("chats").select("*").order("sort").order("name"),
@@ -902,9 +906,11 @@ async function renderChats() {
   const howtoTop = startPinned();
   const pinned = [...schedule, ...list.filter(isCommon), ...(howtoTop ? howto : [])];
   const bottom = howtoTop ? [] : howto;
+  if (seq !== S.seq) return;
   app.replaceChildren(
     h("div", { class: "top" },
       h("div", { class: "grow" }, h("h1", {}, S.me.display_name), h("div", { class: "sub" }, LANG_NAMES[S.me.lang])),
+      h("button", { onclick: renderFont, "aria-label": t("fontTitle"), style: "font-weight:700" }, t("fontBtn")),
       isAdmin() ? h("button", { onclick: renderAdmin }, t("admin")) : null,
       h("button", { onclick: signOut }, t("signOut"))),
     board([...todayLines(list, pres ?? []), ...(await alertLines(list))]),
@@ -1754,6 +1760,71 @@ function callForm(uid) {
         const [hh, mm] = tm.value.split(":").map(Number);
         setPresence(uid, "call", Math.max(1, +hrs.value || 1), kyivDateTime(d.value, hh, mm));
       } }, "Додати")));
+}
+
+// ---------- розмір тексту (кожен налаштовує на своєму телефоні) ----------
+function applyFont(v) {
+  document.documentElement.style.setProperty("--fz", String(v));
+}
+try { const v = parseFloat(localStorage.getItem("fz")); if (v >= 0.7 && v <= 1.8) applyFont(v); } catch { /* ignore */ }
+
+function sampleMsg(who, mine, a, aLang, b, bLang) {
+  const part = (text, lang, cls) => h("div", { class: `main part${cls}` },
+    h("span", { class: "tag" }, LANG_SHORT[lang] ?? lang),
+    h("div", { class: "txt" }, text),
+    h("span", { class: "speak" }, "🔊"));
+  return h("div", { class: `msg pair${mine ? " mine" : ""}` },
+    h("div", { class: "meta" }, h("span", { class: "who" }, who), h("span", { class: "when" }, "09:15")),
+    part(a, aLang, ""), part(b, bLang, " second"));
+}
+
+function renderFont() {
+  leaveChat();
+  S.seq = (S.seq ?? 0) + 1;
+  let v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fz")) || 1;
+  const mineIsUk = isUk();
+  const samples = [
+    ["Люда", mineIsUk, "Доброго ранку! Сьогодні фасуємо сир.", "uk", "காலை வணக்கம்! இன்னைக்கு cheese pack பண்றோம்.", "ta"],
+    ["Murugan", !mineIsUk, "சரி, இப்போ வரேன்.", "ta", "Добре, зараз прийду.", "uk"],
+    ["Люда", mineIsUk, "Обід о 13:00.", "uk", "1 மணிக்கு சாப்பாடு.", "ta"],
+    ["Selvi", !mineIsUk, "கையுறை எங்கே இருக்கு?", "ta", "Де рукавиці?", "uk"],
+    ["Люда", mineIsUk, "У каптерці, на верхній полиці.", "uk", "கப்டேர்கா ரூம்ல, மேல் shelf-ல இருக்கு.", "ta"],
+    ["Murugan", !mineIsUk, "சரி, நன்றி மேடம்.", "ta", "Добре, дякую, мадам.", "uk"],
+  ];
+  // «Телефон» у зменшеному вигляді: справжня ширина й висота екрана, ті самі повідомлення
+  const W = Math.min(window.innerWidth, 720), H = window.innerHeight;
+  const k = Math.min(1, 230 / W);
+  const frame = h("div", { class: "fzframe", style: `width:${W}px;height:${H}px;transform:scale(${k})` },
+    h("div", { class: "top" }, h("button", {}, "←"), h("div", { class: "grow" }, h("h1", {}, "Supervisor Lyuda"))),
+    h("div", { class: "msgs" }, samples.map((x) => sampleMsg(...x))),
+    h("div", { class: "compose" }, h("div", { class: "row" },
+      h("span", { class: "round mic" }, "🎤"), h("div", { class: "fzinput" }, t("typeHere")), h("span", { class: "round go" }, "➤"))));
+  const wrap = h("div", { class: "fzwrap", style: `width:${Math.round(W * k)}px;height:${Math.round(H * k)}px` }, frame);
+
+  const pct = h("b", {}, `${Math.round(v * 100)}%`);
+  const slider = h("input", { type: "range", min: "80", max: "160", step: "10", value: String(Math.round(v * 100)), "aria-label": t("fontTitle"), style: "flex:1" });
+  const set = (nv) => {
+    v = Math.max(0.8, Math.min(1.6, Math.round(nv * 10) / 10));
+    slider.value = String(Math.round(v * 100));
+    pct.textContent = `${Math.round(v * 100)}%`;
+    applyFont(v);
+    try { localStorage.setItem("fz", String(v)); } catch { /* ignore */ }
+  };
+  slider.addEventListener("input", () => set(Number(slider.value) / 100));
+
+  app.replaceChildren(
+    h("div", { class: "top" },
+      h("button", { onclick: renderChats, "aria-label": t("back") }, "←"),
+      h("div", { class: "grow" }, h("h1", {}, t("fontTitle")))),
+    h("div", { class: "page" },
+      h("div", { class: "lbl" }, t("fontHint")),
+      h("div", { class: "card", style: "display:flex;align-items:center;gap:10px" },
+        h("button", { class: "btn light", type: "button", onclick: () => set(v - 0.1), "aria-label": "−" }, h("span", { style: "font-size:14px" }, "A−")),
+        slider,
+        h("button", { class: "btn light", type: "button", onclick: () => set(v + 0.1), "aria-label": "+" }, h("span", { style: "font-size:20px" }, "A+")),
+        pct),
+      wrap,
+      h("button", { class: "btn", type: "button", onclick: renderChats }, t("fontDone"))));
 }
 
 // ---------- Словник заводу: українські слова для вивчення ----------
