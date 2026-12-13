@@ -10,7 +10,7 @@ const LANG_NAMES = {
 const LANG_SHORT = { uk: "UA", ta: "TA", ml: "ML", en: "EN", hi: "HI" };
 const SPEECH = { uk: "uk-UA", ta: "ta-IN", ml: "ml-IN", en: "en-IN", hi: "hi-IN" };
 const EMOJIS = ["👍", "👎", "🙂", "🙁", "❗", "❓", "✅", "❌"];
-const ROLE_NAMES = { admin: "Адміністратор", supervisor: "Завсклад", worker: "Працівник" };
+const ROLE_NAMES = { admin: "Адміністратор", supervisor: "Завсклад", worker: "Працівник", guest: "Тільки спільний чат (водій, рекрутер)" };
 // ТИМЧАСОВО для тесту 06.12: зміни з 10:00 (день 10–22, ніч 22–10, доба 10–10). Потім повернути 9.
 const SHIFT_START = 9; // денна зміна 9–21, нічна 21–9, доба 9–9
 const GOSHCHA = { lat: 50.6, lon: 26.67 }; // погода для Гощі
@@ -95,7 +95,7 @@ const TXT = {
 const CHAT_TA = {
   "Як користуватися": "App எப்படி use பண்றது", "Розклад": "Shift அட்டவணை", "Інформація": "தகவல்",
   "Безпека та правила": "பாதுகாப்பு & விதிகள்", "Гуртожиток": "Hostel", "Документи": "ஆவணங்கள்",
-  "Питання і відповіді": "கேள்வி & பதில்", "Поломки": "பழுது / Breakdowns", "Здоров'я": "உடல்நலம் / Health",
+  "Питання і відповіді": "கேள்வி & பதில்", "Спільний чат": "எல்லாருக்கும் Chat", "Поломки": "பழுது / Breakdowns", "Здоров'я": "உடல்நலம் / Health",
 };
 
 const S = {
@@ -654,6 +654,7 @@ function pushBar() {
 const isStartChat = (c) => c.kind === "info" && (c.sort ?? 99) <= 2;
 const isHowto = (c) => c.kind === "info" && c.sort === 1;     // «Як користуватися»
 const isSchedule = (c) => c.kind === "info" && c.sort === 2;  // «Розклад» — завжди першим
+const isCommon = (c) => c.audience === "common";               // «Спільний чат» — одразу після «Розкладу»
 const startPinned = () => !S.me.onboarded_at || Date.now() - Date.parse(S.me.onboarded_at) < 7 * 24 * 3600 * 1000;
 
 async function checkOnboard() {
@@ -782,7 +783,7 @@ async function renderChats() {
 
   const groups = [["info", "gInfo"], ["ask", "gAsk"], ["topic", "gTopic"], ["shift", "gShift"]];
   const wordsBtn = h("button", { class: "words", onclick: renderWords }, h("span", {}, t("words")));
-  const showWords = S.me.role !== "supervisor";
+  const showWords = S.me.role === "worker";
   const grouped = (items) => groups.map(([kind, label]) => {
     const xs = items.filter((c) => c.kind === kind && !pinned.includes(c) && !bottom.includes(c));
     if (kind === "shift") xs.sort((a, b) => greenCount(b) - greenCount(a)); // поточна зміна — першою
@@ -793,7 +794,7 @@ async function renderChats() {
   const schedule = list.filter(isSchedule);
   const howto = list.filter(isHowto);
   const howtoTop = startPinned();
-  const pinned = [...schedule, ...(howtoTop ? howto : [])];
+  const pinned = [...schedule, ...list.filter(isCommon), ...(howtoTop ? howto : [])];
   const bottom = howtoTop ? [] : howto;
   app.replaceChildren(
     h("div", { class: "top" },
@@ -805,7 +806,7 @@ async function renderChats() {
     h("div", { class: "page chatlist" },
       pushBar(),
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
-      pinned.map((c) => { const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : "start"); return b; }),
+      pinned.map((c) => { const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : isCommon(c) ? "common" : "start"); return b; }),
       isAdmin()
         // адміністратори бачать усе й розуміють, хто що бачить
         ? [grouped(list.filter((c) => (c.audience ?? "all") === "all")),
@@ -1981,6 +1982,19 @@ async function renderAdmin() {
       return h("label", { class: "check" }, box, ` ${v}`);
     }));
 
+  // Нові люди без пароля: адміністратор задає один пароль усім одразу
+  const fresh = people.filter((p) => p.needs_password && p.role !== "admin");
+  const freshPass = h("input", { id: "freshPass", type: "text", autocomplete: "off", placeholder: "Пароль (мінімум 6 символів)" });
+  const freshCard = fresh.length ? h("div", { class: "card form" },
+    h("div", {}, h("b", {}, "Ще без пароля: "), fresh.map((p) => p.display_name).join(", ")),
+    h("label", { for: "freshPass" }, "Один пароль для всіх них", freshPass),
+    h("button", { class: "btn", type: "button", onclick: async () => {
+      try {
+        const r = await callFn("admin-users", { action: "password_new", password: freshPass.value });
+        toast(`Пароль задано: ${r.count}`);
+        renderAdmin();
+      } catch (err) { toast(err.message); }
+    } }, "Задати пароль")) : null;
   const tests = people.filter((p) => p.is_test);
   const testCard = h("div", { class: "card form" },
     h("div", { class: "lbl" }, "Тестові люди — уявні. «Переглянути як» відкриває програму очима цієї людини в новій вкладці (у кожній вкладці — своя людина)."),
@@ -2004,6 +2018,7 @@ async function renderAdmin() {
       h("button", { onclick: renderChats, "aria-label": "Назад" }, "←"),
       h("div", { class: "grow" }, h("h1", {}, "Керування"))),
     h("div", { class: "page" },
+      freshCard ? [h("h2", {}, "🔑 Нові люди без пароля"), freshCard] : null,
       tests.length ? [h("h2", {}, "🧪 Тестування"), testCard] : null,
       h("h2", {}, "⭐ Оцінки"),
       ratingsCard,

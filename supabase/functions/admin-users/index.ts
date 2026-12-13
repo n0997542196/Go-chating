@@ -55,7 +55,47 @@ async function callerProfile(req: Request) {
 
 const LOGIN_DOMAIN = "users.gochat.app"; // те саме, що в docs/config.js
 const LANGS = ["uk", "ta", "ml", "en", "hi"];
-const ROLES = ["admin", "supervisor", "worker"];
+const ROLES = ["admin", "supervisor", "worker", "guest"];
+
+// Які розділи потрібні кожній ролі (адміністратори бачать усе й так)
+const AUDIENCES: Record<string, string[]> = {
+  worker: ["all", "worker", "common"],
+  supervisor: ["all", "supervisor"],
+  guest: ["common"],
+  admin: [],
+};
+
+const latin = (s: string) => s.replace(/[а-яіїєґ']/gi, (ch) => {
+  const m: Record<string, string> = { а: "a", б: "b", в: "v", г: "h", ґ: "g", д: "d", е: "e", є: "ye", ж: "zh", з: "z", и: "y", і: "i", ї: "yi", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "shch", ь: "", ю: "yu", я: "ya", "'": "" };
+  const r = m[ch.toLowerCase()] ?? ch;
+  return ch === ch.toUpperCase() && r ? r[0].toUpperCase() + r.slice(1) : r;
+});
+
+/** Додати нову людину в потрібні розділи; завскладу — створити її чат зміни */
+async function placeInChats(db: SupabaseClient, id: string, role: string, name: string) {
+  const auds = AUDIENCES[role] ?? [];
+  if (auds.length) {
+    const { data: chats } = await db.from("chats").select("id, audience, kind").in("audience", auds);
+    const rows = (chats ?? []).filter((c) => c.kind !== "shift").map((c) => ({ chat_id: c.id, user_id: id }));
+    if (rows.length) await db.from("chat_members").upsert(rows, { onConflict: "chat_id,user_id", ignoreDuplicates: true });
+  }
+  if (role === "worker") {
+    // працівник — учасник усіх чатів змін
+    const { data: shifts } = await db.from("chats").select("id").eq("kind", "shift");
+    const rows = (shifts ?? []).map((c) => ({ chat_id: c.id, user_id: id }));
+    if (rows.length) await db.from("chat_members").upsert(rows, { onConflict: "chat_id,user_id", ignoreDuplicates: true });
+  }
+  if (role === "supervisor") {
+    const { data: chat } = await db.from("chats").insert({
+      name: `Завсклад ${name}`, name_en: `Supervisor ${latin(name)}`, kind: "shift", supervisor_id: id, sort: 50, audience: "all",
+    }).select().single();
+    if (chat) {
+      const { data: workers } = await db.from("profiles").select("id").eq("role", "worker");
+      const rows = [id, ...(workers ?? []).map((w) => w.id)].map((u) => ({ chat_id: chat.id, user_id: u }));
+      await db.from("chat_members").upsert(rows, { onConflict: "chat_id,user_id", ignoreDuplicates: true });
+    }
+  }
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -90,7 +130,40 @@ Deno.serve(async (req) => {
       await db.auth.admin.deleteUser(data.user.id);
       return json({ error: pErr.message }, 400);
     }
+    await placeInChats(db, data.user.id, ROLES.includes(body.role) ? body.role : "worker", String(body.display_name ?? login).trim());
     return json({ id: data.user.id });
+  }
+
+  // Нова людина БЕЗ пароля: пароль адміністратор задасть сам (одним разом для всіх нових)
+  if (body.action === "create_nopass") {
+    const login = String(body.login ?? "").trim().toLowerCase();
+    if (!/^[a-z0-9._-]{2,30}$/.test(login)) return json({ error: "login: латиниця, цифри, 2–30 символів" }, 400);
+    if (!LANGS.includes(body.lang)) return json({ error: "bad lang" }, 400);
+    const role = ROLES.includes(body.role) ? body.role : "worker";
+    const name = String(body.display_name ?? login).trim();
+    const { data, error } = await db.auth.admin.createUser({ email: `${login}@${LOGIN_DOMAIN}`, email_confirm: true });
+    if (error) return json({ error: error.message }, 400);
+    const { error: pErr } = await db.from("profiles").insert({
+      id: data.user.id, login, display_name: name, lang: body.lang, role, needs_password: true,
+      name_uk: body.name_uk ?? null, name_en: body.name_en ?? null,
+    });
+    if (pErr) {
+      await db.auth.admin.deleteUser(data.user.id);
+      return json({ error: pErr.message }, 400);
+    }
+    await placeInChats(db, data.user.id, role, name);
+    return json({ id: data.user.id });
+  }
+
+  // Однаковий пароль усім новим людям без пароля (крім адміністраторів; вводить адміністратор)
+  if (body.action === "password_new") {
+    if (String(body.password ?? "").length < 6) return json({ error: "пароль: мінімум 6 символів" }, 400);
+    const { data: list } = await db.from("profiles").select("id").eq("needs_password", true).neq("role", "admin");
+    for (const p of list ?? []) {
+      await db.auth.admin.updateUserById(p.id, { password: body.password });
+      await db.from("profiles").update({ needs_password: false }).eq("id", p.id);
+    }
+    return json({ ok: true, count: (list ?? []).length });
   }
 
   // Тестові люди: створюються БЕЗ пароля (пароль адміністратор задає сам кнопкою)
@@ -144,6 +217,7 @@ Deno.serve(async (req) => {
   if (body.action === "password") {
     if (String(body.password ?? "").length < 6) return json({ error: "пароль: мінімум 6 символів" }, 400);
     const { error } = await db.auth.admin.updateUserById(body.id, { password: body.password });
+    if (!error) await db.from("profiles").update({ needs_password: false }).eq("id", body.id);
     return error ? json({ error: error.message }, 400) : json({ ok: true });
   }
 
