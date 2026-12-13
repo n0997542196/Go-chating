@@ -18,6 +18,9 @@ const GOSHCHA = { lat: 50.6, lon: 26.67 }; // погода для Гощі
 // Тексти інтерфейсу: українською для українців, простою англійською для інших
 const TXT = {
   uk: {
+    editMsg: "Редагувати", saveEdit: "Зберегти й перекласти", cancel: "Скасувати", edited: "Змінено в усіх", editHint: "Виправте текст. Переклад оновиться сам, зміна буде видна всім.",
+    deleteMsg: "Видалити", deleteAsk: "Видалити це повідомлення в усіх?", editedMark: "змінено",
+    guideBtn: "🖼 Інструкція з картинками", guideTitle: "Інструкція", guideWorker: "Працівник", guideSup: "Завсклад",
     fontBtn: "Aa", fontTitle: "Розмір тексту", fontHint: "Посуньте повзунок. Нижче видно, скільки повідомлень поміститься на вашому екрані.", fontDone: "Готово",
     signOut: "Вийти", chats: "Чати", admin: "Керування", back: "Назад", typeHere: "Пишіть або говоріть…",
     send: "Надіслати", edit: "Змінити", check: "Як зрозуміють", otherLangs: "Інші мови",
@@ -44,6 +47,9 @@ const TXT = {
     forWorkers: "👷 Бачать тільки працівники", forSupervisors: "🧑‍💼 Бачать тільки завскладі", forAll: "Бачать усі",
   },
   en: {
+    editMsg: "Edit", saveEdit: "Save and translate", cancel: "Cancel", edited: "Changed for everyone", editHint: "Fix the text. The translation updates by itself.",
+    deleteMsg: "Delete", deleteAsk: "Delete this message for everyone?", editedMark: "edited",
+    guideBtn: "🖼 Guide with pictures", guideTitle: "Guide", guideWorker: "Worker", guideSup: "Supervisor",
     fontBtn: "Aa", fontTitle: "Text size", fontHint: "Move the slider. Below you see how many messages fit on your screen.", fontDone: "Done",
     signOut: "Exit", chats: "Chats", admin: "Admin", back: "Back", typeHere: "Type or speak…",
     send: "Send", edit: "Change", check: "They will read", otherLangs: "Other languages",
@@ -71,6 +77,9 @@ const TXT = {
   },
   // Тамільська — для працівників з тамільською мовою (простою розмовною; звичні англійські слова залишені)
   ta: {
+    editMsg: "மாற்று", saveEdit: "சேமி", cancel: "வேண்டாம்", edited: "மாற்றியாச்சு", editHint: "Text-ஐ சரி பண்ணுங்க.",
+    deleteMsg: "நீக்கு", deleteAsk: "இந்த message-ஐ எல்லாருக்கும் நீக்கணுமா?", editedMark: "மாற்றப்பட்டது",
+    guideBtn: "🖼 படங்களோட வழிகாட்டி", guideTitle: "வழிகாட்டி", guideWorker: "Worker", guideSup: "Supervisor",
     fontBtn: "Aa", fontTitle: "எழுத்து அளவு", fontHint: "Slider-ஐ நகர்த்துங்க. உங்க screen-ல எத்தனை message தெரியும்னு கீழ பாக்கலாம்.", fontDone: "சரி",
     signOut: "வெளியேறு", chats: "Chat", back: "பின்னால்", typeHere: "எழுதுங்க / பேசுங்க…",
     send: "அனுப்பு", edit: "மாற்று", check: "அவங்களுக்கு இப்படி புரியும்", otherLangs: "மற்ற மொழிகள்",
@@ -873,8 +882,8 @@ function board(extraLines = []) {
 // ---------- список чатів ----------
 
 async function renderChats() {
-  const seq = S.seq = (S.seq ?? 0) + 1; // якщо людина вже відкрила іншу сторінку, старий список не перемальовує її
   leaveChat();
+  const seq = S.seq; // якщо поки вантажиться людина вже відкрила іншу сторінку — старий список її не перемальовує
   const [{ data: chats }, { data: pres }, { data: mem }] = await Promise.all([
     sb.from("chats").select("*").order("sort").order("name"),
     sb.from("shift_presence").select("chat_id,user_id,starts_at,ends_at").gt("ends_at", new Date().toISOString()),
@@ -885,6 +894,7 @@ async function renderChats() {
   const list = (chats ?? []).filter((c) => isAdmin() || myChats.has(c.id));
   const amGreen = (c) => (pres ?? []).some((p) => p.chat_id === c.id && isGreenIn([p], S.me.id));
 
+  if (seq !== S.seq) return;
   // Хто зараз на зміні — одразу в чат своєї зміни; завсклад — у свій чат
   if (S.firstOpen) {
     S.firstOpen = false;
@@ -926,6 +936,7 @@ async function renderChats() {
     breakSlot(),
     h("div", { class: "page chatlist" },
       pushBar(),
+      isDev() ? h("button", { type: "button", class: "regbtn", onclick: renderRegister }, "📋 Реєстр: хто зайшов, сповіщення, паролі") : null,
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
       pinned.map((c) => { const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : isCommon(c) ? "common" : "start"); return b; }),
       isAdmin()
@@ -1001,6 +1012,7 @@ async function queueMessage(row, extra = {}) {
 // ---------- чат ----------
 
 function leaveChat() {
+  S.seq = (S.seq ?? 0) + 1; // кожна нова сторінка скасовує недомальований список чатів
   if (S.channel) sb.removeChannel(S.channel);
   clearInterval(S.timer);
   S.channel = null;
@@ -1085,6 +1097,10 @@ async function openChat(chat) {
   S.channel = sb.channel(`chat-${chat.id}`)
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `chat_id=eq.${chat.id}` },
       (p) => { addMessage(p.new); markRead([p.new]); })
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: `chat_id=eq.${chat.id}` },
+      (p) => updateMessage(p.new.id, p.new))
+    .on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" },
+      (p) => removeMessage(p.old?.id))
     .on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, (p) => {
       const r = p.eventType === "DELETE" ? { ...p.old, emoji: null } : p.new;
       if (S.messages.some((m) => m.id === r.message_id)) setReaction(r);
@@ -1123,6 +1139,13 @@ function updateMessage(id, patch) {
   if (near) toBottom(true); // з'явився переклад — повідомлення стало вищим, лишаємось унизу
 }
 
+function removeMessage(id) {
+  if (!id || !S.messages.some((x) => x.id === id)) return;
+  S.messages = S.messages.filter((x) => x.id !== id);
+  document.querySelector(`.msg[data-id="${id}"]`)?.remove();
+  if (S.chat?.kind === "info") S.messages.forEach((x) => updateMessage(x.id, {})); // перенумерувати правила
+}
+
 function statusNode(m) {
   if (m.sender_id !== S.me.id) return null;
   if (m._status === "sending") return h("span", { class: "st", title: t("sending") }, "⏳");
@@ -1148,7 +1171,39 @@ function pairOf(m) {
   return tr?.text ? { lang: other, text: tr.text } : null;
 }
 
+/** Довідкові розділи (Як користуватися, Правила, Гуртожиток…): кожен бачить тільки свою мову,
+ *  у вигляді пронумерованих карток «Правило 3» / «Крок 2». Адміністратор інші мови відкриває кнопкою 🌐. */
+function infoLabel(chat, n) {
+  if (isSchedule(chat)) return null;
+  const L = { uk: ["Правило", "Крок"], ta: ["விதி", "படி"] }[S.me.lang] ?? ["Rule", "Step"];
+  if (isHowto(chat)) return `${L[1]} ${n}`;
+  if (/правил|гуртож|відома/i.test(chat.name ?? "")) return `${L[0]} ${n}`;
+  return `${n}.`;
+}
+
+function infoNode(m) {
+  const myLang = S.me.lang;
+  const text = m.lang === myLang ? m.body : cachedTr(m, myLang)?.text;
+  if (!text) return null; // перекладу ще немає — звичайний вигляд із кнопкою «Перекласти»
+  const n = S.messages.findIndex((x) => x.id === m.id) + 1;
+  const label = infoLabel(S.chat, n);
+  const footer = h("div", { class: "foot", "data-mid": m.id });
+  const extra = h("div", { class: "extra", hidden: true });
+  const node = h("div", { class: "msg info", "data-id": m.id },
+    label ? h("div", { class: "rule" }, label) : null,
+    h("div", { class: "main" },
+      h("div", { class: "txt", lang: SPEECH[myLang] }, text),
+      speakBtn(`${m.id}-info`, text, myLang)),
+    footer, extra);
+  fillFooter(footer, m, extra);
+  return node;
+}
+
 function messageNode(m) {
+  if (S.chat?.kind === "info" && !m._status) {
+    const info = infoNode(m);
+    if (info) return info;
+  }
   const pair = pairOf(m);
   if (pair) return pairNode(m, pair);
   const mine = m.sender_id === S.me.id;
@@ -1275,6 +1330,38 @@ function fillFooter(footer, m, extra) {
       nodes: [...readers].sort((a, b) => Number(done.includes(b)) - Number(done.includes(a)) || Number(isGreen(b)) - Number(isGreen(a)))
         .map((id) => h("div", { class: "lbl" }, `${done.includes(id) ? "✓✓" : "—"} ${isGreen(id) ? "🟢 " : ""}${nameOf(id)}`)),
     }) }, icon("eye", 16), ` ${done.length}/${readers.length}`));
+  }
+  if (isAdmin() && !m._status && !String(m.id).startsWith("local-")) {
+    if (m.lang === S.me.lang) {
+      tools.push(h("button", { type: "button", class: "tool", "aria-label": t("editMsg"), onclick: () => {
+        const area = h("textarea", { rows: "4", style: "width:100%;font-size:16px" });
+        area.value = m.body;
+        const save = h("button", { class: "btn", type: "button", style: "flex:1" }, t("saveEdit"));
+        save.addEventListener("click", async () => {
+          const body = area.value.trim();
+          if (!body || body === m.body) { extra.hidden = true; return; }
+          save.disabled = true; save.textContent = t("translating");
+          try {
+            const targets = [...new Set([...targetLangs(m.lang), ...(m.translations ?? []).map((x) => x.lang)])].filter((l) => l !== m.lang);
+            const res = targets.length ? await callFn("translate", { text: body, source: m.lang, targets }) : { translations: [] };
+            const patch = { body, translations: res.translations ?? [], edited_at: new Date().toISOString() };
+            const { error } = await sb.from("messages").update(patch).eq("id", m.id);
+            if (error) throw error;
+            updateMessage(m.id, patch);
+            toast(t("edited"));
+          } catch (err) { toast(err.message ?? t("trError")); save.disabled = false; save.textContent = t("saveEdit"); }
+        });
+        showExtra({ kind: "edit", nodes: [h("div", { class: "lbl" }, t("editHint")), area,
+          h("div", { style: "display:flex;gap:8px" }, h("button", { class: "btn light", type: "button", onclick: () => { extra.hidden = true; } }, t("cancel")), save)] });
+        area.focus();
+      } }, "✏️"));
+    }
+    tools.push(h("button", { type: "button", class: "tool", "aria-label": t("deleteMsg"), onclick: async () => {
+      if (!confirm(t("deleteAsk"))) return;
+      const { error } = await sb.from("messages").delete().eq("id", m.id);
+      if (error) return toast(error.message);
+      removeMessage(m.id);
+    } }, "🗑"));
   }
   footer.replaceChildren(h("div", { class: "chips" }, chips), h("div", { class: "tools" }, tools));
 }
@@ -1500,6 +1587,7 @@ function renderChat() {
       h("div", { class: "grow" }, h("h1", {}, chatName(chat))),
       canManagePresence() ? h("button", { onclick: renderRating, "aria-label": "Оцінки за зміну" }, "⭐") : null,
       canManagePresence() ? h("button", { onclick: renderPresence, "aria-label": "Хто на зміні" }, "🕘") : null),
+    isHowto(chat) && guideRole() ? h("button", { type: "button", class: "guidebar", onclick: () => renderGuide(chat) }, t("guideBtn")) : null,
     breakSlot(),
     ratingBar(),
     isShift ? peopleStrip() : null,
@@ -1512,7 +1600,8 @@ function renderChat() {
         preview, phrasePanel, mentionBox,
         h("div", { class: "row" }, phraseBtn, micBtn, text, goBtn))
       : h("div", { class: "compose" }, h("div", { class: "lbl", style: "text-align:center" }, t("adminsOnly"))));
-  toBottom(true);
+  if (chat.kind === "info") list.scrollTop = 0; // правила читають згори вниз
+  else toBottom(true);
 }
 
 // ---------- оцінки за зміну (завсклад, адміністратор) ----------
@@ -1771,6 +1860,85 @@ function callForm(uid) {
       } }, "Додати")));
 }
 
+// ---------- 🖼 Інструкція з картинками (у «Як користуватися») ----------
+// Працівники бачать тамільською, завскладі й адміністратори — українською. Знімки: docs/guide/*.jpg
+const ICON_STEP = { uk: ["Іконка на головному екрані",
+  "Додайте програму на головний екран і відкривайте її тільки з іконки Gochat. Android: Chrome → ⋮ → «Додати на головний екран». iPhone: Safari → «Поділитися» → «На початковий екран»."],
+  ta: ["Home Screen-ல icon",
+  "App-ஐ phone Home Screen-ல சேருங்க. எப்பவும் Gochat icon-ல இருந்தே open பண்ணுங்க. Android: Chrome → ⋮ → «Add to Home screen». iPhone: Safari → «Share» → «Add to Home Screen»."] };
+const GUIDE = {
+  worker: [
+    { img: "w1_login", uk: ["Вхід", "Напишіть логін (1) і пароль (2). Натисніть «Sign in / Увійти» (3). Великі й малі букви не важливі."],
+      ta: ["உள்ளே போறது", "Login (1), password (2) எழுதுங்க. «Sign in» (3) அழுத்துங்க. பெரிய / சின்ன எழுத்து முக்கியம் இல்ல."] },
+    { img: "icon", ...ICON_STEP },
+    { img: "w2_home", uk: ["Головна сторінка", "(1) Увімкніть сповіщення: натисніть і виберіть «Дозволити». Без цього повідомлення не приходять. (2) Aa — розмір тексту. (3) Українські слова для роботи."],
+      ta: ["முதல் பக்கம்", "(1) Notifications on பண்ணுங்க: அழுத்தி «Allow» தேர்ந்தெடுங்க. இது இல்லன்னா message வராது. (2) Aa — எழுத்து அளவு. (3) வேலைக்கு தேவையான உக்ரைனிய வார்த்தைகள்."] },
+    { img: "w3_chat", uk: ["Писати й говорити", "Пишіть тамільською (1) або натисніть мікрофон (2) і говоріть. Надіслати — (3). Зверху ваш текст, знизу — українською. (4) — послухати."],
+      ta: ["எழுதுறது, பேசுறது", "தமிழ்ல எழுதுங்க (1), இல்லன்னா mic (2) அழுத்தி பேசுங்க. அனுப்ப (3) அழுத்துங்க. மேல உங்க text, கீழ உக்ரைனிய மொழியில. கேட்க (4) அழுத்துங்க."] },
+    { img: "w4_react", uk: ["Відповісти знаком", "Натисніть (1) і виберіть знак (2): 👍 — добре, ✅ — зроблено, ❓ — не зрозумів."],
+      ta: ["குறியால பதில்", "(1) அழுத்தி (2)-ல ஒரு குறி தேர்ந்தெடுங்க: 👍 — சரி, ✅ — முடிஞ்சுது, ❓ — புரியல."] },
+    { img: "w5_break", uk: ["Після перерви", "Коли перерва закінчилась, натисніть (1) «Я на робочому місці». Якщо забудете, через 10 хвилин повідомлення отримає керівник."],
+      ta: ["Break முடிஞ்சதும்", "Break முடிஞ்சதும் (1) «வேலை இடத்துக்கு வந்துட்டேன்» அழுத்துங்க. மறந்துட்டா, 10 நிமிஷத்துல manager-க்கு message போகும்."] },
+    { img: "w6_leave", uk: ["Піти раніше", "Якщо треба піти раніше, натисніть (1)."],
+      ta: ["சீக்கிரம் போகணும்", "சீக்கிரம் வீட்டுக்கு போகணும்னா (1) அழுத்துங்க."] },
+    { img: "w6b_reason", uk: ["Причина", "Виберіть причину (1), за потреби допишіть коментар і надішліть завскладу. Чекайте відповіді."],
+      ta: ["காரணம்", "காரணத்தை (1) தேர்ந்தெடுங்க, வேணும்னா கருத்து எழுதுங்க, supervisor-க்கு அனுப்புங்க. பதிலுக்கு காத்திருங்க."] },
+    { img: "w7_words", uk: ["Українські слова", "Натисніть (1), послухайте й повторіть слово. Вчіть кілька слів щодня."],
+      ta: ["உக்ரைனிய வார்த்தைகள்", "(1) அழுத்தி கேளுங்க, திரும்ப சொல்லுங்க. தினமும் கொஞ்சம் வார்த்தைகள் கத்துக்கோங்க."] },
+    { img: "w8_rules", uk: ["Правила й довідки", "Правила, гуртожиток, документи — тільки читати. Кожне правило має номер (1). (2) — послухати."],
+      ta: ["விதிகள், தகவல்", "விதிகள், Hostel, ஆவணங்கள் — படிக்க மட்டும். ஒவ்வொரு விதிக்கும் ஒரு எண் இருக்கு (1). கேட்க (2) அழுத்துங்க."] },
+    { img: "w9_font", uk: ["Розмір тексту", "Посуньте повзунок (1): текст більший або менший. Нижче видно, як це виглядатиме на вашому екрані."],
+      ta: ["எழுத்து அளவு", "Slider (1) நகர்த்துங்க: எழுத்து பெருசா இல்ல சின்னதா ஆகும். கீழ உங்க screen-ல எப்படி தெரியும்னு பாக்கலாம்."] },
+  ],
+  supervisor: [
+    { img: "w1_login", uk: ["Вхід", "Напишіть логін (1) і пароль (2). Натисніть «Увійти» (3). Великі й малі букви не важливі."] },
+    { img: "icon", uk: ICON_STEP.uk },
+    { img: "s1_start", uk: ["Ваш чат зміни", "Після входу одразу відкривається ваш чат зміни. (1) ☰ — інші розділи. (2) Хто зараз на зміні. (3) 🕘 — зміна, перерви, відпустити додому. (4) ⭐ — оцінки."] },
+    { img: "s2_write", uk: ["Писати й говорити", "Пишіть (1) або натисніть мікрофон (2) і говоріть українською. Надіслати — (3). Працівник бачить повідомлення тамільською. Можна повернути до нього телефон або натиснути (4) — програма прочитає вголос тамільською."] },
+    { img: "s3_phrases", uk: ["Готові фрази", "(1) — готові фрази з перевіреним перекладом, вкладки «Робота» і «Перерва». Фраза «Перерва 10 хвилин» запускає працівникам таймер."] },
+    { img: "s4_people", uk: ["Написати одній людині", "Натисніть рядок «на зміні» (1) і виберіть людину. Повідомлення й сповіщення прийде саме їй."] },
+    { img: "s5_check", uk: ["Як зрозуміє працівник", "Натисніть (1) — і побачите (2), як працівник зрозуміє ваше повідомлення."] },
+    { img: "s6_presence", uk: ["Хто на зміні", "Кнопка 🕘 угорі чату: додати годину (1), відпустити додому (2), викликати на певний час."] },
+    { img: "s7_break", uk: ["Перерва", "Поки працівник на перерві, тут видно, до котрої. Повернувся — (1). Не повернувся — (2), керівник отримає повідомлення."] },
+    { img: "s8_leave", uk: ["Просить піти раніше", "Жовтий рядок (1) — працівник просить піти раніше. Натисніть на нього."] },
+    { img: "s8b_leave", uk: ["Відпустити чи ні", "Видно причину. Натисніть «Відпустити» (1) або «Не відпускати» (2)."] },
+    { img: "s9_rate", uk: ["Кінець зміни", "За 2 години до кінця зміни з'являється кнопка (1) «Закінчити зміну й оцінити працівників»."] },
+    { img: "s9b_rate", uk: ["Оцінки", "Поставте кожному від 1 до 5 зірок (1), за потреби коментар (можна голосом). Унизу — «Зберегти оцінки й закінчити зміну»."] },
+    { img: "s10_menu", uk: ["Інші розділи", "Через ☰ видно «Розклад», «Для завскладів», «Як користуватися». (1) Aa — розмір тексту."] },
+  ],
+};
+const guideRole = () => (S.me.role === "worker" ? "worker" : ["supervisor", "admin"].includes(S.me.role) ? "supervisor" : null);
+
+function renderGuide(chat, role = guideRole()) {
+  leaveChat();
+  const lang = S.me.lang === "ta" ? "ta" : "uk";
+  const steps = GUIDE[role] ?? [];
+  const back = () => openChat(chat);
+  const tabs = isAdmin()
+    ? h("div", { class: "tabs" }, [["worker", t("guideWorker")], ["supervisor", t("guideSup")]].map(([r, label]) =>
+      h("button", { type: "button", class: r === role ? "on" : null, onclick: () => renderGuide(chat, r) }, label)))
+    : null;
+  const card = (st, i) => {
+    const [title, text] = st[lang] ?? st.uk;
+    const img = st.img === "icon"
+      ? h("img", { src: "gochat-icon-192.png", alt: "Gochat", class: "gicon" })
+      : h("img", { src: `guide/${st.img}.jpg`, alt: title, loading: "lazy", class: "gshot", onclick: (e) => {
+        const box = h("div", { class: "lightbox shotbox", role: "dialog" }, h("img", { src: e.currentTarget.src, alt: title }));
+        box.addEventListener("click", () => box.remove());
+        document.body.append(box);
+      } });
+    return h("div", { class: "card gstep" },
+      h("div", { class: "rule" }, `${i + 1}. ${title}`),
+      h("div", { class: "gtext" }, text),
+      img);
+  };
+  app.replaceChildren(
+    h("div", { class: "top" },
+      h("button", { onclick: back, "aria-label": t("back") }, "←"),
+      h("div", { class: "grow" }, h("h1", {}, t("guideTitle")))),
+    h("div", { class: "page" }, tabs, steps.map(card)));
+}
+
 // ---------- 📋 Реєстр (тільки розробник): хто зайшов, чи є сповіщення, свої нотатки з паролями ----------
 const DEV_LOGINS = ["natasha"];
 const isDev = () => DEV_LOGINS.includes(S.real?.login ?? S.me?.login);
@@ -1804,9 +1972,8 @@ const notes = {
 
 async function renderRegister() {
   leaveChat();
-  S.seq = (S.seq ?? 0) + 1;
   app.replaceChildren(
-    h("div", { class: "top" }, h("button", { onclick: renderAdmin, "aria-label": "Назад" }, "←"), h("div", { class: "grow" }, h("h1", {}, "📋 Реєстр"))),
+    h("div", { class: "top" }, h("button", { onclick: renderChats, "aria-label": "Назад" }, "←"), h("div", { class: "grow" }, h("h1", {}, "📋 Реєстр"))),
     h("div", { class: "page" }, h("div", { class: "card" }, "Завантажую…")));
   await loadProfiles();
   const [statusRes, readsRes, my] = await Promise.all([
@@ -1868,7 +2035,7 @@ async function renderRegister() {
   saver("general", general, gMark);
 
   app.replaceChildren(
-    h("div", { class: "top" }, h("button", { onclick: renderAdmin, "aria-label": "Назад" }, "←"), h("div", { class: "grow" }, h("h1", {}, "📋 Реєстр"))),
+    h("div", { class: "top" }, h("button", { onclick: renderChats, "aria-label": "Назад" }, "←"), h("div", { class: "grow" }, h("h1", {}, "📋 Реєстр"))),
     h("div", { class: "page" },
       h("div", { class: "card", style: "font-size:16px;line-height:1.6" },
         h("div", {}, `👥 Всього людей: ${people.length}`),
@@ -1899,7 +2066,6 @@ function sampleMsg(who, mine, a, aLang, b, bLang) {
 
 function renderFont() {
   leaveChat();
-  S.seq = (S.seq ?? 0) + 1;
   let v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fz")) || 1;
   const mineIsUk = isUk();
   const samples = [
@@ -2438,7 +2604,6 @@ async function renderAdmin() {
       h("button", { onclick: renderChats, "aria-label": "Назад" }, "←"),
       h("div", { class: "grow" }, h("h1", {}, "Керування"))),
     h("div", { class: "page" },
-      isDev() ? h("button", { class: "btn", type: "button", onclick: renderRegister }, "📋 Реєстр: хто зайшов, сповіщення, паролі") : null,
       freshCard ? [h("h2", {}, "🔑 Нові люди без пароля"), freshCard] : null,
       tests.length ? [h("h2", {}, "🧪 Тестування"), testCard] : null,
       h("h2", {}, "⭐ Оцінки"),
