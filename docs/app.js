@@ -67,7 +67,7 @@ const TXT = {
   },
   // Тамільська — для працівників з тамільською мовою (простою розмовною; звичні англійські слова залишені)
   ta: {
-    signOut: "வெளியேறு", chats: "Chat", back: "பின்னால்", typeHere: "எழுதுங்க அல்லது பேசுங்க…",
+    signOut: "வெளியேறு", chats: "Chat", back: "பின்னால்", typeHere: "எழுதுங்க / பேசுங்க…",
     send: "அனுப்பு", edit: "மாற்று", check: "அவங்களுக்கு இப்படி புரியும்", otherLangs: "மற்ற மொழிகள்",
     noVoice: "இந்த phone-ல இந்த மொழிக்கு குரல் இல்ல", noChats: "இன்னும் எந்த chat-லயும் உங்களை சேர்க்கல.",
     noProfile: "Account இன்னும் ready ஆகல. Manager-கிட்ட கேளுங்க.", trError: "மொழிபெயர்ப்பு ஆகல. மறுபடியும் முயற்சி பண்ணுங்க.",
@@ -215,7 +215,7 @@ function showPhoto(id) {
   box.addEventListener("click", () => box.remove());
   document.body.append(box);
 }
-const fmt = (iso, opts) => new Intl.DateTimeFormat(isUk() ? "uk-UA" : S.me?.lang === "ta" ? "ta-IN" : "en-GB", { timeZone: TZ, ...opts }).format(new Date(iso));
+const fmt = (iso, opts) => new Intl.DateTimeFormat(isUk() ? "uk-UA" : S.me?.lang === "ta" ? "ta-IN" : "en-GB", { timeZone: TZ, hourCycle: "h23", ...opts }).format(new Date(iso));
 const time = (iso) => fmt(iso, { hour: "2-digit", minute: "2-digit" });
 const day = (iso) => fmt(iso, { day: "2-digit", month: "2-digit" });
 const sameDay = (a, b) => day(a) === day(b);
