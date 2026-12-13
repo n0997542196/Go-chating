@@ -110,7 +110,7 @@ Deno.serve(async (req) => {
 
   const body = await req.json().catch(() => ({}));
   // пробіли на початку й у кінці пароля прибираємо (клавіатура телефона часто їх додає)
-  if (typeof body.password === "string") body.password = body.password.trim();
+  if (typeof body.password === "string") body.password = body.password.trim().toLowerCase(); // регістр не важливий
   const db = adminClient();
 
   if (body.action === "create") {

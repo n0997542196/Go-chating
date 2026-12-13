@@ -440,7 +440,10 @@ function renderLogin(errorText = "") {
     err.textContent = "";
     const l = login.value.trim().toLowerCase();
     const email = l.includes("@") ? l : `${l}@${LOGIN_DOMAIN}`;
-    const { error } = await sb.auth.signInWithPassword({ email, password: pass.value.trim() }); // телефон часто додає пробіл у кінці
+    // Великі й малі літери в паролі не важливі (паролі зберігаються малими); старі паролі — як введено
+    const typed = pass.value.trim();
+    let { error } = await sb.auth.signInWithPassword({ email, password: typed.toLowerCase() });
+    if (error && typed !== typed.toLowerCase()) ({ error } = await sb.auth.signInWithPassword({ email, password: typed }));
     if (error) err.textContent = "Wrong login or password / Неправильний логін або пароль";
     else start();
   });
