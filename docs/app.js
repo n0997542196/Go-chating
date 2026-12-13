@@ -12,7 +12,7 @@ const SPEECH = { uk: "uk-UA", ta: "ta-IN", ml: "ml-IN", en: "en-IN", hi: "hi-IN"
 const EMOJIS = ["👍", "👎", "🙂", "🙁", "❗", "❓", "✅", "❌"];
 const ROLE_NAMES = { admin: "Адміністратор", supervisor: "Завсклад", worker: "Працівник" };
 // ТИМЧАСОВО для тесту 06.12: зміни з 10:00 (день 10–22, ніч 22–10, доба 10–10). Потім повернути 9.
-const SHIFT_START = 10;
+const SHIFT_START = 9; // денна зміна 9–21, нічна 21–9, доба 9–9
 const GOSHCHA = { lat: 50.6, lon: 26.67 }; // погода для Гощі
 
 // Тексти інтерфейсу: українською для українців, простою англійською для інших
@@ -23,6 +23,7 @@ const TXT = {
     noVoice: "На цьому телефоні немає голосу для цієї мови", noChats: "Вас ще не додали до жодного чату.",
     noProfile: "Акаунт ще не налаштований. Зверніться до адміністратора.", trError: "Не вдалося перекласти. Спробуйте ще раз.",
     micNo: "Голосовий ввід тут не працює — скористайтеся мікрофоном на клавіатурі",
+    micAllow: "Дозвольте доступ до мікрофона в налаштуваннях браузера",
     translating: "Перекладаю…", translate: "Перекласти", onShift: "на зміні", offShift: "не на зміні", to: "Кому",
     noPhrases: "Фраз ще немає", adminsOnly: "Тут пишуть тільки адміністратори",
     pushAsk: "Увімкнути сповіщення на цьому телефоні", pushOn: "Сповіщення увімкнено",
@@ -46,6 +47,7 @@ const TXT = {
     noVoice: "No voice for this language on this phone", noChats: "You are not in any chat yet.",
     noProfile: "Account not ready. Ask the manager.", trError: "Translation failed. Try again.",
     micNo: "Voice input does not work here — use the keyboard microphone",
+    micAllow: "Please allow the microphone in the browser settings",
     translating: "Translating…", translate: "Translate", onShift: "on shift", offShift: "not on shift", to: "To",
     noPhrases: "No quick messages yet", adminsOnly: "Only managers write here",
     pushAsk: "Turn on notifications on this phone", pushOn: "Notifications are on",
@@ -245,27 +247,146 @@ function speakBtn(id, text, lang, small = false, rate = 1) {
   return btn;
 }
 
-/** Голосовий ввід у поле (де браузер підтримує) */
+/** Голосовий ввід у поле: спершу Soniox, якщо його не підключено — вбудований у браузер */
 function attachMic(btn, field, lang) {
-  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let rec = null;
-  btn.addEventListener("click", () => {
-    if (!Rec) return toast(t("micNo"));
-    if (rec) { rec.stop(); return; }
-    rec = new Rec();
-    rec.lang = SPEECH[lang] ?? "uk-UA";
-    rec.interimResults = false;
-    rec.onresult = (e) => {
-      const said = Array.from(e.results).map((r) => r[0].transcript).join(" ");
-      field.value = (field.value ? `${field.value} ` : "") + said;
-      field.dispatchEvent(new Event("input"));
-    };
-    rec.onerror = () => toast(t("micNo"));
-    rec.onend = () => { rec = null; btn.classList.remove("on"); };
+  let session = null;
+  const done = () => { session = null; btn.classList.remove("on"); };
+  btn.addEventListener("click", async () => {
+    if (session) { session.stop(); return; }
     btn.classList.add("on");
-    rec.start();
+    if (S.sttMode !== "browser") {
+      try {
+        session = await sonioxStart(field, lang, done);
+        return;
+      } catch (e) {
+        if (e.message === "no_key") S.sttMode = "browser";
+        else if (e.name === "NotAllowedError") { done(); return toast(t("micAllow")); }
+        else console.warn("soniox", e);
+      }
+    }
+    session = browserMic(field, lang, done);
   });
   return btn;
+}
+
+function browserMic(field, lang, onEnd) {
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Rec) { onEnd(); toast(t("micNo")); return null; }
+  const rec = new Rec();
+  rec.lang = SPEECH[lang] ?? "uk-UA";
+  rec.interimResults = false;
+  rec.onresult = (e) => {
+    const said = Array.from(e.results).map((r) => r[0].transcript).join(" ");
+    field.value = (field.value ? `${field.value} ` : "") + said;
+    field.dispatchEvent(new Event("input"));
+  };
+  rec.onerror = () => toast(t("micNo"));
+  rec.onend = onEnd;
+  rec.start();
+  return { stop: () => rec.stop() };
+}
+
+// Мікрофон → 16-бітний звук шматками по ~0,1 с (однаково в Chrome, Safari й китайських браузерах)
+const PCM_WORKLET = `class P extends AudioWorkletProcessor{constructor(){super();this.b=[];this.n=0}
+process(i){const c=i[0]&&i[0][0];if(c){const o=new Int16Array(c.length);for(let k=0;k<c.length;k++){const v=Math.max(-1,Math.min(1,c[k]));o[k]=v<0?v*32768:v*32767}
+this.b.push(o);this.n+=o.length;if(this.n>=sampleRate/10){const r=new Int16Array(this.n);let p=0;for(const x of this.b){r.set(x,p);p+=x.length}this.b=[];this.n=0;this.port.postMessage(r.buffer,[r.buffer])}}return true}}
+registerProcessor('pcm',P);`;
+
+async function sonioxStart(field, lang, onEnd) {
+  // звук створюємо одразу під час натискання — інакше iPhone його не вмикає
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  ctx.resume().catch(() => {});
+  let api_key;
+  try { ({ api_key } = await callFn("stt-key", {})); }
+  catch { ctx.close().catch(() => {}); throw new Error("no_key"); }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } }); }
+  catch (e) { ctx.close().catch(() => {}); throw e; }
+  const src = ctx.createMediaStreamSource(stream);
+  const ws = new WebSocket("wss://stt-rt.soniox.com/transcribe-websocket", ["soniox-api-key", api_key]);
+  ws.binaryType = "arraybuffer";
+
+  const base = field.value ? `${field.value} ` : "";
+  let finalText = "";
+  let ended = false;
+  const queue = [];
+  const sendAudio = (buf) => {
+    if (ws.readyState === 1 && !queue.length) ws.send(buf);
+    else if (ws.readyState <= 1) queue.push(buf);
+  };
+
+  let node;
+  if (ctx.audioWorklet) {
+    const url = URL.createObjectURL(new Blob([PCM_WORKLET], { type: "application/javascript" }));
+    await ctx.audioWorklet.addModule(url);
+    node = new AudioWorkletNode(ctx, "pcm");
+    node.port.onmessage = (e) => sendAudio(e.data);
+  } else {
+    node = ctx.createScriptProcessor(4096, 1, 1); // старі браузери
+    node.onaudioprocess = (e) => {
+      const c = e.inputBuffer.getChannelData(0);
+      const o = new Int16Array(c.length);
+      for (let k = 0; k < c.length; k++) { const v = Math.max(-1, Math.min(1, c[k])); o[k] = v < 0 ? v * 32768 : v * 32767; }
+      sendAudio(o.buffer);
+    };
+  }
+  src.connect(node);
+  node.connect(ctx.destination);
+
+  const stopAudio = () => {
+    try { src.disconnect(); node.disconnect(); } catch { /* ignore */ }
+    stream.getTracks().forEach((tr) => tr.stop());
+    ctx.close().catch(() => {});
+  };
+  const cleanup = () => {
+    if (ended) return;
+    ended = true;
+    clearTimeout(limit);
+    stopAudio();
+    try { ws.close(); } catch { /* ignore */ }
+    onEnd();
+  };
+
+  // Слова заводу й імена — щоб краще розпізнавались
+  const terms = [...new Set([
+    ...Object.values(S.profiles).flatMap((p) => [p.name_uk, p.name_en, p.display_name]),
+    "склад", "завсклад", "капте́рка", "фасувати", "сметана", "творог", "supervisor",
+  ].filter(Boolean).map((x) => x.replace(/́/g, "")))].slice(0, 200);
+
+  ws.onopen = () => {
+    ws.send(JSON.stringify({
+      model: "stt-rt-v6",
+      audio_format: "pcm_s16le",
+      sample_rate: ctx.sampleRate,
+      num_channels: 1,
+      language_hints: lang === "uk" ? ["uk"] : [lang, "en"],
+      context: { general: [{ key: "domain", value: "dairy factory work chat" }], terms },
+    }));
+    for (const b of queue.splice(0)) ws.send(b);
+  };
+  ws.onmessage = (e) => {
+    let r;
+    try { r = JSON.parse(e.data); } catch { return; }
+    if (r.error_code) { console.warn("soniox", r.error_code, r.error_message); toast(t("micNo")); cleanup(); return; }
+    let partial = "";
+    for (const tk of r.tokens ?? []) {
+      if (!tk.text || tk.text.startsWith("<")) continue; // службові позначки
+      if (tk.is_final) finalText += tk.text; else partial += tk.text;
+    }
+    field.value = (base + finalText + partial).replace(/\s+/g, " ").trimStart();
+    field.dispatchEvent(new Event("input"));
+    if (r.finished) cleanup();
+  };
+  ws.onerror = () => cleanup();
+  ws.onclose = () => cleanup();
+
+  const stop = () => {
+    stopAudio();
+    if (ws.readyState === 1) { ws.send(""); setTimeout(cleanup, 4000); } // порожнє повідомлення = кінець
+    else cleanup();
+  };
+  const limit = setTimeout(stop, 120000); // не більше 2 хвилин за раз
+  return { stop };
 }
 
 // ---------- вхід ----------
@@ -1207,25 +1328,8 @@ function renderChat() {
   }
   goBtn.addEventListener("click", doTranslate);
 
-  // Голосовий ввід (де браузер підтримує)
-  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let rec = null;
-  micBtn.addEventListener("click", () => {
-    if (!Rec) return toast(t("micNo"));
-    if (rec) { rec.stop(); return; }
-    rec = new Rec();
-    rec.lang = SPEECH[S.me.lang] ?? "en-IN";
-    rec.interimResults = false;
-    rec.onresult = (e) => {
-      const said = Array.from(e.results).map((r) => r[0].transcript).join(" ");
-      text.value = (text.value ? `${text.value} ` : "") + said;
-      text.dispatchEvent(new Event("input"));
-    };
-    rec.onerror = () => toast(t("micNo"));
-    rec.onend = () => { rec = null; micBtn.classList.remove("on"); };
-    micBtn.classList.add("on");
-    rec.start();
-  });
+  // Голосовий ввід: Soniox (однаково на всіх телефонах), інакше — вбудований у браузер
+  attachMic(micBtn, text, S.me.lang);
 
   app.replaceChildren(
     h("div", { class: "top" },
