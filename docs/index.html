@@ -16,7 +16,21 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="boot" id="boot">⏳ Gochat…</div></div>
+<script>
+  // Якщо програма не відкрилась — показати причину замість білого екрана
+  (function () {
+    function show(msg) {
+      var b = document.getElementById("boot");
+      if (!b) return;
+      b.innerHTML = "⚠️ Gochat не відкрився / did not open<br><small></small><br><button onclick=\"location.reload()\">🔄 Оновити / Reload</button>";
+      b.querySelector("small").textContent = msg || "";
+    }
+    window.addEventListener("error", function (e) { show((e.message || "error") + (e.filename ? " · " + e.filename.split("/").pop() + ":" + e.lineno : "")); });
+    window.addEventListener("unhandledrejection", function (e) { show(String(e.reason && e.reason.message || e.reason)); });
+    setTimeout(function () { show("Повільний інтернет або стара версія / Slow internet"); }, 15000);
+  })();
+</script>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="app.js"></script>
 </body>
