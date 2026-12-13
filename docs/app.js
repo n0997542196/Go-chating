@@ -705,7 +705,16 @@ async function start() {
     .subscribe();
   flushOutbox();
   checkOnboard();
+  markInstalled();
   renderChats();
+}
+
+// Програму відкрили з іконки на головному екрані — запам'ятати (для Реєстру)
+async function markInstalled() {
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (!standalone || S.me.installed_at || (S.real && S.real.id !== S.me.id)) return;
+  const { error } = await sb.rpc("mark_installed");
+  if (!error) S.me.installed_at = new Date().toISOString();
 }
 
 async function signOut() {
@@ -1762,6 +1771,116 @@ function callForm(uid) {
       } }, "Додати")));
 }
 
+// ---------- 📋 Реєстр (тільки розробник): хто зайшов, чи є сповіщення, свої нотатки з паролями ----------
+const DEV_LOGINS = ["natasha"];
+const isDev = () => DEV_LOGINS.includes(S.real?.login ?? S.me?.login);
+
+// Нотатки зберігаються на сервері (бачить тільки власник). Поки таблиці немає — на цьому телефоні.
+const notes = {
+  server: null, // true — сервер, false — тільки цей телефон
+  async load() {
+    const { data, error } = await sb.from("private_notes").select("key,body");
+    if (error) { this.server = false; return store.get("devnotes", {}); }
+    this.server = true;
+    const out = Object.fromEntries((data ?? []).map((r) => [r.key, r.body]));
+    // Що було записано на телефоні до появи таблиці — переносимо на сервер
+    const local = store.get("devnotes", {});
+    const move = Object.entries(local).filter(([k, v]) => v && !out[k]);
+    if (move.length) {
+      const { error: e2 } = await sb.from("private_notes").upsert(move.map(([key, body]) => ({ key, body })), { onConflict: "owner,key" });
+      if (!e2) { move.forEach(([k, v]) => { out[k] = v; }); store.set("devnotes", {}); }
+    }
+    return out;
+  },
+  async save(key, body) {
+    if (this.server) {
+      const { error } = await sb.from("private_notes").upsert({ key, body, updated_at: new Date().toISOString() }, { onConflict: "owner,key" });
+      if (!error) return true;
+    }
+    const all = store.get("devnotes", {}); all[key] = body; store.set("devnotes", all);
+    return false;
+  },
+};
+
+async function renderRegister() {
+  leaveChat();
+  S.seq = (S.seq ?? 0) + 1;
+  app.replaceChildren(
+    h("div", { class: "top" }, h("button", { onclick: renderAdmin, "aria-label": "Назад" }, "←"), h("div", { class: "grow" }, h("h1", {}, "📋 Реєстр"))),
+    h("div", { class: "page" }, h("div", { class: "card" }, "Завантажую…")));
+  await loadProfiles();
+  const [statusRes, readsRes, my] = await Promise.all([
+    callFn("admin-users", { action: "status" }).catch(() => []),
+    sb.from("message_reads").select("user_id,read_at").order("read_at", { ascending: false }).limit(3000),
+    notes.load(),
+  ]);
+  const status = Object.fromEntries((Array.isArray(statusRes) ? statusRes : []).map((x) => [x.id, x]));
+  const lastSeen = {};
+  for (const r of readsRes.data ?? []) lastSeen[r.user_id] ??= r.read_at;
+  const hasInstalled = Object.values(S.profiles).some((p) => "installed_at" in p);
+  const when = (iso) => `${day(iso)} ${time(iso)}`;
+
+  const order = { admin: 0, supervisor: 1, worker: 2, guest: 3 };
+  const people = Object.values(S.profiles).filter((p) => !p.is_test)
+    .sort((a, b) => (order[a.role] ?? 9) - (order[b.role] ?? 9) || a.display_name.localeCompare(b.display_name));
+  const entered = people.filter((p) => status[p.id]?.last_sign_in_at);
+  const withPush = people.filter((p) => status[p.id]?.push);
+
+  const saver = (key, el, mark) => {
+    let tm;
+    el.addEventListener("input", () => {
+      mark.textContent = "…";
+      clearTimeout(tm);
+      tm = setTimeout(async () => { await notes.save(key, el.value); mark.textContent = "✓ збережено"; }, 700);
+    });
+  };
+
+  const row = (p) => {
+    const st = status[p.id] ?? {};
+    const isMe = p.id === S.real?.id;
+    const lines = [];
+    lines.push(st.last_sign_in_at ? `✅ Зайшов у програму: ${when(st.last_sign_in_at)}` : "⏳ Ще не заходив");
+    if (hasInstalled) lines.push(p.installed_at ? "📱 Програма на головному екрані" : "📵 Не відкривав з головного екрана (або ще не відомо)");
+    lines.push(st.push ? "🔔 Сповіщення увімкнені" : "🔕 Сповіщень немає");
+    if (lastSeen[p.id]) lines.push(`👀 Востаннє читав чат: ${when(lastSeen[p.id])}`);
+    let hint = "";
+    if (!st.last_sign_in_at) hint = "👉 Дайте людині логін і пароль, хай зайде.";
+    else if (!st.push) hint = "👉 Хай відкриє програму з іконки на головному екрані й натисне «Увімкнути сповіщення». На iPhone спершу: Поділитися → «На початковий екран».";
+    else if (hasInstalled && !p.installed_at) hint = "👉 Хай додасть програму на головний екран і відкриває з іконки.";
+    const ok = st.last_sign_in_at && st.push && (!hasInstalled || p.installed_at);
+    const note = h("textarea", { rows: "2", placeholder: "Пароль / примітка (бачите тільки ви)", "aria-label": `Нотатка про ${p.display_name}`, style: "width:100%;font-size:16px" });
+    note.value = my[p.id] ?? "";
+    const mark = h("span", { class: "lbl" }, "");
+    saver(p.id, note, mark);
+    return h("div", { class: "card", style: `display:flex;flex-direction:column;gap:6px;border-left:6px solid ${ok ? "#1E9E4A" : st.last_sign_in_at ? "#E0A100" : "#C9C3B6"}` },
+      h("div", { style: "display:flex;align-items:center;gap:10px" }, avatar(p.id, 40),
+        h("div", { class: "grow" },
+          h("div", { style: "font-weight:700;font-size:17px" }, p.display_name, isMe ? " (ви)" : ""),
+          h("div", { class: "lbl" }, `логін: ${p.login ?? "—"} · ${ROLE_NAMES[p.role] ?? p.role}`))),
+      h("div", { style: "font-size:15px;line-height:1.5" }, lines.map((l) => h("div", {}, l))),
+      hint ? h("div", { class: "check", style: "background:#FFF4D6;color:#6B4A00" }, hint) : null,
+      note, mark);
+  };
+
+  const general = h("textarea", { rows: "6", placeholder: "Будь-які записи для себе: хто, який пароль, що треба зробити…", "aria-label": "Загальні нотатки", style: "width:100%;font-size:16px" });
+  general.value = my.general ?? "";
+  const gMark = h("span", { class: "lbl" }, "");
+  saver("general", general, gMark);
+
+  app.replaceChildren(
+    h("div", { class: "top" }, h("button", { onclick: renderAdmin, "aria-label": "Назад" }, "←"), h("div", { class: "grow" }, h("h1", {}, "📋 Реєстр"))),
+    h("div", { class: "page" },
+      h("div", { class: "card", style: "font-size:16px;line-height:1.6" },
+        h("div", {}, `👥 Всього людей: ${people.length}`),
+        h("div", {}, `✅ Зайшли: ${entered.length} — ${entered.map((p) => p.display_name).join(", ") || "ніхто"}`),
+        h("div", {}, `🔔 Сповіщення: ${withPush.length} — ${withPush.map((p) => p.display_name).join(", ") || "ні в кого"}`),
+        h("div", { class: "lbl" }, "Паролі в системі зашифровані, тому програма їх не показує. Записуйте їх тут самі. Великі й малі букви в логіні й паролі не важливі.")),
+      notes.server === false ? h("div", { class: "check", style: "background:#FDECEA;color:#8A2A1E" }, "Поки що нотатки зберігаються тільки на цьому телефоні. Коли я допишу сервер, вони самі перенесуться туди.") : null,
+      people.map(row),
+      h("h2", {}, "📝 Мої записи"),
+      h("div", { class: "card", style: "display:flex;flex-direction:column;gap:6px" }, general, gMark)));
+}
+
 // ---------- розмір тексту (кожен налаштовує на своєму телефоні) ----------
 function applyFont(v) {
   document.documentElement.style.setProperty("--fz", String(v));
@@ -2319,6 +2438,7 @@ async function renderAdmin() {
       h("button", { onclick: renderChats, "aria-label": "Назад" }, "←"),
       h("div", { class: "grow" }, h("h1", {}, "Керування"))),
     h("div", { class: "page" },
+      isDev() ? h("button", { class: "btn", type: "button", onclick: renderRegister }, "📋 Реєстр: хто зайшов, сповіщення, паролі") : null,
       freshCard ? [h("h2", {}, "🔑 Нові люди без пароля"), freshCard] : null,
       tests.length ? [h("h2", {}, "🧪 Тестування"), testCard] : null,
       h("h2", {}, "⭐ Оцінки"),
