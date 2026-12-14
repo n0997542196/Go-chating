@@ -1,6 +1,6 @@
 {
-  "name": "Gochat — Гощаночка",
-  "short_name": "Gochat",
+  "name": "GoChat — Гощаночка",
+  "short_name": "GoChat",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

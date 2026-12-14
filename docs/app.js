@@ -27,7 +27,7 @@ const GOSHCHA = { lat: 50.6, lon: 26.67 }; // погода для Гощі
 // Тексти інтерфейсу: українською для українців, простою англійською для інших
 const TXT = {
   uk: {
-    installApp: "📲 Додати Gochat на головний екран",
+    installApp: "📲 Додати Гочат на головний екран",
     editMsg: "Редагувати", saveEdit: "Зберегти й перекласти", cancel: "Скасувати", edited: "Змінено в усіх", editHint: "Виправте текст. Переклад оновиться сам, зміна буде видна всім.",
     deleteMsg: "Видалити", deleteAsk: "Видалити це повідомлення в усіх?", editedMark: "змінено",
     guideBtn: "🖼 Інструкція з картинками", guideTitle: "Інструкція", guideWorker: "Працівник", guideSup: "Завсклад",
@@ -57,7 +57,7 @@ const TXT = {
     forWorkers: "👷 Бачать тільки працівники", forSupervisors: "🧑‍💼 Бачать тільки завскладі", forAll: "Бачать усі",
   },
   en: {
-    installApp: "📲 Add Gochat to the home screen",
+    installApp: "📲 Add GoChat to the home screen",
     editMsg: "Edit", saveEdit: "Save and translate", cancel: "Cancel", edited: "Changed for everyone", editHint: "Fix the text. The translation updates by itself.",
     deleteMsg: "Delete", deleteAsk: "Delete this message for everyone?", editedMark: "edited",
     guideBtn: "🖼 Guide with pictures", guideTitle: "Guide", guideWorker: "Worker", guideSup: "Supervisor",
@@ -88,7 +88,7 @@ const TXT = {
   },
   // Тамільська — для працівників з тамільською мовою (простою розмовною; звичні англійські слова залишені)
   ta: {
-    installApp: "📲 Gochat-ஐ Home Screen-ல சேருங்க",
+    installApp: "📲 GoChat-ஐ Home Screen-ல சேருங்க",
     editMsg: "மாற்று", saveEdit: "சேமி", cancel: "வேண்டாம்", edited: "மாற்றியாச்சு", editHint: "Text-ஐ சரி பண்ணுங்க.",
     deleteMsg: "நீக்கு", deleteAsk: "இந்த message-ஐ எல்லாருக்கும் நீக்கணுமா?", editedMark: "மாற்றப்பட்டது",
     guideBtn: "🖼 படங்களோட வழிகாட்டி", guideTitle: "வழிகாட்டி", guideWorker: "Worker", guideSup: "Supervisor",
@@ -575,8 +575,8 @@ function renderLogin(errorText = "") {
     else start();
   });
   app.replaceChildren(
-    h("div", { class: "top" }, h("div", { class: "grow" }, h("h1", {}, "Gochat"), h("div", { class: "sub" }, "Гощаночка"))),
-    h("div", { class: "page" }, h("img", { src: "gochat-icon-192.png", alt: "Gochat", class: "loginlogo" }), form));
+    h("div", { class: "top" }, h("div", { class: "grow" }, h("h1", {}, "GoChat"), h("div", { class: "sub" }, "Гощаночка"))),
+    h("div", { class: "page" }, h("img", { src: "gochat-icon-192.png", alt: "GoChat", class: "loginlogo" }), form));
 }
 
 async function loadProfiles() {
@@ -1886,9 +1886,9 @@ function callForm(uid) {
 // ---------- 🖼 Інструкція з картинками (у «Як користуватися») ----------
 // Працівники бачать тамільською, завскладі й адміністратори — українською. Знімки: docs/guide/*.jpg
 const ICON_STEP = { uk: ["Іконка на головному екрані",
-  "Додайте програму на головний екран і відкривайте її тільки з іконки Gochat. Android: Chrome → ⋮ → «Додати на головний екран». iPhone: Safari → «Поділитися» → «На початковий екран»."],
+  "Додайте програму на головний екран і відкривайте її тільки з іконки Гочат (GoChat). Android: Chrome → ⋮ → «Додати на головний екран». iPhone: Safari → «Поділитися» → «На початковий екран»."],
   ta: ["Home Screen-ல icon",
-  "App-ஐ phone Home Screen-ல சேருங்க. எப்பவும் Gochat icon-ல இருந்தே open பண்ணுங்க. Android: Chrome → ⋮ → «Add to Home screen». iPhone: Safari → «Share» → «Add to Home Screen»."] };
+  "App-ஐ phone Home Screen-ல சேருங்க. எப்பவும் GoChat icon-ல இருந்தே open பண்ணுங்க. Android: Chrome → ⋮ → «Add to Home screen». iPhone: Safari → «Share» → «Add to Home Screen»."] };
 const GUIDE = {
   worker: [
     { img: "w1_login", uk: ["Вхід", "Напишіть логін (1) і пароль (2). Натисніть «Sign in / Увійти» (3). Великі й малі букви не важливі."],
@@ -1944,7 +1944,7 @@ function renderGuide(chat, role = guideRole()) {
   const card = (st, i) => {
     const [title, text] = st[lang] ?? st.uk;
     const img = st.img === "icon"
-      ? h("img", { src: "gochat-icon-192.png", alt: "Gochat", class: "gicon" })
+      ? h("img", { src: "gochat-icon-192.png", alt: "GoChat", class: "gicon" })
       : h("img", { src: `guide/${st.img}.jpg`, alt: title, loading: "lazy", class: "gshot", onclick: (e) => {
         const box = h("div", { class: "lightbox shotbox", role: "dialog" }, h("img", { src: e.currentTarget.src, alt: title }));
         box.addEventListener("click", () => box.remove());
