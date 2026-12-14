@@ -3,6 +3,19 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, LOGIN_DOMAIN } from "./config.js";
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// Режим «очима іншої людини»: будь-який запис у базу блокується (тільки перегляд)
+const PREVIEW_ERR = { data: null, error: { message: "👁 Лише перегляд" } };
+const blocked = () => { const p = new Proxy(function () {}, { get: (_, k) => (k === "then" ? (ok) => ok(PREVIEW_ERR) : () => p), apply: () => p }); return p; };
+{
+  const from = sb.from.bind(sb), rpc = sb.rpc.bind(sb);
+  sb.from = (table) => {
+    const q = from(table);
+    if (!S.preview) return q;
+    return new Proxy(q, { get: (t, k) => (["insert", "update", "upsert", "delete"].includes(k) ? () => blocked() : (typeof t[k] === "function" ? t[k].bind(t) : t[k])) });
+  };
+  sb.rpc = (...a) => (S.preview ? blocked() : rpc(...a));
+}
+
 // Android/Chrome: телефон пропонує «встановити» програму — показуємо свою кнопку на головній
 let installPrompt = null;
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -43,7 +56,7 @@ const TXT = {
     pushAsk: "Увімкнути сповіщення на цьому телефоні", pushOn: "Сповіщення увімкнено",
     pushNo: "Сповіщення тут не працюють. На iPhone спочатку додайте сайт на початковий екран.",
     pushBlocked: "Сповіщення заблоковано. У Chrome: ⋮ → Налаштування → Налаштування сайтів → Сповіщення → дозволити цей сайт.",
-    gStart: "👋 Почніть тут", gInfo: "📌 Правила й інформація (читати)", gAsk: "💬 Питання", gTopic: "💬 Теми (тут можна писати)", gShift: "Завскладі",
+    gStart: "👋 Почніть тут", gInfo: "📌 Правила й інформація (читати)", gAsk: "💬 Питання", gTopic: "💬 Теми (тут можна писати)", gShift: "Завсклади (🟢 на зміні · 🔴 не на зміні)",
     work: "Робота", break: "Перерва", sending: "надсилається", sent: "надіслано", failed: "не надіслано",
     retry: "Повторити", queued: "Немає інтернету — надішлеться, коли з'явиться зв'язок", read: "прочитали",
     myShift: "Моя зміна", now: "зараз", until: "до", inTime: "через", noShift: "Змін найближчим часом немає",
@@ -54,7 +67,7 @@ const TXT = {
     sendReq: "Надіслати завскладу", reqSent: "Завсклад отримав ваше прохання", backOk: "Добре! Ви на робочому місці",
     words: "📖 Словник заводу", wordsHint: "Українські слова, які працівники вчать: натисніть 🔊, щоб почути.",
     c_people: "👤 Люди", c_products: "🥛 Продукти", c_actions: "🧹 Що робити", c_places: "🚪 Місця", c_numbers: "🔢 Числа", c_words: "💬 Щодня",
-    forWorkers: "👷 Бачать тільки працівники", forSupervisors: "🧑‍💼 Бачать тільки завскладі", forAll: "Бачать усі",
+    forWorkers: "👷 Бачать тільки працівники", forSupervisors: "🧑‍💼 Бачать тільки завсклади", forAll: "👥 Бачать усі", unreadTitle: "🔔 Нові повідомлення", shiftLegend: "Завсклади (🟢 на зміні · 🔴 не на зміні)", lookAs: "👁 Переглянути програму очима", previewOnly: "лише перегляд, писати не можна",
   },
   en: {
     installApp: "📲 Add GoChat to the home screen",
@@ -73,7 +86,7 @@ const TXT = {
     pushAsk: "Turn on notifications on this phone", pushOn: "Notifications are on",
     pushNo: "Notifications do not work here. On iPhone first add the site to the Home Screen.",
     pushBlocked: "Notifications are blocked. In Chrome: ⋮ → Settings → Site settings → Notifications → Allow this site.",
-    gStart: "👋 Start here", gInfo: "📌 Rules & information (read)", gAsk: "💬 Ask & Answer", gTopic: "💬 Topics (you can write here)", gShift: "Supervisors",
+    gStart: "👋 Start here", gInfo: "📌 Rules & information (read)", gAsk: "💬 Ask & Answer", gTopic: "💬 Topics (you can write here)", gShift: "Supervisors (🟢 on shift · 🔴 off shift)",
     work: "Work", break: "Break", sending: "sending", sent: "sent", failed: "not sent",
     retry: "Retry", queued: "No internet — it will be sent when the connection is back", read: "read",
     myShift: "My shift", now: "now", until: "until", inTime: "in", noShift: "No shift soon",
@@ -84,7 +97,7 @@ const TXT = {
     sendReq: "Send to supervisor", reqSent: "Your supervisor got your request", backOk: "Good! You are at your workplace",
     words: "📖 Ukrainian words", wordsHint: "Learn these Ukrainian words. Press 🔊 to listen.",
     c_people: "👤 People", c_products: "🥛 Products", c_actions: "🧹 Work", c_places: "🚪 Places", c_numbers: "🔢 Numbers", c_words: "💬 Every day",
-    forWorkers: "👷 Workers only", forSupervisors: "🧑‍💼 Supervisors only", forAll: "Everyone",
+    forWorkers: "👷 Workers only", forSupervisors: "🧑‍💼 Supervisors only", forAll: "👥 Everyone", unreadTitle: "🔔 New messages", shiftLegend: "Supervisors (🟢 on shift · 🔴 off shift)", lookAs: "👁 See the app as", previewOnly: "preview only, you cannot write",
   },
   // Тамільська — для працівників з тамільською мовою (простою розмовною; звичні англійські слова залишені)
   ta: {
@@ -104,7 +117,8 @@ const TXT = {
     pushAsk: "இந்த phone-ல notifications on பண்ணுங்க", pushOn: "Notifications on ஆயிடுச்சு",
     pushNo: "இங்க notifications வேலை செய்யாது. iPhone-ல முதல்ல site-ஐ Home Screen-ல சேருங்க.",
     pushBlocked: "Notifications block ஆகியிருக்கு. Chrome-ல ⋮ → Settings → Site settings → Notifications → இந்த site-க்கு Allow பண்ணுங்க.",
-    gStart: "👋 இங்க ஆரம்பிங்க", gInfo: "📌 விதிகள் & தகவல் (படிக்க)", gAsk: "💬 கேள்வி & பதில்", gTopic: "💬 தலைப்புகள் (இங்க எழுதலாம்)", gShift: "Supervisors",
+    unreadTitle: "🔔 புது messages", shiftLegend: "Supervisors (🟢 shift-ல · 🔴 shift-ல இல்ல)", previewOnly: "பார்வை மட்டும்",
+    gStart: "👋 இங்க ஆரம்பிங்க", gInfo: "📌 விதிகள் & தகவல் (படிக்க)", gAsk: "💬 கேள்வி & பதில்", gTopic: "💬 தலைப்புகள் (இங்க எழுதலாம்)", gShift: "Supervisors (🟢 shift-ல · 🔴 இல்ல)",
     work: "வேலை", break: "Break", sending: "அனுப்புது", sent: "அனுப்பியாச்சு", failed: "அனுப்பல",
     retry: "மறுபடி அனுப்பு", queued: "Internet இல்ல — connection வந்ததும் அனுப்பும்", read: "படிச்சாங்க",
     myShift: "என் shift", now: "இப்போ", until: "வரை", inTime: "இன்னும்", noShift: "சீக்கிரம் shift இல்ல",
@@ -120,7 +134,7 @@ const TXT = {
 
 // Назви розділів тамільською (за українською назвою)
 const CHAT_TA = {
-  "Як користуватися": "App எப்படி use பண்றது", "Розклад": "Shift அட்டவணை", "Інформація": "தகவல்",
+  "Як користуватися": "GoChat app எப்படி use பண்றது", "Як користуватися програмою Гочат": "GoChat app எப்படி use பண்றது", "Розклад": "Shift அட்டவணை", "Інформація": "தகவல்",
   "Безпека та правила": "பாதுகாப்பு & விதிகள்", "Гуртожиток": "Hostel", "Документи": "ஆவணங்கள்",
   "Питання і відповіді": "கேள்வி & பதில்", "Спільний чат": "எல்லாருக்கும் Chat", "Для вашого відома": "உங்க கவனத்துக்கு", "Зарплата": "சம்பளம்", "Знайомство": "அறிமுகம்", "Твоя робота: вантажник": "உங்க வேலை: Loader", "Їжа": "சாப்பாடு", "Поломки": "பழுது / Breakdowns", "Здоров'я": "உடல்நலம் / Health",
 };
@@ -177,7 +191,7 @@ function toBottom(force = false) {
 // Режим «перегляд як» (тільки адміністратор і тільки тестові люди): кожна вкладка — своя людина
 function viewAsBar() {
   if (!S.real || !S.me || S.real.id === S.me.id) return null;
-  return h("div", { class: "viewas" }, `👁 Перегляд як: ${S.me.display_name} (${ROLE_NAMES[S.me.role]}, ${LANG_SHORT[S.me.lang]})`,
+  return h("div", { class: "viewas" }, `👁 Очима: ${S.me.display_name} (${ROLE_NAMES[S.me.role]}, ${LANG_SHORT[S.me.lang]})${S.preview ? " · лише перегляд" : ""}`,
     h("button", { type: "button", onclick: () => { sessionStorage.removeItem("actAs"); location.href = location.pathname; } }, "✕ вийти"));
 }
 
@@ -710,7 +724,10 @@ async function start() {
   const asParam = new URLSearchParams(location.search).get("as");
   if (asParam) { sessionStorage.setItem("actAs", asParam); history.replaceState(null, "", location.pathname); }
   const actAs = sessionStorage.getItem("actAs");
-  if (S.me?.role === "admin" && actAs && S.profiles[actAs]?.is_test) S.me = S.profiles[actAs];
+  if (S.me?.role === "admin" && actAs && S.profiles[actAs] && actAs !== S.me.id) {
+    S.preview = !S.profiles[actAs].is_test; // справжні люди — лише перегляд
+    S.me = S.profiles[actAs];
+  }
   if (!S.me) {
     app.replaceChildren(h("div", { class: "page" },
       h("div", { class: "card" }, TXT.uk.noProfile, h("br"), TXT.en.noProfile),
@@ -918,9 +935,23 @@ async function renderChats() {
   }
 
   const greenCount = (c) => new Set((pres ?? []).filter((p) => p.chat_id === c.id && isGreenIn([p], p.user_id)).map((p) => p.user_id)).size;
-  const chatBtn = (c) => h("button", { class: [amGreen(c) ? "mine" : null, `k-${c.kind}`].filter(Boolean).join(" "), onclick: () => openChat(c) },
-    h("span", {}, chatName(c)),
-    c.kind === "shift" ? h("span", { class: "count" }, `🟢 ${greenCount(c)}`) : null);
+  // Скільки непрочитаних у кожному розділі (не свої повідомлення, які людина ще не бачила)
+  const unread = await unreadCounts(list);
+  if (seq !== S.seq) return;
+  const chatBtn = (c) => {
+    const n = unread.get(c.id) ?? 0;
+    const g = c.kind === "shift" ? greenCount(c) : 0;
+    return h("button", { class: [amGreen(c) ? "mine" : null, `k-${c.kind}`, n ? "has-unread" : null].filter(Boolean).join(" "), onclick: () => openChat(c) },
+      h("span", { class: "cname" }, chatName(c)),
+      h("span", { class: "cright" },
+        c.kind === "shift" ? h("span", { class: "count" }, `${g ? "🟢" : "🔴"} ${g}`) : null,
+        n ? h("span", { class: "badge", "aria-label": `${n} нових` }, n > 99 ? "99+" : String(n)) : null));
+  };
+  const unreadBlock = () => {
+    const xs = list.filter((c) => unread.get(c.id));
+    return xs.length ? h("div", { class: "unreadbox" }, h("h2", {}, t("unreadTitle")), xs.map(chatBtn)) : null;
+  };
+  const bracket = (label, kids, cls = "") => h("div", { class: `bracket ${cls}` }, h("div", { class: "blabel" }, label), h("div", { class: "bbody" }, kids));
 
   const groups = [["info", "gInfo"], ["topic", "gTopic"], ["shift", "gShift"]];
   const wordsBtn = h("button", { class: "words", onclick: renderWords }, h("span", {}, t("words")));
@@ -958,14 +989,57 @@ async function renderChats() {
       pushBar(),
       isDev() ? h("button", { type: "button", class: "regbtn", onclick: renderRegister }, "📋 Реєстр: хто зайшов, сповіщення, паролі") : null,
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
-      pinned.map((c) => { const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : isCommon(c) ? "common" : "start"); return b; }),
+      unreadBlock(),
       isAdmin()
-        // адміністратори бачать усе й розуміють, хто що бачить
-        ? [grouped(list.filter((c) => (c.audience ?? "all") === "all")),
-          h("h2", { class: "aud" }, t("forWorkers")), wordsBtn, grouped(list.filter((c) => c.audience === "worker")),
-          h("h2", { class: "aud" }, t("forSupervisors")), list.filter((c) => c.audience === "supervisor").map(chatBtn)]
-        : [showWords ? wordsBtn : null, grouped(list)],
-      bottom.length ? [h("h2", { class: "muted" }, "ℹ️"), bottom.map(chatBtn)] : null));
+        // адміністратори бачать усе й розуміють, хто що бачить (дужками)
+        ? [bracket(t("forAll"), [...schedule, ...list.filter(isCommon), ...howto].map((c) => {
+            const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : isCommon(c) ? "common" : "start"); return b; }), "b-all"),
+          grouped(list.filter((c) => (c.audience ?? "all") === "all" && !isSchedule(c) && !isHowto(c) && !isCommon(c))),
+          bracket(t("forWorkers"), [wordsBtn, grouped(list.filter((c) => c.audience === "worker"))], "b-workers"),
+          bracket(t("forSupervisors"), list.filter((c) => c.audience === "supervisor").map(chatBtn), "b-sup"),
+          S.preview ? null : lookAsCard()]
+        : [pinned.map((c) => { const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : isCommon(c) ? "common" : "start"); return b; }),
+          showWords ? wordsBtn : null, grouped(list),
+          bottom.length ? [h("h2", { class: "muted" }, "ℹ️"), bottom.map(chatBtn)] : null]));
+}
+
+async function unreadCounts(list) {
+  const out = new Map();
+  const ids = list.map((c) => c.id);
+  if (!ids.length) return out;
+  const since = new Date(Date.now() - 60 * 864e5).toISOString();
+  const [{ data: msgs }, { data: reads }] = await Promise.all([
+    sb.from("messages").select("id,chat_id,sender_id,recipient_id").in("chat_id", ids).gt("created_at", since).limit(4000),
+    sb.from("message_reads").select("message_id").eq("user_id", S.me.id).gt("read_at", since).limit(10000),
+  ]);
+  const seen = new Set((reads ?? []).map((r) => r.message_id));
+  for (const m of msgs ?? []) {
+    if (m.sender_id === S.me.id || seen.has(m.id)) continue;
+    if (m.recipient_id && m.recipient_id !== S.me.id && !isAdmin()) continue;
+    out.set(m.chat_id, (out.get(m.chat_id) ?? 0) + 1);
+  }
+  return out;
+}
+
+// 👁 Адміністратор дивиться на програму очима працівника, завсклада, адміністрації чи «інших людей».
+//    Тільки перегляд: нічого не надсилається й не позначається прочитаним від чужого імені.
+function lookAsCard() {
+  const roles = [["worker", "👷 Працівник"], ["supervisor", "🧑‍💼 Завсклад"], ["admin", "🏢 Адміністрація (ви)"], ["guest", "👤 Інші люди"]];
+  const people = (role) => Object.values(S.profiles).filter((p) => p.role === role && p.id !== S.real?.id)
+    .sort((a, b) => a.display_name.localeCompare(b.display_name));
+  return h("div", { class: "card lookas" },
+    h("h2", {}, t("lookAs")),
+    h("div", { class: "lbl" }, "Відкриється програма так, як її бачить ця людина. Писати й ставити «прочитано» в цьому режимі не можна."),
+    roles.map(([role, label]) => {
+      const ps = people(role);
+      if (!ps.length) return null;
+      const sel = h("select", { "aria-label": label }, ps.map((p) => h("option", { value: p.id }, p.display_name)));
+      return h("div", { class: "lookrow" },
+        h("span", { class: "lookrole" }, label), sel,
+        h("button", { type: "button", class: "btn light small", onclick: () => {
+          sessionStorage.setItem("actAs", sel.value); location.href = location.pathname;
+        } }, "👁 Відкрити"));
+    }));
 }
 
 // ---------- черга надсилання (без інтернету повідомлення не губляться) ----------
@@ -1545,7 +1619,7 @@ function renderChat() {
   const chat = S.chat;
   const isShift = chat.kind === "shift";
   const list = h("div", { class: "msgs" }, S.messages.map(messageNode));
-  const canWrite = isAdmin() || !chat.admins_only_post;
+  const canWrite = !S.preview && (isAdmin() || !chat.admins_only_post);
 
   const text = h("textarea", { id: "text", rows: 1, placeholder: t("typeHere"), "aria-label": t("typeHere") });
   text.addEventListener("input", () => { text.style.height = "auto"; text.style.height = `${Math.min(text.scrollHeight, 140)}px`; });
@@ -1648,7 +1722,7 @@ function renderChat() {
       ? h("div", { class: "compose" },
         preview, phrasePanel, mentionBox,
         h("div", { class: "row" }, phraseBtn, micBtn, text, goBtn))
-      : h("div", { class: "compose" }, h("div", { class: "lbl", style: "text-align:center" }, t("adminsOnly"))));
+      : h("div", { class: "compose" }, h("div", { class: "lbl", style: "text-align:center" }, S.preview ? `👁 ${t("previewOnly")}` : t("adminsOnly"))));
   if (chat.kind === "info") list.scrollTop = 0; // правила читають згори вниз
   else toBottom(true);
 }

@@ -365,3 +365,28 @@ body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%,
 .msg.from-guest { background: #F2F2F2; border-color: #D6D6D6; }
 .msg.from-guest .who { color: #555; }
 .reading { font-size: 14px; line-height: 1.6; } .reading summary { cursor: pointer; color: var(--brand); font-weight: 600; }
+
+/* непрочитані */
+.chatlist button .cname { flex: 1; min-width: 0; }
+.chatlist button .cright { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.badge { min-width: 26px; height: 26px; padding: 0 8px; border-radius: 13px; background: #D93025; color: #fff; font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.chatlist button.has-unread .cname { font-weight: 800; }
+.unreadbox { background: #fff; border: 2px solid #D93025; border-radius: 16px; padding: 6px 10px 10px; display: flex; flex-direction: column; gap: 8px; zoom: var(--fz); }
+.unreadbox h2 { color: #B3261E !important; margin: 4px 0; }
+
+/* дужки «хто бачить» */
+.bracket { position: relative; margin: 14px 0 6px; padding: 30px 0 4px 18px; }
+.bracket::before { content: ""; position: absolute; left: 2px; top: 28px; bottom: 2px; width: 10px; border: 4px solid var(--b, var(--brand)); border-right: 0; border-radius: 14px 0 0 14px; }
+.bracket::after { content: ""; position: absolute; left: -6px; top: calc(50% + 12px); width: 10px; height: 4px; background: var(--b, var(--brand)); border-radius: 2px; }
+.bracket .blabel { position: absolute; top: 0; left: 0; font-weight: 800; font-size: 16px; color: var(--b, var(--brand)); zoom: var(--fz); }
+.bracket .bbody { display: flex; flex-direction: column; gap: 10px; }
+.bracket.b-all { --b: #0057B7; }
+.bracket.b-workers { --b: #E07000; }
+.bracket.b-sup { --b: #0F6E06; }
+.lookas .lookrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.lookas .lookrole { min-width: 150px; font-weight: 600; }
+.lookas select { flex: 1; min-height: 40px; border-radius: 10px; }
+.viewas { background: #FFE45C; color: #3A2E00; font-weight: 700; }
+.viewas button { background: rgba(0,0,0,.12); color: #3A2E00; }
+.chatlist .lookas button { width: auto; border: 0; border-radius: 10px; background: var(--brand); color: #fff; padding: 8px 14px; font-weight: 700; box-shadow: none; }
+.chatlist .lookas h2 { margin: 0 0 4px; }
