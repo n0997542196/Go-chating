@@ -43,7 +43,7 @@ const TXT = {
     pushAsk: "Увімкнути сповіщення на цьому телефоні", pushOn: "Сповіщення увімкнено",
     pushNo: "Сповіщення тут не працюють. На iPhone спочатку додайте сайт на початковий екран.",
     pushBlocked: "Сповіщення заблоковано. У Chrome: ⋮ → Налаштування → Налаштування сайтів → Сповіщення → дозволити цей сайт.",
-    gStart: "👋 Почніть тут", gInfo: "📌 Інформація", gAsk: "💬 Питання", gTopic: "Теми", gShift: "Завскладі",
+    gStart: "👋 Почніть тут", gInfo: "📌 Правила й інформація (читати)", gAsk: "💬 Питання", gTopic: "💬 Теми (тут можна писати)", gShift: "Завскладі",
     work: "Робота", break: "Перерва", sending: "надсилається", sent: "надіслано", failed: "не надіслано",
     retry: "Повторити", queued: "Немає інтернету — надішлеться, коли з'явиться зв'язок", read: "прочитали",
     myShift: "Моя зміна", now: "зараз", until: "до", inTime: "через", noShift: "Змін найближчим часом немає",
@@ -73,7 +73,7 @@ const TXT = {
     pushAsk: "Turn on notifications on this phone", pushOn: "Notifications are on",
     pushNo: "Notifications do not work here. On iPhone first add the site to the Home Screen.",
     pushBlocked: "Notifications are blocked. In Chrome: ⋮ → Settings → Site settings → Notifications → Allow this site.",
-    gStart: "👋 Start here", gInfo: "📌 Information", gAsk: "💬 Ask & Answer", gTopic: "Topics", gShift: "Supervisors",
+    gStart: "👋 Start here", gInfo: "📌 Rules & information (read)", gAsk: "💬 Ask & Answer", gTopic: "💬 Topics (you can write here)", gShift: "Supervisors",
     work: "Work", break: "Break", sending: "sending", sent: "sent", failed: "not sent",
     retry: "Retry", queued: "No internet — it will be sent when the connection is back", read: "read",
     myShift: "My shift", now: "now", until: "until", inTime: "in", noShift: "No shift soon",
@@ -104,7 +104,7 @@ const TXT = {
     pushAsk: "இந்த phone-ல notifications on பண்ணுங்க", pushOn: "Notifications on ஆயிடுச்சு",
     pushNo: "இங்க notifications வேலை செய்யாது. iPhone-ல முதல்ல site-ஐ Home Screen-ல சேருங்க.",
     pushBlocked: "Notifications block ஆகியிருக்கு. Chrome-ல ⋮ → Settings → Site settings → Notifications → இந்த site-க்கு Allow பண்ணுங்க.",
-    gStart: "👋 இங்க ஆரம்பிங்க", gInfo: "📌 தகவல்", gAsk: "💬 கேள்வி & பதில்", gTopic: "தலைப்புகள்", gShift: "Supervisors",
+    gStart: "👋 இங்க ஆரம்பிங்க", gInfo: "📌 விதிகள் & தகவல் (படிக்க)", gAsk: "💬 கேள்வி & பதில்", gTopic: "💬 தலைப்புகள் (இங்க எழுதலாம்)", gShift: "Supervisors",
     work: "வேலை", break: "Break", sending: "அனுப்புது", sent: "அனுப்பியாச்சு", failed: "அனுப்பல",
     retry: "மறுபடி அனுப்பு", queued: "Internet இல்ல — connection வந்ததும் அனுப்பும்", read: "படிச்சாங்க",
     myShift: "என் shift", now: "இப்போ", until: "வரை", inTime: "இன்னும்", noShift: "சீக்கிரம் shift இல்ல",
@@ -122,7 +122,7 @@ const TXT = {
 const CHAT_TA = {
   "Як користуватися": "App எப்படி use பண்றது", "Розклад": "Shift அட்டவணை", "Інформація": "தகவல்",
   "Безпека та правила": "பாதுகாப்பு & விதிகள்", "Гуртожиток": "Hostel", "Документи": "ஆவணங்கள்",
-  "Питання і відповіді": "கேள்வி & பதில்", "Спільний чат": "எல்லாருக்கும் Chat", "Для вашого відома": "உங்க கவனத்துக்கு", "Зарплата": "சம்பளம்", "Поломки": "பழுது / Breakdowns", "Здоров'я": "உடல்நலம் / Health",
+  "Питання і відповіді": "கேள்வி & பதில்", "Спільний чат": "எல்லாருக்கும் Chat", "Для вашого відома": "உங்க கவனத்துக்கு", "Зарплата": "சம்பளம்", "Знайомство": "அறிமுகம்", "Твоя робота: вантажник": "உங்க வேலை: Loader", "Їжа": "சாப்பாடு", "Поломки": "பழுது / Breakdowns", "Здоров'я": "உடல்நலம் / Health",
 };
 
 const S = {
@@ -922,14 +922,15 @@ async function renderChats() {
     h("span", {}, chatName(c)),
     c.kind === "shift" ? h("span", { class: "count" }, `🟢 ${greenCount(c)}`) : null);
 
-  const groups = [["info", "gInfo"], ["ask", "gAsk"], ["topic", "gTopic"], ["shift", "gShift"]];
+  const groups = [["info", "gInfo"], ["topic", "gTopic"], ["shift", "gShift"]];
   const wordsBtn = h("button", { class: "words", onclick: renderWords }, h("span", {}, t("words")));
   const showWords = S.me.role === "worker";
   const grouped = (items) => groups.map(([kind, label]) => {
-    const xs = items.filter((c) => c.kind === kind && !pinned.includes(c) && !bottom.includes(c));
+    const xs = items.filter((c) => (c.kind === kind || (kind === "topic" && c.kind === "ask")) && !pinned.includes(c) && !bottom.includes(c))
+      .sort((a, b) => (a.kind === "ask" ? 0 : 1) - (b.kind === "ask" ? 0 : 1) || (a.sort ?? 99) - (b.sort ?? 99));
     if (kind === "shift") xs.sort((a, b) => greenCount(b) - greenCount(a)); // поточна зміна — першою
     if (!xs.length) return null;
-    return kind === "ask" ? xs.map(chatBtn) : [h("h2", {}, t(label)), xs.map(chatBtn)];
+    return [h("h2", {}, t(label)), xs.map(chatBtn)];
   });
   // «Розклад» завжди першим; «Як користуватися» — угорі, доки людина не ознайомилась (+7 днів), потім у самому низу
   const schedule = list.filter(isSchedule);
@@ -1111,7 +1112,8 @@ async function openChat(chat) {
   S.messages = [...saved, ...pending];
   const ids = saved.map((m) => m.id);
   await Promise.all([loadReactions(ids), loadReads(ids)]);
-  markRead(saved);
+  const isRule = (m) => chat.kind === "info" || m.kind === "info";
+  markRead(saved.filter((m) => !isRule(m)));
 
   S.channel = sb.channel(`chat-${chat.id}`)
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `chat_id=eq.${chat.id}` },
@@ -1200,8 +1202,29 @@ function infoLabel(chat, n) {
   if (isSchedule(chat)) return null;
   const L = { uk: ["Правило", "Крок"], ta: ["விதி", "படி"] }[S.me.lang] ?? ["Rule", "Step"];
   if (isHowto(chat)) return `${L[1]} ${n}`;
-  if (/правил|гуртож|відома/i.test(chat.name ?? "")) return `${L[0]} ${n}`;
+  if (/правил|гуртож/i.test(chat.name ?? "")) return `${L[0]} ${n}`;
   return `${n}.`;
+}
+
+// Пункт довідки вважається прочитаним, коли його побачили на екрані (не менше половини картки ~1,2 с)
+let seenObserver = null;
+const seenTimers = new Map();
+function watchSeen(node, m) {
+  if (m.sender_id === S.me.id || !("IntersectionObserver" in window)) return;
+  if (S.reads?.get?.(m.id)?.includes?.(S.me.id)) return;
+  seenObserver ??= new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const id = e.target.dataset.id;
+      if (e.isIntersecting) {
+        if (!seenTimers.has(id)) seenTimers.set(id, setTimeout(() => {
+          seenObserver.unobserve(e.target); seenTimers.delete(id);
+          const msg = S.messages.find((x) => x.id === id);
+          if (msg) markRead([msg]);
+        }, 1200));
+      } else { clearTimeout(seenTimers.get(id)); seenTimers.delete(id); }
+    }
+  }, { threshold: 0.5 });
+  seenObserver.observe(node);
 }
 
 function infoNode(m) {
@@ -1221,6 +1244,7 @@ function infoNode(m) {
       speakBtn(`${m.id}-info`, text, myLang)),
     footer, extra);
   fillFooter(footer, m, extra);
+  if (!m._status) queueMicrotask(() => watchSeen(node, m));
   return node;
 }
 
@@ -2006,6 +2030,22 @@ async function renderRegister() {
     sb.from("message_reads").select("user_id,read_at").order("read_at", { ascending: false }).limit(3000),
     notes.load(),
   ]);
+  // 📖 хто прочитав правила: пункти довідок, які працівник побачив на екрані
+  const { data: allChats } = await sb.from("chats").select("id,name,kind,audience,sort").order("sort");
+  const ruleChats = (allChats ?? []).filter((c) => c.audience !== "supervisor" && (c.kind === "info" || c.kind === "topic"));
+  const { data: ruleMsgs } = ruleChats.length
+    ? await sb.from("messages").select("id,chat_id,kind").in("chat_id", ruleChats.map((c) => c.id)).limit(2000)
+    : { data: [] };
+  const chatById = Object.fromEntries(ruleChats.map((c) => [c.id, c]));
+  const rules = (ruleMsgs ?? []).filter((m) => chatById[m.chat_id]?.kind === "info" || m.kind === "info");
+  const { data: ruleReads } = rules.length
+    ? await sb.from("message_reads").select("message_id,user_id").in("message_id", rules.map((m) => m.id)).limit(5000)
+    : { data: [] };
+  const readSet = new Set((ruleReads ?? []).map((r) => `${r.user_id}:${r.message_id}`));
+  const readingOf = (uid) => ruleChats.map((c) => {
+    const ms = rules.filter((m) => m.chat_id === c.id);
+    return ms.length ? { name: c.name, done: ms.filter((m) => readSet.has(`${uid}:${m.id}`)).length, total: ms.length } : null;
+  }).filter(Boolean);
   const status = Object.fromEntries((Array.isArray(statusRes) ? statusRes : []).map((x) => [x.id, x]));
   const lastSeen = {};
   for (const r of readsRes.data ?? []) lastSeen[r.user_id] ??= r.read_at;
@@ -2035,6 +2075,15 @@ async function renderRegister() {
     if (hasInstalled) lines.push(p.installed_at ? "📱 Програма на головному екрані" : "📵 Не відкривав з головного екрана (або ще не відомо)");
     lines.push(st.push ? "🔔 Сповіщення увімкнені" : "🔕 Сповіщень немає");
     if (lastSeen[p.id]) lines.push(`👀 Востаннє читав чат: ${when(lastSeen[p.id])}`);
+    let reading = null;
+    if (p.role === "worker" && rules.length) {
+      const rd = readingOf(p.id);
+      const done = rd.reduce((a, x) => a + x.done, 0), total = rd.reduce((a, x) => a + x.total, 0);
+      lines.push(`📖 Прочитав правила: ${done} з ${total}${done === total ? " ✅" : ""}`);
+      reading = h("details", { class: "reading" }, h("summary", {}, "По розділах"),
+        rd.map((x) => h("div", { style: `color:${x.done === x.total ? "#0B6E06" : x.done ? "#A84B00" : "#8A1F1F"}` },
+          `${x.done === x.total ? "✅" : x.done ? "🟠" : "⭕"} ${x.name}: ${x.done} з ${x.total}`)));
+    }
     let hint = "";
     if (!st.last_sign_in_at) hint = "👉 Дайте людині логін і пароль, хай зайде.";
     else if (!st.push) hint = "👉 Хай відкриє програму з іконки на головному екрані й натисне «Увімкнути сповіщення». На iPhone спершу: Поділитися → «На початковий екран».";
@@ -2051,7 +2100,7 @@ async function renderRegister() {
           h("div", { class: "lbl" }, `логін: ${p.login ?? "—"} · ${ROLE_NAMES[p.role] ?? p.role}`))),
       h("div", { style: "font-size:15px;line-height:1.5" }, lines.map((l) => h("div", {}, l))),
       hint ? h("div", { class: "check", style: "background:#FFF4D6;color:#6B4A00" }, hint) : null,
-      note, mark);
+      reading, note, mark);
   };
 
   const general = h("textarea", { rows: "6", placeholder: "Будь-які записи для себе: хто, який пароль, що треба зробити…", "aria-label": "Загальні нотатки", style: "width:100%;font-size:16px" });

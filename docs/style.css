@@ -364,3 +364,4 @@ body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%,
 .msg.from-admin .who { color: #0B6E06; }
 .msg.from-guest { background: #F2F2F2; border-color: #D6D6D6; }
 .msg.from-guest .who { color: #555; }
+.reading { font-size: 14px; line-height: 1.6; } .reading summary { cursor: pointer; color: var(--brand); font-weight: 600; }
