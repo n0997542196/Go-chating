@@ -1162,7 +1162,7 @@ function removeMessage(id) {
   if (!id || !S.messages.some((x) => x.id === id)) return;
   S.messages = S.messages.filter((x) => x.id !== id);
   document.querySelector(`.msg[data-id="${id}"]`)?.remove();
-  if (S.chat?.kind === "info") S.messages.forEach((x) => updateMessage(x.id, {})); // перенумерувати правила
+  S.messages.filter((x) => S.chat?.kind === "info" || x.kind === "info").forEach((x) => updateMessage(x.id, {})); // перенумерувати правила
 }
 
 function statusNode(m) {
@@ -1208,8 +1208,10 @@ function infoNode(m) {
   const myLang = S.me.lang;
   const text = m.lang === myLang ? m.body : cachedTr(m, myLang)?.text;
   if (!text) return null; // перекладу ще немає — звичайний вигляд із кнопкою «Перекласти»
-  const n = S.messages.findIndex((x) => x.id === m.id) + 1;
-  const label = infoLabel(S.chat, n);
+  const infos = S.chat?.kind === "info" ? S.messages : S.messages.filter((x) => x.kind === "info");
+  const n = infos.findIndex((x) => x.id === m.id) + 1;
+  // «Крок 3. …» / «படி 3. …» уже мають свій номер у тексті — окрему мітку не показуємо
+  const label = /^(Крок|படி|Step|Правило|விதி|Rule)\s*\d/.test(text) ? null : infoLabel(S.chat, n);
   const footer = h("div", { class: "foot", "data-mid": m.id });
   const extra = h("div", { class: "extra", hidden: true });
   const node = h("div", { class: "msg info", "data-id": m.id },
@@ -1223,7 +1225,7 @@ function infoNode(m) {
 }
 
 function messageNode(m) {
-  if (S.chat?.kind === "info" && !m._status) {
+  if ((S.chat?.kind === "info" || m.kind === "info") && !m._status) {
     const info = infoNode(m);
     if (info) return info;
   }
