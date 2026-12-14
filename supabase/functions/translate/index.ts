@@ -61,10 +61,21 @@ const NAMES = [
   "Manoj",
   "Chethan",
   "Natasha (Ukrainian: Наташа)",
+  "Olya (Ukrainian: Оля) — accountant, \"Madam Olya\"",
+  "Inna (Ukrainian: Інна) — director",
+  "Lyuda (Ukrainian: Люда) — supervisor",
+  "Lida (Ukrainian: Ліда) — supervisor",
+  "Oksana (Ukrainian: Оксана) — supervisor",
+  "Myroslava (Ukrainian: Мирослава) — supervisor",
+  "Oleksandr (Ukrainian: Олександр) — recruiter",
+  "Naveenkumar (Ukrainian: Навінкумар)",
+  "Narayanan (Ukrainian: Нараянан)",
 ];
 
 const GLOSSARY = [
   "завсклад / майстер / супервайзер → always the English loanword \"supervisor\" (never \"warehouse\")",
+  "In Tamil text write staff names in Latin letters exactly as listed (e.g. \"supervisor Lyuda\", \"Madam Olya\"), never translated",
+  "розрахунковий лист / розрахунковий листок → \"pay slip (salary)\"; in Tamil \"Pay slip (சம்பளம்)\"",
   "склад (storage room at the factory) → storage room / godown, NEVER \"warehouse\"",
   "зміна → shift",
   "завод → factory",
