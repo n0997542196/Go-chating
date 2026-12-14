@@ -67,7 +67,7 @@ const TXT = {
     sendReq: "Надіслати завскладу", reqSent: "Завсклад отримав ваше прохання", backOk: "Добре! Ви на робочому місці",
     words: "📖 Словник заводу", wordsHint: "Українські слова, які працівники вчать: натисніть 🔊, щоб почути.",
     c_people: "👤 Люди", c_products: "🥛 Продукти", c_actions: "🧹 Що робити", c_places: "🚪 Місця", c_numbers: "🔢 Числа", c_words: "💬 Щодня",
-    forWorkers: "👷 Бачать тільки працівники", forSupervisors: "🧑‍💼 Бачать тільки завсклади", forAll: "👥 Бачать усі", unreadTitle: "🔔 Нові повідомлення", shiftLegend: "Завсклади (🟢 на зміні · 🔴 не на зміні)", lookAs: "👁 Переглянути програму очима", previewOnly: "лише перегляд, писати не можна",
+    forWorkers: "👷 Бачать тільки працівники", forSupervisors: "🧑‍💼 Бачать тільки завсклади", forAll: "👥 Бачать усі", unreadTitle: "🔔 Нові повідомлення", supToday: "Сьогодні завсклад", supTomorrow: "завтра", insteadOf: "замість", rosterBtn: "🗓 Хто з завскладів на зміні (графік і заміни)", shiftLegend: "Завсклади (🟢 на зміні · 🔴 не на зміні)", lookAs: "👁 Переглянути програму очима", previewOnly: "лише перегляд, писати не можна",
   },
   en: {
     installApp: "📲 Add GoChat to the home screen",
@@ -97,7 +97,7 @@ const TXT = {
     sendReq: "Send to supervisor", reqSent: "Your supervisor got your request", backOk: "Good! You are at your workplace",
     words: "📖 Ukrainian words", wordsHint: "Learn these Ukrainian words. Press 🔊 to listen.",
     c_people: "👤 People", c_products: "🥛 Products", c_actions: "🧹 Work", c_places: "🚪 Places", c_numbers: "🔢 Numbers", c_words: "💬 Every day",
-    forWorkers: "👷 Workers only", forSupervisors: "🧑‍💼 Supervisors only", forAll: "👥 Everyone", unreadTitle: "🔔 New messages", shiftLegend: "Supervisors (🟢 on shift · 🔴 off shift)", lookAs: "👁 See the app as", previewOnly: "preview only, you cannot write",
+    forWorkers: "👷 Workers only", forSupervisors: "🧑‍💼 Supervisors only", forAll: "👥 Everyone", unreadTitle: "🔔 New messages", supToday: "Supervisor today", supTomorrow: "tomorrow", insteadOf: "instead of", rosterBtn: "🗓 Supervisor roster", shiftLegend: "Supervisors (🟢 on shift · 🔴 off shift)", lookAs: "👁 See the app as", previewOnly: "preview only, you cannot write",
   },
   // Тамільська — для працівників з тамільською мовою (простою розмовною; звичні англійські слова залишені)
   ta: {
@@ -117,7 +117,7 @@ const TXT = {
     pushAsk: "இந்த phone-ல notifications on பண்ணுங்க", pushOn: "Notifications on ஆயிடுச்சு",
     pushNo: "இங்க notifications வேலை செய்யாது. iPhone-ல முதல்ல site-ஐ Home Screen-ல சேருங்க.",
     pushBlocked: "Notifications block ஆகியிருக்கு. Chrome-ல ⋮ → Settings → Site settings → Notifications → இந்த site-க்கு Allow பண்ணுங்க.",
-    unreadTitle: "🔔 புது messages", shiftLegend: "Supervisors (🟢 shift-ல · 🔴 shift-ல இல்ல)", previewOnly: "பார்வை மட்டும்",
+    unreadTitle: "🔔 புது messages", supToday: "இன்னைக்கு supervisor", supTomorrow: "நாளைக்கு", insteadOf: "பதிலா", rosterBtn: "🗓 Supervisor roster", shiftLegend: "Supervisors (🟢 shift-ல · 🔴 shift-ல இல்ல)", previewOnly: "பார்வை மட்டும்",
     gStart: "👋 இங்க ஆரம்பிங்க", gInfo: "📌 விதிகள் & தகவல் (படிக்க)", gAsk: "💬 கேள்வி & பதில்", gTopic: "💬 தலைப்புகள் (இங்க எழுதலாம்)", gShift: "Supervisors (🟢 shift-ல · 🔴 இல்ல)",
     work: "வேலை", break: "Break", sending: "அனுப்புது", sent: "அனுப்பியாச்சு", failed: "அனுப்பல",
     retry: "மறுபடி அனுப்பு", queued: "Internet இல்ல — connection வந்ததும் அனுப்பும்", read: "படிச்சாங்க",
@@ -604,6 +604,35 @@ async function loadSettings() {
   const v = (data ?? []).find((x) => x.key === "active_langs")?.value;
   S.activeLangs = v ? v.split(",").map((x) => x.trim()) : ALL_LANGS;
   if (!S.activeLangs.includes("uk")) S.activeLangs.push("uk");
+  const js = (k, d) => { try { return JSON.parse((data ?? []).find((x) => x.key === k)?.value ?? "") ?? d; } catch { return d; } };
+  S.roster = js("sup_roster", ROSTER_DEFAULT);
+  S.subs = js("sup_subs", {});
+}
+
+// ---------- 🗓 Графік завскладів: по черзі на добу (з 9:00 до 9:00), заміни ставить адміністрація ----------
+const ROSTER_DEFAULT = { start: "2026-12-14", order: ["oksana", "lida", "lyuda"] }; // логіни, по черзі
+const kyivDay = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+// «Робоча доба»: до 9:00 ранку ще триває вчорашня зміна
+const shiftDay = (d = new Date()) => kyivDay(new Date(d.getTime() - SHIFT_START * 3600e3));
+const addDays = (day, n) => { const d = new Date(`${day}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const daysBetween = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 864e5);
+const byLogin = (login) => Object.values(S.profiles).find((p) => p.login === login);
+function plannedSup(day) {
+  const r = S.roster ?? ROSTER_DEFAULT;
+  const n = r.order.length;
+  const i = ((daysBetween(r.start, day) % n) + n) % n;
+  return byLogin(r.order[i]) ?? null;
+}
+function dutySup(day = shiftDay()) {
+  const planned = plannedSup(day);
+  const sub = S.subs?.[day];
+  const subP = sub?.sub ? S.profiles[sub.sub] : null;
+  return { day, person: subP ?? planned, planned, isSub: !!subP };
+}
+function rosterLine() {
+  const today = dutySup(), tomorrow = dutySup(addDays(today.day, 1));
+  const fmtSup = (d) => d.person ? `${nameOf(d.person.id)}${d.isSub && d.planned ? ` (${t("insteadOf")} ${nameOf(d.planned.id)})` : ""}` : "—";
+  return `🧑‍💼 ${t("supToday")}: ${fmtSup(today)} · ${t("supTomorrow")}: ${fmtSup(tomorrow)}`;
 }
 
 async function loadPhrases() {
@@ -937,14 +966,16 @@ async function renderChats() {
   const greenCount = (c) => new Set((pres ?? []).filter((p) => p.chat_id === c.id && isGreenIn([p], p.user_id)).map((p) => p.user_id)).size;
   // Скільки непрочитаних у кожному розділі (не свої повідомлення, які людина ще не бачила)
   const unread = await unreadCounts(list);
+  const duty = dutySup();
   if (seq !== S.seq) return;
   const chatBtn = (c) => {
     const n = unread.get(c.id) ?? 0;
     const g = c.kind === "shift" ? greenCount(c) : 0;
-    return h("button", { class: [amGreen(c) ? "mine" : null, `k-${c.kind}`, n ? "has-unread" : null].filter(Boolean).join(" "), onclick: () => openChat(c) },
+    const onDuty = c.kind === "shift" && c.supervisor_id && c.supervisor_id === duty.person?.id;
+    return h("button", { class: [amGreen(c) ? "mine" : null, `k-${c.kind}`, c.kind === "shift" ? (onDuty ? "onduty" : "offduty") : null, n ? "has-unread" : null].filter(Boolean).join(" "), onclick: () => openChat(c) },
       h("span", { class: "cname" }, chatName(c)),
       h("span", { class: "cright" },
-        c.kind === "shift" ? h("span", { class: "count" }, `${g ? "🟢" : "🔴"} ${g}`) : null,
+        c.kind === "shift" ? h("span", { class: "count" }, onDuty ? `🟢 ${g}` : "🔴") : null,
         n ? h("span", { class: "badge", "aria-label": `${n} нових` }, n > 99 ? "99+" : String(n)) : null));
   };
   const unreadBlock = () => {
@@ -959,7 +990,7 @@ async function renderChats() {
   const grouped = (items) => groups.map(([kind, label]) => {
     const xs = items.filter((c) => (c.kind === kind || (kind === "topic" && c.kind === "ask")) && !pinned.includes(c) && !bottom.includes(c))
       .sort((a, b) => (a.kind === "ask" ? 0 : 1) - (b.kind === "ask" ? 0 : 1) || (a.sort ?? 99) - (b.sort ?? 99));
-    if (kind === "shift") xs.sort((a, b) => greenCount(b) - greenCount(a)); // поточна зміна — першою
+    if (kind === "shift") xs.sort((a, b) => (b.supervisor_id === duty.person?.id) - (a.supervisor_id === duty.person?.id) || greenCount(b) - greenCount(a)); // сьогоднішня зміна — першою
     if (!xs.length) return null;
     return [h("h2", {}, t(label)), xs.map(chatBtn)];
   });
@@ -976,7 +1007,7 @@ async function renderChats() {
       h("button", { onclick: renderFont, "aria-label": t("fontTitle"), style: "font-weight:700" }, t("fontBtn")),
       isAdmin() ? h("button", { onclick: renderAdmin }, t("admin")) : null,
       h("button", { onclick: signOut }, t("signOut"))),
-    board([...todayLines(list, pres ?? []), ...(await alertLines(list))]),
+    board([rosterLine(), ...todayLines(list, pres ?? []), ...(await alertLines(list))]),
     breakSlot(),
     h("div", { class: "page chatlist" },
       h("button", { type: "button", class: "installbtn", hidden: !installPrompt, onclick: async () => {
@@ -994,6 +1025,7 @@ async function renderChats() {
         // адміністратори бачать усе й розуміють, хто що бачить (дужками)
         ? [bracket(t("forAll"), [...schedule, ...list.filter(isCommon), ...howto].map((c) => {
             const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : isCommon(c) ? "common" : "start"); return b; }), "b-all"),
+          h("button", { type: "button", class: "rosterbtn", onclick: renderRoster }, t("rosterBtn")),
           grouped(list.filter((c) => (c.audience ?? "all") === "all" && !isSchedule(c) && !isHowto(c) && !isCommon(c))),
           bracket(t("forWorkers"), [wordsBtn, grouped(list.filter((c) => c.audience === "worker"))], "b-workers"),
           bracket(t("forSupervisors"), list.filter((c) => c.audience === "supervisor").map(chatBtn), "b-sup"),
@@ -1001,6 +1033,47 @@ async function renderChats() {
         : [pinned.map((c) => { const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : isCommon(c) ? "common" : "start"); return b; }),
           showWords ? wordsBtn : null, grouped(list),
           bottom.length ? [h("h2", { class: "muted" }, "ℹ️"), bottom.map(chatBtn)] : null]));
+}
+
+// 🗓 Сторінка графіка завскладів: 14 днів наперед, у кожен день можна поставити заміну
+function renderRoster() {
+  leaveChat();
+  const sups = Object.values(S.profiles).filter((p) => p.role === "supervisor").sort((a, b) => a.display_name.localeCompare(b.display_name));
+  const today = shiftDay();
+  const wd = (day) => new Intl.DateTimeFormat("uk-UA", { weekday: "short", day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`));
+  const save = async () => {
+    const keep = Object.fromEntries(Object.entries(S.subs ?? {}).filter(([d, v]) => d >= addDays(today, -7) && v?.sub));
+    S.subs = keep;
+    const { error } = await sb.from("app_settings").upsert({ key: "sup_subs", value: JSON.stringify(keep) });
+    toast(error ? error.message : "Збережено");
+  };
+  const row = (day) => {
+    const planned = plannedSup(day);
+    const cur = S.subs?.[day]?.sub ?? "";
+    const sel = h("select", { "aria-label": `Заміна ${day}` },
+      h("option", { value: "" }, "— без заміни —"),
+      sups.filter((p) => p.id !== planned?.id).map((p) => h("option", { value: p.id }, `замість — ${p.display_name}`)));
+    sel.value = cur;
+    sel.addEventListener("change", async () => {
+      S.subs = { ...(S.subs ?? {}) };
+      if (sel.value) S.subs[day] = { sub: sel.value, for: planned?.id ?? null }; else delete S.subs[day];
+      await save();
+      renderRoster();
+    });
+    const d = dutySup(day);
+    return h("div", { class: `rosterrow${day === today ? " today" : ""}` },
+      h("div", { class: "rday" }, day === today ? `Сьогодні · ${wd(day)}` : wd(day)),
+      h("div", { class: "rwho" }, d.isSub
+        ? [h("b", {}, d.person.display_name), ` (замість ${planned?.display_name ?? "—"})`]
+        : h("b", {}, planned?.display_name ?? "—")),
+      sel);
+  };
+  const r = S.roster ?? ROSTER_DEFAULT;
+  app.replaceChildren(
+    h("div", { class: "top" }, h("button", { onclick: renderChats, "aria-label": "Назад" }, "←"), h("div", { class: "grow" }, h("h1", {}, "🗓 Завсклади: хто на зміні"))),
+    h("div", { class: "page" },
+      h("div", { class: "card lbl" }, `Зміна завсклада — доба з 9:00 до 9:00. Черга: ${r.order.map((l) => byLogin(l)?.display_name ?? l).join(" → ")}, і знову по колу. Якщо хтось не виходить, виберіть у його день, хто вийде замість нього. Черга від цього не зсувається.`),
+      Array.from({ length: 14 }, (_, i) => row(addDays(today, i)))));
 }
 
 async function unreadCounts(list) {

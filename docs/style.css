@@ -390,3 +390,14 @@ body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%,
 .viewas button { background: rgba(0,0,0,.12); color: #3A2E00; }
 .chatlist .lookas button { width: auto; border: 0; border-radius: 10px; background: var(--brand); color: #fff; padding: 8px 14px; font-weight: 700; box-shadow: none; }
 .chatlist .lookas h2 { margin: 0 0 4px; }
+
+/* графік завскладів: на зміні — зелений, решта — злегка червоні */
+.chatlist button.k-shift.onduty { background: #E3F6DC; border-left-color: var(--green); }
+.chatlist button.k-shift.offduty { background: #FCE9E7; border-left-color: #E57373; color: #6B2A24; }
+.chatlist button.k-shift.offduty .count { color: #C62828; }
+.chatlist .rosterbtn { width: 100%; border: 2px solid var(--green); border-radius: 14px; background: #fff; color: #0B5A05; padding: 12px 14px; font-size: 15px; font-weight: 700; text-align: left; zoom: var(--fz); }
+.rosterrow { display: grid; grid-template-columns: 1fr; gap: 4px; background: #fff; border-radius: 14px; padding: 10px 12px; border-left: 6px solid #E5D5B8; }
+.rosterrow.today { border-left-color: var(--green); background: #EAF7E5; }
+.rosterrow .rday { font-size: 13px; color: var(--muted); font-weight: 700; text-transform: capitalize; }
+.rosterrow .rwho { font-size: 17px; }
+.rosterrow select { min-height: 40px; border-radius: 10px; }
