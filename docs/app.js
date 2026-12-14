@@ -918,7 +918,7 @@ async function renderChats() {
   }
 
   const greenCount = (c) => new Set((pres ?? []).filter((p) => p.chat_id === c.id && isGreenIn([p], p.user_id)).map((p) => p.user_id)).size;
-  const chatBtn = (c) => h("button", { class: amGreen(c) ? "mine" : null, onclick: () => openChat(c) },
+  const chatBtn = (c) => h("button", { class: [amGreen(c) ? "mine" : null, `k-${c.kind}`].filter(Boolean).join(" "), onclick: () => openChat(c) },
     h("span", {}, chatName(c)),
     c.kind === "shift" ? h("span", { class: "count" }, `🟢 ${greenCount(c)}`) : null);
 

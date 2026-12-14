@@ -305,3 +305,52 @@ label.check { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 /* кнопка «додати на головний екран» */
 .chatlist .installbtn { width: 100%; border: 0; border-radius: 14px; background: var(--brand); color: #fff; padding: 14px; font-size: 16px; font-weight: 700; text-align: left; zoom: var(--fz); }
 .loginlogo { width: 112px; height: 112px; border-radius: 26px; align-self: center; margin: 18px auto 4px; display: block; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+
+/* ================= Живі кольори Gochat (з емблеми) =================
+   синій — повідомлення інших і довідки; жовтий — мої повідомлення;
+   помаранчевий — головне й важливе; зелений — хто працює зараз. */
+body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%, #FFE3C7 74%, #DDF2D6 100%) fixed; }
+.top { background: linear-gradient(100deg, #0057B7 0%, #1A73D9 55%, #0057B7 100%); }
+.board { background: linear-gradient(100deg, #003F86 0%, #0057B7 70%, #0B6E4F 100%); }
+.board .chip, .board .boardrow .shift { color: #fff; }
+
+/* повідомлення */
+.msg { background: #EAF3FF; border: 1px solid #CADDF7; box-shadow: 0 1px 2px rgba(0,60,130,.06); }
+.msg .who { color: #0057B7; }
+.msg.mine { background: #FFF1A8; border: 1px solid #F2CF4A; }
+.msg.mine .who { color: #8A5A00; }
+.msg.mine .sep { background: #EBC84A; }
+.msg.pair .part.second { border-top-color: rgba(0,0,0,.14); }
+.msg.forme { box-shadow: 0 0 0 3px var(--saffron); }
+.msg .speak { background: rgba(255,255,255,.75); }
+
+/* довідки й правила — біла картка з помаранчевою смугою */
+.msg.info { background: #fff; border: 0; border-left: 6px solid var(--saffron); }
+.msg.info .rule { color: #C25E00; }
+
+/* список розділів */
+.chatlist h2 { color: #0057B7; }
+.chatlist h2.aud { border-top-color: var(--sun); }
+.chatlist button { border-left: 6px solid var(--brand); }
+.chatlist button.k-info { background: #fff; border-left-color: var(--brand); }
+.chatlist button.k-topic, .chatlist button.k-ask { background: #FFF2E3; border-left-color: var(--saffron); }
+.chatlist button.k-shift { background: #EAF7E5; border-left-color: var(--green); }
+.chatlist button.k-shift .count { color: var(--green); font-weight: 700; }
+.chatlist button.sched { background: #FFE9D2; border: 2px solid var(--saffron); border-left-width: 6px; font-weight: 700; }
+.chatlist button.common { background: #FFF4B8; border: 2px solid var(--sun); border-left: 6px solid var(--saffron); font-weight: 700; }
+.chatlist button.words { background: #FFF7D1; border-color: var(--sun); border-left: 6px solid var(--sun); }
+.chatlist button.mine { box-shadow: 0 0 0 2px var(--green); }
+
+/* хто зараз працює — зелений */
+.people { background: #EAF7E5; border-bottom: 1px solid #BFE3B3; color: #0B5A05; }
+.dot.green { background: var(--green); box-shadow: 0 0 0 2px #C8EDBE; }
+
+/* важливі смуги — помаранчеві й жовті */
+.pushbar { background: #FFE45C; border-color: #F2C200; color: #4A3A00; font-weight: 700; }
+.ratebar { background: linear-gradient(90deg, #FFB45C, #FFD500); color: #4A2A00; }
+.reqbar { background: #FFE3C7; color: #7A3A00; border-left: 6px solid var(--saffron); }
+.guidebar { background: linear-gradient(90deg, #FFE3C7, #FFF4B8); color: #6B3E00; }
+.compose { background: rgba(255,255,255,.92); }
+.round.mic { background: #FFE9D2; }
+.chatlist .pushbar { background: #FFE45C; border: 2px solid #F2C200; border-left: 6px solid var(--saffron); color: #4A3A00; font-weight: 700; }
+.chatlist .pushbar.off { background: #FDECEA; border-color: #F3B8B0; border-left-color: #C62828; color: #8A2A1E; font-weight: 500; }
