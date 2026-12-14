@@ -1190,6 +1190,10 @@ function pairOf(m) {
   return tr?.text ? { lang: other, text: tr.text } : null;
 }
 
+/** Колір повідомлення за роллю того, хто написав: мої — жовті, працівники — сині,
+ *  завскладі — помаранчеві, адміністрація (Наташа, Оля, директор) — зелені, водій/рекрутер — сірі. */
+const fromClass = (m) => `from-${S.profiles[m.sender_id]?.role ?? "worker"}`;
+
 /** Довідкові розділи (Як користуватися, Правила, Гуртожиток…): кожен бачить тільки свою мову,
  *  у вигляді пронумерованих карток «Правило 3» / «Крок 2». Адміністратор інші мови відкриває кнопкою 🌐. */
 function infoLabel(chat, n) {
@@ -1234,7 +1238,7 @@ function messageNode(m) {
 
   const footer = h("div", { class: "foot", "data-mid": m.id });
   const extra = h("div", { class: "extra", hidden: true });
-  const node = h("div", { class: `msg${mine ? " mine" : ""}${forMe ? " forme" : ""}`, "data-id": m.id },
+  const node = h("div", { class: `msg${mine ? " mine" : ` ${fromClass(m)}`}${forMe ? " forme" : ""}`, "data-id": m.id },
     h("div", { class: "meta" },
       mine ? null : avatar(m.sender_id, 24),
       h("span", { class: "who" }, nameOf(m.sender_id)),
@@ -1289,7 +1293,7 @@ function pairNode(m, pair) {
     speakBtn(`${m.id}-${key}`, text, lang));
   const footer = h("div", { class: "foot", "data-mid": m.id });
   const extra = h("div", { class: "extra", hidden: true });
-  const node = h("div", { class: `msg pair${mine ? " mine" : ""}${forMe ? " forme" : ""}`, "data-id": m.id },
+  const node = h("div", { class: `msg pair${mine ? " mine" : ` ${fromClass(m)}`}${forMe ? " forme" : ""}`, "data-id": m.id },
     msgMeta(m),
     part("o", m.body, m.lang, ""),
     part("t", pair.text, pair.lang, " second"),
@@ -2078,7 +2082,7 @@ function sampleMsg(who, mine, a, aLang, b, bLang) {
     h("span", { class: "tag" }, LANG_SHORT[lang] ?? lang),
     h("div", { class: "txt" }, text),
     h("span", { class: "speak" }, "🔊"));
-  return h("div", { class: `msg pair${mine ? " mine" : ""}` },
+  return h("div", { class: `msg pair${mine ? " mine" : " from-worker"}` },
     h("div", { class: "meta" }, h("span", { class: "who" }, who), h("span", { class: "when" }, "09:15")),
     part(a, aLang, ""), part(b, bLang, " second"));
 }

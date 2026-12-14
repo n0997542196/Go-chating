@@ -354,3 +354,13 @@ body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%,
 .round.mic { background: #FFE9D2; }
 .chatlist .pushbar { background: #FFE45C; border: 2px solid #F2C200; border-left: 6px solid var(--saffron); color: #4A3A00; font-weight: 700; }
 .chatlist .pushbar.off { background: #FDECEA; border-color: #F3B8B0; border-left-color: #C62828; color: #8A2A1E; font-weight: 500; }
+
+/* колір за тим, хто написав (мої — жовті, див. .msg.mine) */
+.msg.from-worker { background: #EAF3FF; border-color: #CADDF7; }
+.msg.from-worker .who { color: #0057B7; }
+.msg.from-supervisor { background: #FFE6CC; border-color: #F7B77A; }
+.msg.from-supervisor .who { color: #A84B00; }
+.msg.from-admin { background: #E3F5DD; border-color: #A9DB9C; }
+.msg.from-admin .who { color: #0B6E06; }
+.msg.from-guest { background: #F2F2F2; border-color: #D6D6D6; }
+.msg.from-guest .who { color: #555; }
