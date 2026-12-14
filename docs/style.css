@@ -1,15 +1,19 @@
 [hidden] { display: none !important; }
 :root {
-  --brand: #1F5F78;
-  --brand-dark: #123E4F;
-  --bg: #F4F2EC;
+  /* кольори емблеми Gochat: синій і жовтий (Україна), шафран і зелений (Індія), кремовий фон */
+  --brand: #0057B7;
+  --brand-dark: #003F86;
+  --sun: #FFD500;
+  --saffron: #FF8A1F;
+  --green: #138808;
+  --bg: #FFF4E0;
   --card: #FFFFFF;
-  --mine: #DCEBF1;
-  --line: #E6E2D8;
-  --muted: #5F676C;
+  --mine: #E1ECFA;
+  --line: #EFDFC2;
+  --muted: #6A6258;
   --text: #1D2327;
-  --ok: #24572F;
-  --ok-bg: #EAF4EC;
+  --ok: #0F6E06;
+  --ok-bg: #E7F5E4;
   --err: #8A1F1F;
 }
 * { box-sizing: border-box; }
@@ -27,9 +31,11 @@ button { cursor: pointer; }
   display: flex; align-items: center; gap: 10px;
   padding: 12px 14px; padding-top: max(12px, env(safe-area-inset-top));
   background: var(--brand); color: #fff;
+  border-bottom: 4px solid transparent;
+  border-image: linear-gradient(90deg, var(--sun) 0 33.3%, var(--saffron) 33.3% 66.6%, var(--green) 66.6% 100%) 1;
 }
 .top h1 { font-size: 17px; margin: 0; font-weight: 600; }
-.top .sub { font-size: 12px; color: #D6E6EC; }
+.top .sub { font-size: 12px; color: #D6E4F7; }
 .top .grow { flex: 1; min-width: 0; }
 .top button {
   background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 10px;
@@ -42,12 +48,12 @@ button { cursor: pointer; }
   min-height: 44px; border: 0; border-radius: 12px; padding: 0 16px;
   background: var(--brand); color: #fff; font-weight: 600;
 }
-.btn.light { background: #EDE9DF; color: var(--brand); }
+.btn.light { background: #F3E6CC; color: var(--brand); }
 .btn:disabled { opacity: .5; }
 label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
 input, select, textarea {
-  min-height: 44px; border: 1px solid #D5D0C4; border-radius: 12px; padding: 8px 12px;
-  background: #F8F7F3; color: var(--text); font-size: 16px;
+  min-height: 44px; border: 1px solid #E5D5B8; border-radius: 12px; padding: 8px 12px;
+  background: #FFFBF3; color: var(--text); font-size: 16px;
 }
 .err { color: var(--err); font-size: 14px; }
 
@@ -70,10 +76,10 @@ input, select, textarea {
 .part .txt { flex: 1; display: flex; flex-direction: column; gap: 2px; white-space: pre-wrap; word-break: break-word; line-height: 1.45; }
 .part .lbl { font-size: 11px; color: var(--muted); }
 .sep { height: 1px; background: var(--line); }
-.msg.mine .sep { background: #BFD6DF; }
+.msg.mine .sep { background: #BCD3F0; }
 .speak {
   flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 22px;
-  background: #EDE9DF; color: var(--brand); display: flex; align-items: center; justify-content: center;
+  background: #F3E6CC; color: var(--brand); display: flex; align-items: center; justify-content: center;
 }
 .speak.on { background: var(--brand); color: #fff; }
 .check { font-size: 13px; color: var(--ok); background: var(--ok-bg); border-radius: 8px; padding: 6px 8px; }
@@ -88,10 +94,10 @@ details .part { margin-top: 6px; }
 .compose .row { display: flex; gap: 8px; align-items: flex-end; }
 .compose textarea { flex: 1; min-height: 44px; max-height: 140px; resize: none; border-radius: 22px; padding: 10px 16px; }
 .round { width: 44px; height: 44px; border-radius: 22px; border: 0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-.round.mic { background: #EDE9DF; color: var(--brand); }
+.round.mic { background: #F3E6CC; color: var(--brand); }
 .round.mic.on { background: #B3261E; color: #fff; }
-.round.go { background: var(--brand); color: #fff; }
-.preview { background: #F8F7F3; border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.round.go { background: var(--green); color: #fff; }
+.preview { background: #FFFBF3; border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
 
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 td, th { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
@@ -126,21 +132,21 @@ td, th { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: lef
 }
 .person {
   flex-shrink: 0; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
-  border: 1px solid var(--line); border-radius: 18px; background: #F8F7F3; font-size: 14px; color: var(--text);
+  border: 1px solid var(--line); border-radius: 18px; background: #FFFBF3; font-size: 14px; color: var(--text);
 }
 .person.picked { background: var(--brand); color: #fff; border-color: var(--brand); }
 .dot { width: 10px; height: 10px; border-radius: 5px; flex-shrink: 0; display: inline-block; }
-.dot.green { background: #1E9E4A; box-shadow: 0 0 0 2px #CDEFD8; }
+.dot.green { background: #138808; box-shadow: 0 0 0 2px #CDEFD8; }
 .dot.red { background: #C62828; box-shadow: 0 0 0 2px #F6D2D2; }
 
 .mentions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .chip { border: 0; border-radius: 14px; background: var(--brand); color: #fff; min-height: 32px; padding: 0 10px; font-size: 14px; }
 .msg .mention { font-size: 13px; font-weight: 600; color: #8A4B12; }
-.msg.forme { box-shadow: 0 0 0 2px #E8A33A; }
+.msg.forme { box-shadow: 0 0 0 2px #FF8A1F; }
 
 .phrases { display: flex; flex-wrap: wrap; gap: 6px; max-height: 40vh; overflow-y: auto; }
 .phrase {
-  border: 1px solid var(--line); background: #F8F7F3; border-radius: 12px; min-height: 44px;
+  border: 1px solid var(--line); background: #FFFBF3; border-radius: 12px; min-height: 44px;
   padding: 8px 12px; font-size: 15px; text-align: left; color: var(--text);
 }
 
@@ -149,7 +155,7 @@ td, th { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: lef
   min-height: 32px; min-width: 32px; padding: 0 8px; border-radius: 16px; border: 1px solid var(--line);
   background: rgba(255,255,255,.7); font-size: 15px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted);
 }
-.react.mine { border-color: var(--brand); background: #E3F0F5; color: var(--text); }
+.react.mine { border-color: var(--brand); background: #E3EEFA; color: var(--text); }
 .react.add { border-style: dashed; }
 .picker { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
 .picker .react { font-size: 20px; min-height: 40px; min-width: 40px; }
@@ -159,9 +165,9 @@ td select { display: block; margin-bottom: 4px; width: 100%; }
 .board { background: var(--brand-dark); color: #fff; padding: 8px 14px 10px; display: flex; flex-direction: column; gap: 4px; }
 .boardrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
 .clock { font-weight: 600; text-transform: capitalize; }
-.wx { color: #D6E6EC; white-space: nowrap; }
+.wx { color: #D6E4F7; white-space: nowrap; }
 .shiftline { font-size: 14px; background: rgba(255,255,255,.12); border-radius: 8px; padding: 6px 8px; }
-.chatlist button.mine { box-shadow: 0 0 0 2px #1E9E4A; }
+.chatlist button.mine { box-shadow: 0 0 0 2px #138808; }
 
 .msgs { gap: 8px; padding: 10px 8px; }
 .msg { max-width: 92%; padding: 8px 10px; gap: 4px; }
@@ -174,7 +180,7 @@ td select { display: block; margin-bottom: 4px; width: 100%; }
 .orig .otext { flex: 1; white-space: pre-wrap; word-break: break-word; }
 .tag {
   flex-shrink: 0; font-size: 10px; font-weight: 700; letter-spacing: .3px; color: var(--brand);
-  background: #E3F0F5; border-radius: 4px; padding: 1px 4px; margin-top: 2px;
+  background: #E3EEFA; border-radius: 4px; padding: 1px 4px; margin-top: 2px;
 }
 .speak { width: 36px; height: 36px; border-radius: 18px; }
 .speak.small { width: 30px; height: 30px; border-radius: 15px; background: transparent; }
@@ -187,7 +193,7 @@ td select { display: block; margin-bottom: 4px; width: 100%; }
 .extra { border-top: 1px dashed var(--line); padding-top: 6px; display: flex; flex-direction: column; gap: 4px; }
 .react { min-height: 28px; min-width: 28px; padding: 0 6px; font-size: 15px; }
 .st { font-size: 12px; color: var(--muted); }
-.st.ok { color: #1E9E4A; font-weight: 700; }
+.st.ok { color: #138808; font-weight: 700; }
 .st.fail { border: 0; background: #FDECEC; color: var(--err); border-radius: 10px; padding: 2px 8px; font-size: 12px; min-height: 28px; }
 
 .people { flex-direction: column; gap: 6px; padding: 6px 10px; overflow: visible; }
@@ -212,12 +218,12 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .brk { display: flex; flex-direction: column; gap: 8px; }
 .brklabel { font-size: 20px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; color: #1B5E33; }
 .lateb .brklabel { color: var(--err); }
-.backbtn { min-height: 52px; font-size: 18px; background: #1E9E4A; }
+.backbtn { min-height: 52px; font-size: 18px; background: #138808; }
 .leavebtn { border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 12px; min-height: 44px; font-size: 15px; }
-.reason { min-height: 48px; border: 1px solid var(--line); border-radius: 12px; background: #F8F7F3; font-size: 16px; text-align: left; padding: 0 14px; }
+.reason { min-height: 48px; border: 1px solid var(--line); border-radius: 12px; background: #FFFBF3; font-size: 16px; text-align: left; padding: 0 14px; }
 .reason.on { background: var(--brand); color: #fff; border-color: var(--brand); }
 .reqbar { border: 0; background: #FFF4D6; color: #6B4A00; font-weight: 600; min-height: 44px; padding: 8px 12px; text-align: left; }
-.reqcard { border: 2px solid #E8A33A; }
+.reqcard { border: 2px solid #FF8A1F; }
 .shiftline.alert { background: #C62828; color: #fff; font-weight: 600; }
 
 /* --- оцінки --- */
@@ -226,12 +232,12 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .star { width: 48px; height: 48px; border: 0; background: transparent; font-size: 32px; color: #B9B3A6; line-height: 1; }
 .star.on { color: #E0A100; }
 .rateline { border-top: 1px solid var(--line); padding-top: 6px; }
-.chatlist button.start { background: #FFF4D6; border: 2px solid #E8A33A; }
-.chatlist button.sched { background: #E3F0F5; border: 2px solid var(--brand); font-size: 17px; }
+.chatlist button.start { background: #FFF4D6; border: 2px solid #FF8A1F; }
+.chatlist button.sched { background: #E3EEFA; border: 2px solid var(--brand); font-size: 17px; }
 .chatlist h2.muted { color: var(--muted); font-size: 14px; }
 
 /* --- фото й імена --- */
-.ava { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: #D9E7EC; color: var(--brand); font-weight: 700; }
+.ava { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: #D9E6F7; color: var(--brand); font-weight: 700; }
 .ava img { width: 100%; height: 100%; object-fit: cover; }
 .ava[role=button] { cursor: zoom-in; }
 .lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.85); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
@@ -249,7 +255,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* --- словник --- */
 .chatlist button.words { background: #FFF6E0; border-color: #E8C979; }
-.chatlist h2.aud { margin-top: 18px; padding-top: 10px; border-top: 2px solid #D9E2E6; }
+.chatlist h2.aud { margin-top: 18px; padding-top: 10px; border-top: 2px solid #DCE5F2; }
 .word { background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
 .wtop { display: flex; align-items: center; gap: 6px; }
 .wtop .grow { flex: 1; }
@@ -274,7 +280,7 @@ label.check { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .fzframe .msgs { flex: 1; min-height: 0; overflow: hidden; padding-bottom: 80px; }
 .fzframe .compose { position: absolute; left: 0; right: 0; bottom: 0; }
 .fzframe .compose .row { display: flex; gap: 8px; align-items: center; }
-.fzinput { flex: 1; min-height: 44px; border: 1px solid #D5D0C4; border-radius: 22px; background: #F8F7F3; color: var(--muted); display: flex; align-items: center; padding: 0 14px; }
+.fzinput { flex: 1; min-height: 44px; border: 1px solid #E5D5B8; border-radius: 22px; background: #FFFBF3; color: var(--muted); display: flex; align-items: center; padding: 0 14px; }
 .chatlist .regbtn { width: 100%; border: 2px dashed #8A6D1F; border-radius: 14px; background: #FFF8E1; color: #5A3E00; padding: 14px; font-size: 15px; font-weight: 700; text-align: left; zoom: var(--fz); }
 
 /* --- довідкові розділи: пронумеровані картки однією мовою --- */
@@ -295,3 +301,7 @@ label.check { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .lightbox.shotbox img { width: auto; height: auto; max-width: 94vw; max-height: 92vh; border-radius: 12px; object-fit: contain; border: 0; }
 .boot { padding: 40px 20px; text-align: center; font-size: 18px; color: var(--muted); line-height: 1.6; }
 .boot button { margin-top: 12px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--brand); color: #fff; font-size: 16px; }
+
+/* кнопка «додати на головний екран» */
+.chatlist .installbtn { width: 100%; border: 0; border-radius: 14px; background: var(--brand); color: #fff; padding: 14px; font-size: 16px; font-weight: 700; text-align: left; zoom: var(--fz); }
+.loginlogo { width: 112px; height: 112px; border-radius: 26px; align-self: center; margin: 18px auto 4px; display: block; box-shadow: 0 2px 8px rgba(0,0,0,.12); }

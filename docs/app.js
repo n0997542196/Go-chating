@@ -3,6 +3,15 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, LOGIN_DOMAIN } from "./config.js";
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// Android/Chrome: телефон пропонує «встановити» програму — показуємо свою кнопку на головній
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  document.querySelector(".installbtn")?.removeAttribute("hidden");
+});
+window.addEventListener("appinstalled", () => { installPrompt = null; document.querySelector(".installbtn")?.remove(); });
+
 const TZ = "Europe/Kyiv"; // увесь час показуємо за Києвом, навіть якщо телефон налаштований на Індію
 const LANG_NAMES = {
   uk: "Українська", ta: "தமிழ் · Tamil", ml: "മലയാളം · Malayalam", en: "English", hi: "हिन्दी · Hindi",
@@ -18,6 +27,7 @@ const GOSHCHA = { lat: 50.6, lon: 26.67 }; // погода для Гощі
 // Тексти інтерфейсу: українською для українців, простою англійською для інших
 const TXT = {
   uk: {
+    installApp: "📲 Додати Gochat на головний екран",
     editMsg: "Редагувати", saveEdit: "Зберегти й перекласти", cancel: "Скасувати", edited: "Змінено в усіх", editHint: "Виправте текст. Переклад оновиться сам, зміна буде видна всім.",
     deleteMsg: "Видалити", deleteAsk: "Видалити це повідомлення в усіх?", editedMark: "змінено",
     guideBtn: "🖼 Інструкція з картинками", guideTitle: "Інструкція", guideWorker: "Працівник", guideSup: "Завсклад",
@@ -47,6 +57,7 @@ const TXT = {
     forWorkers: "👷 Бачать тільки працівники", forSupervisors: "🧑‍💼 Бачать тільки завскладі", forAll: "Бачать усі",
   },
   en: {
+    installApp: "📲 Add Gochat to the home screen",
     editMsg: "Edit", saveEdit: "Save and translate", cancel: "Cancel", edited: "Changed for everyone", editHint: "Fix the text. The translation updates by itself.",
     deleteMsg: "Delete", deleteAsk: "Delete this message for everyone?", editedMark: "edited",
     guideBtn: "🖼 Guide with pictures", guideTitle: "Guide", guideWorker: "Worker", guideSup: "Supervisor",
@@ -77,6 +88,7 @@ const TXT = {
   },
   // Тамільська — для працівників з тамільською мовою (простою розмовною; звичні англійські слова залишені)
   ta: {
+    installApp: "📲 Gochat-ஐ Home Screen-ல சேருங்க",
     editMsg: "மாற்று", saveEdit: "சேமி", cancel: "வேண்டாம்", edited: "மாற்றியாச்சு", editHint: "Text-ஐ சரி பண்ணுங்க.",
     deleteMsg: "நீக்கு", deleteAsk: "இந்த message-ஐ எல்லாருக்கும் நீக்கணுமா?", editedMark: "மாற்றப்பட்டது",
     guideBtn: "🖼 படங்களோட வழிகாட்டி", guideTitle: "வழிகாட்டி", guideWorker: "Worker", guideSup: "Supervisor",
@@ -564,7 +576,7 @@ function renderLogin(errorText = "") {
   });
   app.replaceChildren(
     h("div", { class: "top" }, h("div", { class: "grow" }, h("h1", {}, "Gochat"), h("div", { class: "sub" }, "Гощаночка"))),
-    h("div", { class: "page" }, form));
+    h("div", { class: "page" }, h("img", { src: "gochat-icon-192.png", alt: "Gochat", class: "loginlogo" }), form));
 }
 
 async function loadProfiles() {
@@ -935,6 +947,13 @@ async function renderChats() {
     board([...todayLines(list, pres ?? []), ...(await alertLines(list))]),
     breakSlot(),
     h("div", { class: "page chatlist" },
+      h("button", { type: "button", class: "installbtn", hidden: !installPrompt, onclick: async () => {
+        if (!installPrompt) return;
+        installPrompt.prompt();
+        await installPrompt.userChoice.catch(() => null);
+        installPrompt = null;
+        document.querySelector(".installbtn")?.remove();
+      } }, t("installApp")),
       pushBar(),
       isDev() ? h("button", { type: "button", class: "regbtn", onclick: renderRegister }, "📋 Реєстр: хто зайшов, сповіщення, паролі") : null,
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
