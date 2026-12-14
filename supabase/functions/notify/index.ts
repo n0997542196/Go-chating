@@ -175,7 +175,7 @@ Deno.serve(async (req) => {
     const ids = [...new Set([...(admins ?? []).map((a) => a.id), ...(chat?.supervisor_id ? [chat.supervisor_id] : [])])]
       .filter((id) => id !== me.id);
     const sent = await pushTo(db, ids, () => ({
-      title: TITLES[ev.kind] ?? "Go Chating",
+      title: TITLES[ev.kind] ?? "GoChat",
       body: `${worker?.display_name ?? "?"}${ev.reason ? `: ${ev.reason}` : ""} · ${chat?.name ?? ""}`,
       chat_id: ev.chat_id, tag: `ev-${ev.id}`, urgent: true,
     }));
@@ -227,7 +227,7 @@ Deno.serve(async (req) => {
     const text = msg.lang === lang ? msg.body : (tr?.text ?? msg.body);
     const mentioned = (msg.mentions ?? []).includes(s.user_id);
     const payload = JSON.stringify({
-      title: `${mentioned ? "🔔 " : ""}${(langOf[s.user_id] === "uk" ? chat?.name : (chat?.name_en || chat?.name)) ?? "Go Chating"} · ${sender.display_name}`,
+      title: `${mentioned ? "🔔 " : ""}${(langOf[s.user_id] === "uk" ? chat?.name : (chat?.name_en || chat?.name)) ?? "GoChat"} · ${sender.display_name}`,
       body: mentioned ? `${nameOf[s.user_id] ?? ""}: ${text}` : text,
       chat_id: msg.chat_id,
       tag: msg.id,
