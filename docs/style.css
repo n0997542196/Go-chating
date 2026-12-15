@@ -401,3 +401,14 @@ body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%,
 .rosterrow .rday { font-size: 13px; color: var(--muted); font-weight: 700; text-transform: capitalize; }
 .rosterrow .rwho { font-size: 17px; }
 .rosterrow select { min-height: 40px; border-radius: 10px; }
+
+/* ---------- налаштування сповіщень ---------- */
+.page label.ntopt, .page .ntopt { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; text-align: left; gap: 12px; cursor: pointer; padding: 14px; color: var(--text); font-size: 16px; }
+.ntopt input { width: 22px; height: 22px; }
+.ntopt.on { outline: 2px solid var(--brand); }
+.page .ntrow { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; text-align: left; gap: 10px; flex-wrap: wrap; margin: 4px 0; color: var(--text); font-size: 15px; }
+.page .ntrow input[type="checkbox"], .page .ntopt input { flex: 0 0 auto; margin: 0; }
+.ntrow input[type="checkbox"] { width: 22px; height: 22px; }
+.ntrow input[type="time"] { font-size: 1.1em; padding: 6px 8px; border-radius: 10px; border: 1px solid #ccc; }
+.ntrow .btn { width: auto; flex: 1 1 auto; margin: 0; }
+.page label.ntrow { flex-wrap: nowrap; } .page label.ntrow span { flex: 1; }

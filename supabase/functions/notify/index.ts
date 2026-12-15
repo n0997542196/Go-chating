@@ -3,9 +3,15 @@
 // { action: "subscribe", subscription }     → зберегти підписку цього телефона
 // { action: "send", message_id }            → розіслати сповіщення про повідомлення
 //
-// Хто отримує сповіщення:
-//  - чат зміни: ті, хто зараз «зелений» (на зміні), і всі згадані в повідомленні;
-//  - чат теми: усі учасники та адміністратори.
+// Хто отримує сповіщення про повідомлення:
+//  - чат зміни: ті, хто зараз 🟢 на зміні, і завсклад цього чату — лише в день своєї зміни (за графіком);
+//  - спільний чат: адміністрація; працівники — коли пише адміністрація чи завсклад;
+//  - «Питання і відповіді»: адміністрація, коли питає працівник; працівники — коли відповідає адміністрація;
+//  - інші розділи: працівники-учасники, коли пише адміністрація чи завсклад;
+//  - згадка на ім'я (@) — завжди (крім гостей). Гості (водій тощо) сповіщень не отримують.
+// Особисті налаштування (user_state.prefs): режим, тихі години, пауза, вимкнені чати, без звуку.
+// Якщо людина зараз у програмі (будь-який пристрій) — на телефон не надсилаємо.
+// Одне сповіщення на чат: нові повідомлення оновлюють його тихо («5 нових»).
 // Відправник сповіщення не отримує.
 //
 // { action: "tick" } — щохвилини (pg_cron): нагадування про кінець перерви працівнику
@@ -66,7 +72,7 @@ async function vapidKeys(db: SupabaseClient): Promise<{ publicKey: string; priva
   return keys;
 }
 
-type Payload = { title: string; body: string; chat_id?: string; tag?: string; urgent?: boolean };
+type Payload = { title: string; body: string; chat_id?: string; tag?: string; urgent?: boolean; silent?: boolean; renotify?: boolean };
 
 /** Надіслати сповіщення людям; текст може залежати від мови отримувача. */
 async function pushTo(db: SupabaseClient, ids: string[], make: (lang: string) => Payload) {
@@ -95,6 +101,73 @@ async function pushTo(db: SupabaseClient, ids: string[], make: (lang: string) =>
   return sent;
 }
 
+
+// ---------- хто й коли може отримувати ----------
+type Prefs = {
+  mode?: "all" | "important" | "off";
+  quiet?: { on?: boolean; from?: string; to?: string };
+  pause_until?: string;
+  muted?: string[];
+  silent?: boolean;
+};
+type Person = { id: string; role: string; lang: string; display_name: string; login?: string };
+
+const SHIFT_START = 9; // доба завсклада 9:00–9:00 (Київ)
+const kyivParts = (d: Date) => {
+  const f = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const o = Object.fromEntries(f.formatToParts(d).map((p) => [p.type, p.value]));
+  return { day: `${o.year}-${o.month}-${o.day}`, mins: Number(o.hour) * 60 + Number(o.minute) };
+};
+const shiftDay = (d = new Date()) => kyivParts(new Date(d.getTime() - SHIFT_START * 3600e3)).day;
+const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 864e5);
+
+async function loadPeople(db: SupabaseClient) {
+  const [{ data: people }, { data: states }, { data: sets }] = await Promise.all([
+    db.from("profiles").select("id, role, lang, display_name, login"),
+    db.from("user_state").select("user_id, prefs, active_at"),
+    db.from("app_settings").select("key, value").in("key", ["sup_roster", "sup_subs"]),
+  ]);
+  const byId: Record<string, Person> = Object.fromEntries((people ?? []).map((p) => [p.id, p as Person]));
+  const prefs: Record<string, Prefs> = {};
+  const active: Record<string, number> = {};
+  for (const st of states ?? []) {
+    prefs[st.user_id] = (st.prefs ?? {}) as Prefs;
+    if (st.active_at) active[st.user_id] = Date.parse(st.active_at);
+  }
+  const js = (k: string) => { try { return JSON.parse((sets ?? []).find((x) => x.key === k)?.value ?? "null"); } catch { return null; } };
+  const roster = js("sup_roster") ?? { start: "2026-12-14", order: ["oksana", "lida", "lyuda"] };
+  const subs = js("sup_subs") ?? {};
+  const day = shiftDay();
+  const n = roster.order.length || 1;
+  const planned = (people ?? []).find((p) => p.login === roster.order[((daysBetween(roster.start, day) % n) + n) % n]);
+  const dutyId: string | null = subs?.[day]?.sub ?? planned?.id ?? null;
+  return { byId, prefs, active, dutyId };
+}
+type Ctx = Awaited<ReturnType<typeof loadPeople>>;
+
+/** Тихі години або пауза зараз? */
+function resting(p: Prefs) {
+  if (p.pause_until && Date.parse(p.pause_until) > Date.now()) return true;
+  if (!p.quiet?.on || !p.quiet.from || !p.quiet.to) return false;
+  const toMin = (x: string) => { const [h, m] = x.split(":").map(Number); return h * 60 + (m || 0); };
+  const now = kyivParts(new Date()).mins, a = toMin(p.quiet.from), b = toMin(p.quiet.to);
+  return a <= b ? now >= a && now < b : now >= a || now < b; // через північ
+}
+
+/** Чи надсилати цій людині: kind — "msg" (звичайне), "mention" (згадка), "alarm" (тривога зміни) */
+function wants(ctx: Ctx, uid: string, kind: "msg" | "mention" | "alarm", chatId?: string, onDuty = false) {
+  const person = ctx.byId[uid];
+  if (!person || person.role === "guest") return false;
+  const p = ctx.prefs[uid] ?? {};
+  if (kind === "alarm" && onDuty) return true; // завсклад на зміні отримує тривоги завжди
+  if (p.mode === "off") return false;
+  if (p.mode === "important" && kind === "msg") return false;
+  if (kind === "msg" && chatId && (p.muted ?? []).includes(chatId)) return false;
+  if (resting(p)) return false;
+  if (kind !== "alarm" && (ctx.active[uid] ?? 0) > Date.now() - 90 * 1000) return false; // зараз у програмі
+  return true;
+}
+
 async function tick(db: SupabaseClient) {
   const now = Date.now();
   const nowIso = new Date(now).toISOString();
@@ -121,7 +194,9 @@ async function tick(db: SupabaseClient) {
       db.from("profiles").select("display_name").eq("id", b.user_id).single(),
       db.from("profiles").select("id").eq("role", "admin"),
     ]);
-    const ids = [...new Set([...(admins ?? []).map((a) => a.id), ...(chat?.supervisor_id ? [chat.supervisor_id] : [])])];
+    const ctx = await loadPeople(db);
+    const ids = [...new Set([...(admins ?? []).map((a) => a.id), ...(chat?.supervisor_id ? [chat.supervisor_id] : [])])]
+      .filter((id) => wants(ctx, id, "alarm", b.chat_id, id === ctx.dutyId));
     const mins = Math.round((now - Date.parse(b.planned_end)) / 60000);
     alerts += await pushTo(db, ids, () => ({
       title: "⚠️ Не повернувся з перерви",
@@ -172,8 +247,9 @@ Deno.serve(async (req) => {
       leave_request: "🏠 Просить піти раніше", early_leave: "🏠 Відпущено додому",
       not_returned: "⚠️ Не повернувся з перерви", complaint: "⚠️ Скарга завсклада",
     };
+    const ctx = await loadPeople(db);
     const ids = [...new Set([...(admins ?? []).map((a) => a.id), ...(chat?.supervisor_id ? [chat.supervisor_id] : [])])]
-      .filter((id) => id !== me.id);
+      .filter((id) => id !== me.id && wants(ctx, id, "alarm", ev.chat_id, id === ctx.dutyId));
     const sent = await pushTo(db, ids, () => ({
       title: TITLES[ev.kind] ?? "GoChat",
       body: `${worker?.display_name ?? "?"}${ev.reason ? `: ${ev.reason}` : ""} · ${chat?.name ?? ""}`,
@@ -197,46 +273,69 @@ Deno.serve(async (req) => {
   const { data: chat } = await db.from("chats").select("*").eq("id", msg.chat_id).single();
   const { data: members } = await db.from("chat_members").select("user_id").eq("chat_id", msg.chat_id);
   const memberIds = (members ?? []).map((m) => m.user_id as string);
+  const ctx = await loadPeople(db);
+  const roleOf = (id: string) => ctx.byId[id]?.role;
+  const staffSender = sender.role === "admin" || sender.role === "supervisor";
+  const admins = Object.values(ctx.byId).filter((p) => p.role === "admin").map((p) => p.id);
 
-  const recipients = new Set<string>(msg.mentions ?? []);
+  const base = new Set<string>();
   if (chat?.kind === "shift") {
     const now = new Date().toISOString();
     const { data: green } = await db.from("shift_presence").select("user_id")
       .eq("chat_id", msg.chat_id).lte("starts_at", now).gt("ends_at", now);
-    (green ?? []).forEach((g) => recipients.add(g.user_id));
-  } else {
-    memberIds.forEach((id) => recipients.add(id));
-    const { data: admins } = await db.from("profiles").select("id").eq("role", "admin");
-    (admins ?? []).forEach((a) => recipients.add(a.id));
+    (green ?? []).forEach((g) => base.add(g.user_id));
+    if (chat.supervisor_id && chat.supervisor_id === ctx.dutyId) base.add(chat.supervisor_id);
+  } else if (chat?.audience === "common") {
+    admins.forEach((id) => base.add(id));
+    if (staffSender) memberIds.filter((id) => roleOf(id) === "worker").forEach((id) => base.add(id));
+  } else if (chat?.kind === "ask") {
+    if (sender.role === "worker") admins.forEach((id) => base.add(id));
+    if (staffSender) memberIds.filter((id) => roleOf(id) === "worker").forEach((id) => base.add(id));
+  } else if (staffSender) {
+    memberIds.filter((id) => roleOf(id) === "worker").forEach((id) => base.add(id));
   }
-  recipients.delete(sender.id);
-  if (recipients.size === 0) return json({ sent: 0 });
+  const mentioned = new Set<string>((msg.mentions ?? []) as string[]);
 
-  const ids = [...recipients];
-  const [{ data: subs }, { data: people }] = await Promise.all([
-    db.from("push_subscriptions").select("*").in("user_id", ids),
-    db.from("profiles").select("id, lang, display_name").in("id", ids),
-  ]);
-  const langOf = Object.fromEntries((people ?? []).map((p) => [p.id, p.lang]));
-  const nameOf = Object.fromEntries((people ?? []).map((p) => [p.id, p.display_name]));
+  const ids = [...new Set([...base, ...mentioned])].filter((id) => id !== sender.id)
+    .filter((id) => wants(ctx, id, mentioned.has(id) ? "mention" : "msg", msg.chat_id));
+  if (ids.length === 0) return json({ sent: 0 });
 
+  // Скільки непрочитаних у цьому чаті в кожного (за добу) — для «N нових»
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const { data: recent } = await db.from("messages").select("id, sender_id")
+    .eq("chat_id", msg.chat_id).gte("created_at", since);
+  const recentIds = (recent ?? []).map((r) => r.id);
+  const { data: reads } = recentIds.length
+    ? await db.from("message_reads").select("message_id, user_id").in("message_id", recentIds).in("user_id", ids)
+    : { data: [] };
+  const readSet = new Set((reads ?? []).map((r) => `${r.user_id}:${r.message_id}`));
+  const unread = (uid: string) => Math.max(1, (recent ?? []).filter((r) => r.sender_id !== uid && !readSet.has(`${uid}:${r.id}`)).length);
+
+  const NEW: Record<string, (n: number) => string> = {
+    uk: (n) => `${n} нових`, ta: (n) => `${n} புதுசு`, ml: (n) => `${n} പുതിയത്`, en: (n) => `${n} new`, hi: (n) => `${n} नए`,
+  };
+  const { data: subs } = await db.from("push_subscriptions").select("*").in("user_id", ids);
   let sent = 0;
   await Promise.all((subs ?? []).map(async (s) => {
-    const lang = langOf[s.user_id];
+    const person = ctx.byId[s.user_id];
+    const lang = person?.lang ?? "en";
     const tr = (msg.translations ?? []).find((t: { lang: string }) => t.lang === lang);
     const text = msg.lang === lang ? msg.body : (tr?.text ?? msg.body);
-    const mentioned = (msg.mentions ?? []).includes(s.user_id);
-    const payload = JSON.stringify({
-      title: `${mentioned ? "🔔 " : ""}${(langOf[s.user_id] === "uk" ? chat?.name : (chat?.name_en || chat?.name)) ?? "GoChat"} · ${sender.display_name}`,
-      body: mentioned ? `${nameOf[s.user_id] ?? ""}: ${text}` : text,
-      chat_id: msg.chat_id,
-      tag: msg.id,
-    });
+    const short = text.length > 160 ? `${text.slice(0, 157)}…` : text;
+    const chatName = (lang === "uk" ? chat?.name : (chat?.name_en || chat?.name)) ?? "GoChat";
+    const isMention = mentioned.has(s.user_id);
+    const n = unread(s.user_id);
+    const payload: Payload = isMention
+      ? { title: `🔔 ${chatName} · ${sender.display_name}`, body: `${person?.display_name ?? ""}: ${short}`,
+          chat_id: msg.chat_id, tag: `mention-${msg.id}`, urgent: true }
+      : { title: n > 1 ? `${chatName} · ${(NEW[lang] ?? NEW.en)(n)}` : chatName,
+          body: `${sender.display_name}: ${short}`,
+          chat_id: msg.chat_id, tag: `chat-${msg.chat_id}`, silent: !!ctx.prefs[s.user_id]?.silent };
     try {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-        payload,
-        { TTL: 60 * 60 * 12, urgency: mentioned ? "high" : "normal" },
+        JSON.stringify(payload),
+        { TTL: 60 * 60 * 12, urgency: isMention ? "high" : "normal" },
       );
       sent++;
     } catch (e) {

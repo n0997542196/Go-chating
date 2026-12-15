@@ -1,6 +1,6 @@
 // Service worker: встановлення на телефон і сповіщення.
 // Завжди бере свіжі файли з мережі, а без мережі показує збережені.
-const CACHE = "gochat-v35";
+const CACHE = "gochat-v36";
 const SHELL = ["./", "index.html", "style.css", "app.js", "config.js", "manifest.webmanifest", "gochat-icon-192.png", "gochat-icon-180.png", "gochat-icon-32.png", "gochat-badge-96.png"];
 
 self.addEventListener("install", (e) => {
@@ -26,13 +26,22 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data?.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || "GoChat", {
-    body: d.body || "",
-    tag: d.tag,
-    icon: "gochat-icon-192.png",
-    badge: "gochat-badge-96.png",
-    data: { chat_id: d.chat_id },
-  }));
+  e.waitUntil((async () => {
+    // Програма зараз відкрита на екрані — не пілікаємо, а просто оновлюємо чат
+    const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const seen = all.filter((c) => c.visibilityState === "visible");
+    seen.forEach((c) => c.postMessage({ type: "push", chat_id: d.chat_id }));
+    if (seen.length && !d.urgent) return;
+    return self.registration.showNotification(d.title || "GoChat", {
+      body: d.body || "",
+      tag: d.tag,
+      renotify: !!d.renotify, // те саме сповіщення чату оновлюється тихо
+      silent: !!d.silent,
+      icon: "gochat-icon-192.png",
+      badge: "gochat-badge-96.png",
+      data: { chat_id: d.chat_id },
+    });
+  })());
 });
 
 self.addEventListener("notificationclick", (e) => {

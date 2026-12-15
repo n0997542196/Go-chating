@@ -81,6 +81,8 @@ const GLOSSARY = [
   "завод → factory",
   "гуртожиток → hostel",
   "світло / електрика → \"current\" (Indian English)",
+  "сметана → \"sour cream\" (in Tamil write it as \"sour cream\" in English letters)",
+  "сир (on the factory) → \"cheese\"",
 ];
 
 
@@ -105,6 +107,10 @@ Rules:
 - Keep it short and simple, like a chat message.
 - If the input is Tamil or Malayalam typed in Latin letters (e.g. "naan saapida poren"), understand it as that language.
 - If the input has obvious voice-typing mistakes, translate what the person clearly meant.
+- If the message asks the reader something and waits for an answer (a question, or a request to tell / write / answer,
+  e.g. «Напишіть, хто захворів», «Зрозуміло?»), start the translation with a question marker:
+  Tamil "கேள்வி: ", Ukrainian "Питання: ", Malayalam "ചോദ്യം: ", English "Question: ", Hindi "सवाल: ".
+  Never add the marker to statements, greetings, thanks or short replies like "Ok". Do not add it to "back".
 - Names are always spelled exactly: ${NAMES.join(", ")}.
 - Glossary: ${GLOSSARY.join("; ")}.
 - For each target also give "back": a literal translation of YOUR translation back into the source language,

@@ -44,6 +44,15 @@ const TXT = {
     editMsg: "Редагувати", saveEdit: "Зберегти й перекласти", cancel: "Скасувати", edited: "Змінено в усіх", editHint: "Виправте текст. Переклад оновиться сам, зміна буде видна всім.",
     deleteMsg: "Видалити", deleteAsk: "Видалити це повідомлення в усіх?", editedMark: "змінено",
     guideBtn: "🖼 Інструкція з картинками", guideTitle: "Інструкція", guideWorker: "Працівник", guideSup: "Завсклад",
+    ntTitle: "Сповіщення", ntAll: "Усі", ntImportant: "Тільки важливі: згадки на ім'я й тривоги", ntOff: "Вимкнено",
+    ntQuiet: "🌙 Тихі години щодня (сповіщення не приходять)", ntPause: "⏸ Пауза", ntH1: "1 год", ntH8: "8 год", ntMorning: "До ранку (7:00)",
+    ntPausedUntil: "Пауза до", ntResume: "Увімкнути знову", ntSilent: "🔇 Без звуку (на Android — лише вібрація)", ntSaved: "Збережено",
+    ntIphone: "На iPhone звук і вібрацію можна змінити тільки в Налаштуваннях телефона → Сповіщення.",
+    ntMute: "Вимкнути сповіщення цього чату", ntUnmute: "Увімкнути сповіщення цього чату", ntMutedT: "🔕 Сповіщення цього чату вимкнено", ntUnmutedT: "🔔 Сповіщення цього чату увімкнено",
+    ntRole_admin: "Ви отримуєте: спільний чат, питання працівників, тривоги змін і згадки на ім'я. Чати змін і розділів — без сповіщень, ви бачите їх, коли відкриваєте. Якщо Гочат відкритий на будь-якому пристрої, телефон мовчить. Нові повідомлення одного чату збираються в одне сповіщення.",
+    ntRole_supervisor: "Ви отримуєте сповіщення тільки в день своєї зміни: зі свого чату зміни, тривоги і згадки на ім'я. В інші дні сповіщень немає.",
+    ntRole_worker: "Ви отримуєте: свій чат зміни, поки ви на зміні; повідомлення від адміністрації; згадки на ім'я.",
+    ntRole_guest: "Сповіщення не надходять. Відкривайте Гочат, коли потрібно.",
     fontBtn: "Aa", fontTitle: "Розмір тексту", fontHint: "Посуньте повзунок. Нижче видно, скільки повідомлень поміститься на вашому екрані.", fontDone: "Готово",
     signOut: "Вийти", chats: "Чати", admin: "Керування", back: "Назад", typeHere: "Пишіть або говоріть…",
     send: "Надіслати", edit: "Змінити", check: "Як зрозуміють", otherLangs: "Інші мови",
@@ -74,6 +83,15 @@ const TXT = {
     editMsg: "Edit", saveEdit: "Save and translate", cancel: "Cancel", edited: "Changed for everyone", editHint: "Fix the text. The translation updates by itself.",
     deleteMsg: "Delete", deleteAsk: "Delete this message for everyone?", editedMark: "edited",
     guideBtn: "🖼 Guide with pictures", guideTitle: "Guide", guideWorker: "Worker", guideSup: "Supervisor",
+    ntTitle: "Notifications", ntAll: "All", ntImportant: "Only important: mentions and alarms", ntOff: "Off",
+    ntQuiet: "🌙 Quiet hours every day (no notifications)", ntPause: "⏸ Pause", ntH1: "1 hour", ntH8: "8 hours", ntMorning: "Until morning (7:00)",
+    ntPausedUntil: "Paused until", ntResume: "Turn back on", ntSilent: "🔇 No sound (Android: vibration only)", ntSaved: "Saved",
+    ntIphone: "On iPhone, sound and vibration can be changed only in phone Settings → Notifications.",
+    ntMute: "Turn off notifications for this chat", ntUnmute: "Turn on notifications for this chat", ntMutedT: "🔕 Notifications for this chat are off", ntUnmutedT: "🔔 Notifications for this chat are on",
+    ntRole_admin: "You get: common chat, workers' questions, shift alarms and mentions.",
+    ntRole_supervisor: "You get notifications only on your shift day: your shift chat, alarms and mentions.",
+    ntRole_worker: "You get: your shift chat while you are on shift, messages from the managers, and mentions of your name.",
+    ntRole_guest: "No notifications. Open GoChat when you need it.",
     fontBtn: "Aa", fontTitle: "Text size", fontHint: "Move the slider. Below you see how many messages fit on your screen.", fontDone: "Done",
     signOut: "Exit", chats: "Chats", admin: "Admin", back: "Back", typeHere: "Type or speak…",
     send: "Send", edit: "Change", check: "They will read", otherLangs: "Other languages",
@@ -105,6 +123,15 @@ const TXT = {
     editMsg: "மாற்று", saveEdit: "சேமி", cancel: "வேண்டாம்", edited: "மாற்றியாச்சு", editHint: "Text-ஐ சரி பண்ணுங்க.",
     deleteMsg: "நீக்கு", deleteAsk: "இந்த message-ஐ எல்லாருக்கும் நீக்கணுமா?", editedMark: "மாற்றப்பட்டது",
     guideBtn: "🖼 படங்களோட வழிகாட்டி", guideTitle: "வழிகாட்டி", guideWorker: "Worker", guideSup: "Supervisor",
+    ntTitle: "Notification", ntAll: "எல்லாம்", ntImportant: "முக்கியமானது மட்டும்: உங்க பேர் சொன்னா, alarm", ntOff: "Off",
+    ntQuiet: "🌙 தினமும் அமைதி நேரம் (notification வராது)", ntPause: "⏸ கொஞ்ச நேரம் நிறுத்து", ntH1: "1 மணி நேரம்", ntH8: "8 மணி நேரம்", ntMorning: "காலை 7 மணி வரை",
+    ntPausedUntil: "நிறுத்தி வச்சிருக்கு, இந்த நேரம் வரை:", ntResume: "மறுபடியும் on பண்ணு", ntSilent: "🔇 Sound இல்லாம (Android-ல vibration மட்டும்)", ntSaved: "Save ஆச்சு",
+    ntIphone: "iPhone-ல sound, vibration-ஐ phone Settings → Notifications-ல மட்டும் மாத்தலாம்.",
+    ntMute: "இந்த chat notification off பண்ணு", ntUnmute: "இந்த chat notification on பண்ணு", ntMutedT: "🔕 இந்த chat notification off", ntUnmutedT: "🔔 இந்த chat notification on",
+    ntRole_admin: "Common chat, workers கேள்வி, shift alarm, உங்க பேர் — இதுக்கு notification வரும்.",
+    ntRole_supervisor: "உங்க shift நாள்ல மட்டும் notification வரும்: உங்க shift chat, alarm, உங்க பேர்.",
+    ntRole_worker: "Shift-ல இருக்கும்போது உங்க shift chat, manager அனுப்புற message, உங்க பேர் சொன்னா — இதுக்கு notification வரும்.",
+    ntRole_guest: "Notification வராது. தேவைப்படும்போது GoChat-ஐ திறங்க.",
     fontBtn: "Aa", fontTitle: "எழுத்து அளவு", fontHint: "Slider-ஐ நகர்த்துங்க. உங்க screen-ல எத்தனை message தெரியும்னு கீழ பாக்கலாம்.", fontDone: "சரி",
     signOut: "வெளியேறு", chats: "Chat", back: "பின்னால்", typeHere: "எழுதுங்க / பேசுங்க…",
     send: "அனுப்பு", edit: "மாற்று", check: "அவங்களுக்கு இப்படி புரியும்", otherLangs: "மற்ற மொழிகள்",
@@ -528,7 +555,10 @@ async function sonioxStart(field, lang, onEnd) {
       audio_format: "pcm_s16le",
       sample_rate: ctx.sampleRate,
       num_channels: 1,
+      // Тільки своя мова: в українця — лише українська, у працівника — тамільська (+англійські слова).
+      // Так чужа мова поруч (хтось говорить збоку) не потрапляє в текст.
       language_hints: lang === "uk" ? ["uk"] : [lang, "en"],
+      ...(store.get("sxNoStrict") ? {} : { language_hints_strict: true }),
       context: { general: [{ key: "domain", value: "dairy factory work chat" }], terms },
     }));
     for (const b of queue.splice(0)) ws.send(b);
@@ -536,7 +566,11 @@ async function sonioxStart(field, lang, onEnd) {
   ws.onmessage = (e) => {
     let r;
     try { r = JSON.parse(e.data); } catch { return; }
-    if (r.error_code) { console.warn("soniox", r.error_code, r.error_message); toast(t("micNo")); cleanup(); return; }
+    if (r.error_code) {
+      console.warn("soniox", r.error_code, r.error_message);
+      if (/strict/i.test(r.error_message ?? "")) store.set("sxNoStrict", 1); // модель не вміє — наступного разу без цього
+      toast(t("micNo")); cleanup(); return;
+    }
     let partial = "";
     for (const tk of r.tokens ?? []) {
       if (!tk.text || tk.text.startsWith("<")) continue; // службові позначки
@@ -764,11 +798,17 @@ async function start() {
     return;
   }
   document.documentElement.lang = SPEECH[S.me.lang] ?? "en";
-  await Promise.all([loadPhrases(), loadMyPresence(), loadMyBreaks(), loadSettings()]);
+  await Promise.all([loadPhrases(), loadMyPresence(), loadMyBreaks(), loadSettings(), loadNotifyPrefs()]);
+  beat(true);
   if (S.meChannel) sb.removeChannel(S.meChannel);
   S.meChannel = sb.channel(`me-${S.me.id}`)
     .on("postgres_changes", { event: "*", schema: "public", table: "breaks", filter: `user_id=eq.${S.me.id}` },
       async () => { await loadMyBreaks(); refreshBreakSlots(); })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (p) => {
+      if (S.chat || !document.querySelector(".chatlist") || p.new?.sender_id === S.me.id) return;
+      clearTimeout(S.listTimer);
+      S.listTimer = setTimeout(() => { if (!S.chat && document.querySelector(".chatlist")) renderChats(); }, 800);
+    })
     .subscribe();
   flushOutbox();
   checkOnboard();
@@ -1004,6 +1044,7 @@ async function renderChats() {
   app.replaceChildren(
     h("div", { class: "top" },
       h("div", { class: "grow" }, h("h1", {}, S.me.display_name), h("div", { class: "sub" }, LANG_NAMES[S.me.lang])),
+      h("button", { onclick: renderNotify, "aria-label": t("ntTitle") }, S.np?.mode === "off" || (S.np?.pause_until && Date.parse(S.np.pause_until) > Date.now()) ? "🔕" : "🔔"),
       h("button", { onclick: renderFont, "aria-label": t("fontTitle"), style: "font-weight:700" }, t("fontBtn")),
       isAdmin() ? h("button", { onclick: renderAdmin }, t("admin")) : null,
       h("button", { onclick: signOut }, t("signOut"))),
@@ -1242,6 +1283,71 @@ function setReaction(r, redraw = true) {
   if (redraw) redrawFooter(r.message_id);
 }
 
+/** Живий зв'язок із сервером для відкритого чату (після сну телефона — під'єднуємось заново). */
+function subscribeChat(chat) {
+  if (S.channel) sb.removeChannel(S.channel);
+  S.channel = sb.channel(`chat-${chat.id}-${Date.now()}`)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `chat_id=eq.${chat.id}` },
+      (p) => { addMessage(p.new); markRead([p.new]); })
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: `chat_id=eq.${chat.id}` },
+      (p) => updateMessage(p.new.id, p.new))
+    .on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" },
+      (p) => removeMessage(p.old?.id))
+    .on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, (p) => {
+      const r = p.eventType === "DELETE" ? { ...p.old, emoji: null } : p.new;
+      if (S.messages.some((m) => m.id === r.message_id)) setReaction(r);
+    })
+    .on("postgres_changes", { event: "*", schema: "public", table: "shift_presence", filter: `chat_id=eq.${chat.id}` },
+      async () => { await loadPresence(); redrawPeople(); })
+    .on("postgres_changes", { event: "*", schema: "public", table: "breaks", filter: `chat_id=eq.${chat.id}` },
+      async () => { await loadBreaks(); redrawPeople(); })
+    .on("postgres_changes", { event: "*", schema: "public", table: "shift_events", filter: `chat_id=eq.${chat.id}` },
+      async () => { await loadBreaks(); redrawPeople(); })
+    .subscribe();
+
+}
+
+/** Довантажити те, що могло прийти, поки зв'язок спав: нові, змінені й видалені повідомлення. */
+async function syncChat(reconnect = false) {
+  const chat = S.chat;
+  if (!chat || S.syncing) return;
+  S.syncing = true;
+  try {
+    const { data } = await sb.from("messages").select("*").eq("chat_id", chat.id)
+      .order("created_at", { ascending: false }).limit(200);
+    if (S.chat !== chat || !data) return;
+    const fresh = data.reverse();
+    const ids = new Set(fresh.map((m) => m.id));
+    const oldest = fresh[0]?.created_at;
+    // видалені (тільки в межах завантаженого вікна)
+    for (const m of [...S.messages]) {
+      if (!m._status && oldest && Date.parse(m.created_at) >= Date.parse(oldest) && !ids.has(m.id)) removeMessage(m.id);
+    }
+    const added = [];
+    for (const m of fresh) {
+      const had = S.messages.find((x) => x.id === m.id);
+      if (!had) { addMessage(m); added.push(m); }
+      else if (had.edited_at !== m.edited_at || JSON.stringify(had.translations ?? []) !== JSON.stringify(m.translations ?? [])) updateMessage(m.id, m);
+    }
+    if (added.length) markRead(added.filter((m) => !(chat.kind === "info" || m.kind === "info")));
+    if (reconnect || !S.channel || S.channel.state !== "joined") subscribeChat(chat);
+  } catch (e) {
+    console.warn("sync", e);
+  } finally {
+    S.syncing = false;
+  }
+}
+
+/** Прибрати з телефона сповіщення цього чату, коли людина його відкрила. */
+function closeChatNotes(chatId) {
+  if (!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.ready.then(async (reg) => {
+    for (const n of await reg.getNotifications()) {
+      if (n.data?.chat_id === chatId || n.tag === `chat-${chatId}`) n.close();
+    }
+  }).catch(() => {});
+}
+
 async function openChat(chat) {
   leaveChat();
   S.chat = chat;
@@ -1262,24 +1368,8 @@ async function openChat(chat) {
   const isRule = (m) => chat.kind === "info" || m.kind === "info";
   markRead(saved.filter((m) => !isRule(m)));
 
-  S.channel = sb.channel(`chat-${chat.id}`)
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `chat_id=eq.${chat.id}` },
-      (p) => { addMessage(p.new); markRead([p.new]); })
-    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: `chat_id=eq.${chat.id}` },
-      (p) => updateMessage(p.new.id, p.new))
-    .on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" },
-      (p) => removeMessage(p.old?.id))
-    .on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, (p) => {
-      const r = p.eventType === "DELETE" ? { ...p.old, emoji: null } : p.new;
-      if (S.messages.some((m) => m.id === r.message_id)) setReaction(r);
-    })
-    .on("postgres_changes", { event: "*", schema: "public", table: "shift_presence", filter: `chat_id=eq.${chat.id}` },
-      async () => { await loadPresence(); redrawPeople(); })
-    .on("postgres_changes", { event: "*", schema: "public", table: "breaks", filter: `chat_id=eq.${chat.id}` },
-      async () => { await loadBreaks(); redrawPeople(); })
-    .on("postgres_changes", { event: "*", schema: "public", table: "shift_events", filter: `chat_id=eq.${chat.id}` },
-      async () => { await loadBreaks(); redrawPeople(); })
-    .subscribe();
+  subscribeChat(chat);
+  closeChatNotes(chat.id);
 
   S.timer = setInterval(redrawPeople, 60 * 1000); // хтось закінчив зміну — стає червоним
   renderChat();
@@ -1781,6 +1871,7 @@ function renderChat() {
     h("div", { class: "top" },
       h("button", { onclick: renderChats, "aria-label": t("chats") }, S.me.role === "supervisor" ? "☰" : "←"),
       h("div", { class: "grow" }, h("h1", {}, chatName(chat))),
+      muteButton(chat),
       canManagePresence() ? h("button", { onclick: renderRating, "aria-label": "Оцінки за зміну" }, "⭐") : null,
       canManagePresence() ? h("button", { onclick: renderPresence, "aria-label": "Хто на зміні" }, "🕘") : null),
     isHowto(chat) && guideRole() ? h("button", { type: "button", class: "guidebar", onclick: () => renderGuide(chat) }, t("guideBtn")) : null,
@@ -2283,6 +2374,112 @@ function sampleMsg(who, mine, a, aLang, b, bLang) {
   return h("div", { class: `msg pair${mine ? " mine" : " from-worker"}` },
     h("div", { class: "meta" }, h("span", { class: "who" }, who), h("span", { class: "when" }, "09:15")),
     part(a, aLang, ""), part(b, bLang, " second"));
+}
+
+// ---------- особисті налаштування сповіщень ----------
+async function loadNotifyPrefs() {
+  S.np = {};
+  if (S.preview) return;
+  const { data } = await sb.from("user_state").select("prefs").eq("user_id", S.me.id).maybeSingle();
+  S.np = data?.prefs ?? {};
+}
+
+async function saveNotifyPrefs(patch, quiet = false) {
+  S.np = { ...(S.np ?? {}), ...patch };
+  if (S.preview) return;
+  const { error } = await sb.from("user_state").upsert({ user_id: S.me.id, prefs: S.np });
+  if (error) toast(`⚠️ ${error.message}`);
+  else if (!quiet) toast(t("ntSaved"));
+}
+
+/** «Я зараз у програмі» — щохвилини, поки Гочат відкритий. Тоді на телефон сповіщення не йдуть. */
+let lastBeat = 0;
+function beat(force = false) {
+  if (!S.me || S.preview || (S.real && S.real.id !== S.me.id)) return;
+  if (document.visibilityState !== "visible") return;
+  if (!force && Date.now() - lastBeat < 50 * 1000) return;
+  lastBeat = Date.now();
+  sb.from("user_state").upsert({ user_id: S.me.id, active_at: new Date().toISOString() }).then(() => {}, () => {});
+}
+setInterval(() => beat(), 60 * 1000);
+document.addEventListener("visibilitychange", () => {
+  // Пішли з програми — одразу дозволити сповіщення на телефон
+  if (document.visibilityState === "hidden" && S.me && !S.preview && !(S.real && S.real.id !== S.me.id)) {
+    lastBeat = 0;
+    sb.from("user_state").upsert({ user_id: S.me.id, active_at: null }).then(() => {}, () => {});
+  }
+});
+
+const isMuted = (chatId) => (S.np?.muted ?? []).includes(chatId);
+function muteButton(chat) {
+  if (S.me.role === "guest" || S.preview) return null;
+  const btn = h("button", { type: "button", "aria-label": isMuted(chat.id) ? t("ntUnmute") : t("ntMute"), title: isMuted(chat.id) ? t("ntUnmute") : t("ntMute") },
+    isMuted(chat.id) ? "🔕" : "🔔");
+  btn.addEventListener("click", async () => {
+    const on = isMuted(chat.id);
+    await saveNotifyPrefs({ muted: on ? (S.np.muted ?? []).filter((x) => x !== chat.id) : [...(S.np.muted ?? []), chat.id] }, true);
+    toast(on ? t("ntUnmutedT") : t("ntMutedT"));
+    btn.textContent = on ? "🔔" : "🔕";
+    btn.setAttribute("aria-label", on ? t("ntMute") : t("ntUnmute"));
+  });
+  return btn;
+}
+
+function nextMorning() {
+  // найближча 7:00 за Києвом
+  const d = new Date();
+  for (let i = 0; i < 26 * 4; i++) {
+    const x = new Date(d.getTime() + i * 15 * 60 * 1000);
+    const hm = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(x);
+    if (hm >= "07:00" && hm < "07:15" && i > 0) return new Date(x.getTime() - (Number(hm.slice(3)) * 60 * 1000));
+  }
+  return new Date(d.getTime() + 8 * 3600e3);
+}
+
+function renderNotify() {
+  leaveChat();
+  const np = S.np ?? {};
+  const mode = np.mode ?? "all";
+  const radio = (val, label) => h("label", { class: "card ntopt" + (mode === val ? " on" : "") },
+    h("input", { type: "radio", name: "ntmode", checked: mode === val, onchange: async () => { await saveNotifyPrefs({ mode: val }); renderNotify(); } }),
+    h("span", {}, label));
+  const q = np.quiet ?? {};
+  const qFrom = h("input", { type: "time", value: q.from ?? "22:00", "aria-label": "from" });
+  const qTo = h("input", { type: "time", value: q.to ?? "07:00", "aria-label": "to" });
+  const qOn = h("input", { type: "checkbox", checked: !!q.on });
+  const saveQuiet = () => saveNotifyPrefs({ quiet: { on: qOn.checked, from: qFrom.value || "22:00", to: qTo.value || "07:00" } });
+  [qFrom, qTo, qOn].forEach((x) => x.addEventListener("change", saveQuiet));
+  const paused = np.pause_until && Date.parse(np.pause_until) > Date.now();
+  const pauseFor = async (until) => { await saveNotifyPrefs({ pause_until: until ? until.toISOString() : null }); renderNotify(); };
+  const silent = h("input", { type: "checkbox", checked: !!np.silent });
+  silent.addEventListener("change", () => saveNotifyPrefs({ silent: silent.checked }));
+  const iphone = /iPhone|iPad/.test(navigator.userAgent);
+
+  app.replaceChildren(
+    h("div", { class: "top" },
+      h("button", { onclick: renderChats, "aria-label": t("back") }, "←"),
+      h("div", { class: "grow" }, h("h1", {}, `🔔 ${t("ntTitle")}`))),
+    h("div", { class: "page" },
+      h("div", { class: "card lbl" }, t(`ntRole_${S.me.role}`) ?? ""),
+      S.me.role === "guest" ? null : [
+        radio("all", t("ntAll")), radio("important", t("ntImportant")), radio("off", t("ntOff")),
+        h("div", { class: "card" },
+          h("label", { class: "ntrow" }, qOn, h("span", {}, t("ntQuiet"))),
+          h("div", { class: "ntrow" }, qFrom, h("span", {}, "→"), qTo)),
+        h("div", { class: "card" },
+          h("div", { class: "ntrow" }, h("b", {}, t("ntPause"))),
+          paused
+            ? h("div", { class: "ntrow" }, h("span", {}, `${t("ntPausedUntil")} ${new Intl.DateTimeFormat("uk-UA", { timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit", day: "numeric", month: "numeric" }).format(new Date(np.pause_until))}`),
+              h("button", { class: "btn light", type: "button", onclick: () => pauseFor(null) }, t("ntResume")))
+            : h("div", { class: "ntrow" },
+              h("button", { class: "btn light", type: "button", onclick: () => pauseFor(new Date(Date.now() + 3600e3)) }, t("ntH1")),
+              h("button", { class: "btn light", type: "button", onclick: () => pauseFor(new Date(Date.now() + 8 * 3600e3)) }, t("ntH8")),
+              h("button", { class: "btn light", type: "button", onclick: () => pauseFor(nextMorning()) }, t("ntMorning")))),
+        iphone
+          ? h("div", { class: "card lbl" }, t("ntIphone"))
+          : h("div", { class: "card" }, h("label", { class: "ntrow" }, silent, h("span", {}, t("ntSilent")))),
+      ],
+      h("button", { class: "btn", type: "button", onclick: renderChats }, t("fontDone"))));
 }
 
 function renderFont() {
@@ -2854,6 +3051,31 @@ async function renderAdmin() {
 window.speechSynthesis?.getVoices(); // підвантажити голоси заздалегідь
 sb.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") renderLogin(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// Телефон прокинувся / повернулися в програму / з'явився інтернет — довантажити пропущене.
+let hiddenAt = 0;
+function wake() {
+  if (!S.me) return;
+  const long = hiddenAt && Date.now() - hiddenAt > 20 * 1000;
+  hiddenAt = 0;
+  beat(true);
+  if (S.chat) syncChat(long);
+  else if (document.querySelector(".chatlist")) renderChats();
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") hiddenAt = Date.now();
+  else wake();
+});
+window.addEventListener("online", () => { hiddenAt = 1; wake(); });
+window.addEventListener("pageshow", (e) => { if (e.persisted) { hiddenAt = 1; wake(); } });
+// Сповіщення прийшло, коли програма відкрита — одразу оновити чат
+navigator.serviceWorker?.addEventListener("message", (e) => {
+  if (e.data?.type !== "push") return;
+  if (S.chat && (!e.data.chat_id || e.data.chat_id === S.chat.id)) syncChat();
+  else if (!S.chat && document.querySelector(".chatlist")) renderChats();
+});
+// Раз на хвилину тихо перевіряємо, чи нічого не пропустили
+setInterval(() => { if (document.visibilityState === "visible" && S.chat) syncChat(); }, 60 * 1000);
 
 if (SUPABASE_URL.includes("YOUR-PROJECT") || SUPABASE_ANON_KEY.includes("YOUR-")) {
   app.replaceChildren(h("div", { class: "page" }, h("div", { class: "card" },
