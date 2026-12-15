@@ -1,6 +1,6 @@
 // Service worker: встановлення на телефон і сповіщення.
 // Завжди бере свіжі файли з мережі, а без мережі показує збережені.
-const CACHE = "gochat-v37";
+const CACHE = "gochat-v38";
 const SHELL = ["./", "index.html", "style.css", "app.js", "config.js", "manifest.webmanifest", "gochat-icon-192.png", "gochat-icon-180.png", "gochat-icon-32.png", "gochat-badge-96.png"];
 
 self.addEventListener("install", (e) => {
