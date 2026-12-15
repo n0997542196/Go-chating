@@ -68,7 +68,7 @@ const TXT = {
     pushBlocked: "Сповіщення заблоковано. У Chrome: ⋮ → Налаштування → Налаштування сайтів → Сповіщення → дозволити цей сайт.",
     gStart: "👋 Почніть тут", gInfo: "📌 Правила й інформація (читати)", gAsk: "💬 Питання", gTopic: "💬 Теми (тут можна писати)", gShift: "Завсклади (🟢 на зміні · 🔴 не на зміні)",
     work: "Робота", break: "Перерва", sending: "надсилається", sent: "надіслано", failed: "не надіслано",
-    retry: "Повторити", queued: "Немає інтернету — надішлеться, коли з'явиться зв'язок", read: "прочитали",
+    retry: "Повторити", queued: "Немає інтернету — надішлеться, коли з'явиться зв'язок", read: "переглянули", noReadsYet: "Ще ніхто не переглянув",
     myShift: "Моя зміна", now: "зараз", until: "до", inTime: "через", noShift: "Змін найближчим часом немає",
     h: "год", m: "хв", original: "оригінал",
     backBtn: "✅ Я на робочому місці", onBreak: "☕ Перерва", left: "залишилось", late: "⏰ Запізнення",
@@ -108,7 +108,7 @@ const TXT = {
     pushBlocked: "Notifications are blocked. In Chrome: ⋮ → Settings → Site settings → Notifications → Allow this site.",
     gStart: "👋 Start here", gInfo: "📌 Rules & information (read)", gAsk: "💬 Ask & Answer", gTopic: "💬 Topics (you can write here)", gShift: "Supervisors (🟢 on shift · 🔴 off shift)",
     work: "Work", break: "Break", sending: "sending", sent: "sent", failed: "not sent",
-    retry: "Retry", queued: "No internet — it will be sent when the connection is back", read: "read",
+    retry: "Retry", queued: "No internet — it will be sent when the connection is back", read: "seen", noReadsYet: "No one has seen it yet",
     myShift: "My shift", now: "now", until: "until", inTime: "in", noShift: "No shift soon",
     h: "h", m: "min", original: "original",
     backBtn: "✅ I am at my workplace", onBreak: "☕ Break", left: "left", late: "⏰ Late",
@@ -150,7 +150,7 @@ const TXT = {
     unreadTitle: "🔔 புது messages", supToday: "இன்னைக்கு supervisor", supTomorrow: "நாளைக்கு", insteadOf: "பதிலா", rosterBtn: "🗓 Supervisor roster", shiftLegend: "Supervisors (🟢 shift-ல · 🔴 shift-ல இல்ல)", previewOnly: "பார்வை மட்டும்",
     gStart: "👋 இங்க ஆரம்பிங்க", gInfo: "📌 விதிகள் & தகவல் (படிக்க)", gAsk: "💬 கேள்வி & பதில்", gTopic: "💬 தலைப்புகள் (இங்க எழுதலாம்)", gShift: "Supervisors (🟢 shift-ல · 🔴 இல்ல)",
     work: "வேலை", break: "Break", sending: "அனுப்புது", sent: "அனுப்பியாச்சு", failed: "அனுப்பல",
-    retry: "மறுபடி அனுப்பு", queued: "Internet இல்ல — connection வந்ததும் அனுப்பும்", read: "படிச்சாங்க",
+    retry: "மறுபடி அனுப்பு", queued: "Internet இல்ல — connection வந்ததும் அனுப்பும்", read: "பாத்தாங்க", noReadsYet: "இன்னும் யாரும் பாக்கல",
     myShift: "என் shift", now: "இப்போ", until: "வரை", inTime: "இன்னும்", noShift: "சீக்கிரம் shift இல்ல",
     h: "மணி", m: "நிமி", original: "மூலம்",
     backBtn: "✅ வேலை இடத்துக்கு வந்துட்டேன்", onBreak: "☕ Break", left: "மீதி", late: "⏰ லேட்",
@@ -1285,9 +1285,16 @@ async function loadReactions(ids) {
 
 async function loadReads(ids) {
   S.reads = new Map();
-  if (!isAdmin() || !ids.length) return;
-  const { data } = await sb.from("message_reads").select("message_id,user_id").in("message_id", ids);
-  for (const r of data ?? []) S.reads.set(r.message_id, [...(S.reads.get(r.message_id) ?? []), r.user_id]);
+  S.readAt = new Map();
+  if (!ids.length) return;
+  const { data } = await sb.from("message_reads").select("message_id,user_id,read_at").in("message_id", ids);
+  for (const r of data ?? []) addRead(r);
+}
+
+function addRead(r) {
+  const arr = S.reads.get(r.message_id) ?? [];
+  if (!arr.includes(r.user_id)) S.reads.set(r.message_id, [...arr, r.user_id]);
+  S.readAt?.set(`${r.message_id}:${r.user_id}`, r.read_at);
 }
 
 async function markRead(msgs) {
@@ -1312,6 +1319,10 @@ function subscribeChat(chat) {
       (p) => updateMessage(p.new.id, p.new))
     .on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" },
       (p) => removeMessage(p.old?.id))
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "message_reads" }, (p) => {
+      if (!p.new || !S.messages.some((m) => m.id === p.new.message_id)) return;
+      addRead(p.new); redrawFooter(p.new.message_id);
+    })
     .on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, (p) => {
       const r = p.eventType === "DELETE" ? { ...p.old, emoji: null } : p.new;
       if (S.messages.some((m) => m.id === r.message_id)) setReaction(r);
@@ -1627,14 +1638,17 @@ function fillFooter(footer, m, extra) {
         speakBtn(`${m.id}-${x.lang}`, x.text, x.lang, true))),
     }) }, icon("globe", 18)));
   }
-  if (isAdmin() && !m._status) {
-    const readers = S.members.filter((id) => id !== m.sender_id && S.profiles[id]?.role !== "admin");
-    const done = (S.reads.get(m.id) ?? []).filter((id) => readers.includes(id));
+  if (!m._status && !String(m.id).startsWith("local-")) {
+    // 👁 скільки людей переглянули (без відправника й тестових); натиснути — хто саме і коли
+    const seen = (S.reads.get(m.id) ?? []).filter((id) => id !== m.sender_id && S.profiles[id] && !S.profiles[id].is_test);
     tools.push(h("button", { type: "button", class: "tool reads", "aria-label": t("read"), onclick: () => showExtra({
       kind: "reads",
-      nodes: [...readers].sort((a, b) => Number(done.includes(b)) - Number(done.includes(a)) || Number(isGreen(b)) - Number(isGreen(a)))
-        .map((id) => h("div", { class: "lbl" }, `${done.includes(id) ? "✓✓" : "—"} ${isGreen(id) ? "🟢 " : ""}${nameOf(id)}`)),
-    }) }, icon("eye", 16), ` ${done.length}/${readers.length}`));
+      nodes: seen.length
+        ? [...seen].sort((a, b) => String(S.readAt?.get(`${m.id}:${a}`) ?? "").localeCompare(String(S.readAt?.get(`${m.id}:${b}`) ?? "")))
+          .map((id) => { const at = S.readAt?.get(`${m.id}:${id}`);
+            return h("div", { class: "lbl" }, `✓✓ ${nameOf(id)}${at ? ` · ${day(at)} ${time(at)}` : ""}`); })
+        : [h("div", { class: "lbl" }, t("noReadsYet"))],
+    }) }, icon("eye", 16), ` ${seen.length}`));
   }
   if (isAdmin() && !m._status && !String(m.id).startsWith("local-")) {
     if (m.lang === S.me.lang) {
