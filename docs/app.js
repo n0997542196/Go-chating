@@ -2670,9 +2670,28 @@ async function renderRegister() {
   const gMark = h("span", { class: "lbl" }, "");
   saver("general", general, gMark);
 
+  // 📷 фото, які видаляться протягом 7 днів (старші за 53 дні, без 📌)
+  const { data: oldPhotos } = await sb.from("messages").select("id,chat_id,sender_id,created_at,photo")
+    .not("photo", "is", null).lt("created_at", new Date(Date.now() - 53 * 864e5).toISOString()).limit(200);
+  const soon = (oldPhotos ?? []).filter((m) => m.photo?.path && !m.photo.pinned && !m.photo.expired);
+  const chatNm = (id) => (allChats ?? []).find((c) => c.id === id)?.name ?? "";
+  const photoCard = soon.length ? h("div", { class: "card" },
+    h("h2", {}, `📷 Скоро видаляться фото: ${soon.length}`),
+    h("div", { class: "lbl" }, "Фото зберігаються 60 днів. Якщо фото потрібне назавжди, натисніть 📌."),
+    soon.map((m) => {
+      const img = h("img", { class: "photo", style: "max-height:120px" });
+      photoUrl(m.photo.path).then((u) => { if (u) img.src = u; });
+      const b = h("button", { type: "button", class: "pinbtn", onclick: async () => {
+        const { error } = await sb.from("messages").update({ photo: { ...m.photo, pinned: true } }).eq("id", m.id);
+        b.textContent = error ? `⚠️ ${error.message}` : "📌 Збережено назавжди"; b.disabled = !error;
+      } }, "📌 Зберегти назавжди");
+      return h("div", { class: "photowrap" }, h("div", { class: "lbl" }, `${chatNm(m.chat_id)} · ${nameOf(m.sender_id)} · ${day(m.created_at)} · видалиться ${day(new Date(Date.parse(m.created_at) + 60 * 864e5).toISOString())}`), img, b);
+    })) : null;
+
   app.replaceChildren(
     h("div", { class: "top" }, h("button", { onclick: renderChats, "aria-label": "Назад" }, "←"), h("div", { class: "grow" }, h("h1", {}, "📋 Реєстр"))),
     h("div", { class: "page" },
+      photoCard,
       h("div", { class: "card", style: "font-size:16px;line-height:1.6" },
         h("div", {}, `👥 Всього людей: ${people.length}`),
         h("div", {}, `✅ Зайшли: ${entered.length} — ${entered.map((p) => p.display_name).join(", ") || "ніхто"}`),
