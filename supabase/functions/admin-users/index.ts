@@ -59,9 +59,9 @@ const ROLES = ["admin", "supervisor", "worker", "guest"];
 
 // Які розділи потрібні кожній ролі (адміністратори бачать усе й так)
 const AUDIENCES: Record<string, string[]> = {
-  worker: ["all", "worker", "common"],
+  worker: ["all", "worker", "common", "guest"], // працівники — і в окремих чатах з водієм / рекрутером
   supervisor: ["all", "supervisor"],
-  guest: ["common"],
+  guest: [], // гість (водій, рекрутер) не бачить спільного чату — у нього свій окремий чат з працівниками
   admin: [],
 };
 
@@ -83,6 +83,17 @@ async function placeInChats(db: SupabaseClient, id: string, role: string, name: 
       for (const c of howto ?? []) rows.push({ chat_id: c.id, user_id: id });
     }
     if (rows.length) await db.from("chat_members").upsert(rows, { onConflict: "chat_id,user_id", ignoreDuplicates: true });
+  }
+  if (role === "guest") {
+    // окремий чат гостя з усіма працівниками; адміністрація бачить його й так
+    const { data: chat } = await db.from("chats").insert({
+      name: `Чат з ${name}`, name_en: `Chat with ${latin(name)}`, kind: "topic", sort: 30, audience: "guest", guest_id: id,
+    }).select().single();
+    if (chat) {
+      const { data: workers } = await db.from("profiles").select("id").eq("role", "worker");
+      const rows = [id, ...(workers ?? []).map((w) => w.id)].map((u) => ({ chat_id: chat.id, user_id: u }));
+      await db.from("chat_members").upsert(rows, { onConflict: "chat_id,user_id", ignoreDuplicates: true });
+    }
   }
   if (role === "worker") {
     // працівник — учасник усіх чатів змін

@@ -32,7 +32,7 @@ const LANG_NAMES = {
 const LANG_SHORT = { uk: "UA", ta: "TA", ml: "ML", en: "EN", hi: "HI" };
 const SPEECH = { uk: "uk-UA", ta: "ta-IN", ml: "ml-IN", en: "en-IN", hi: "hi-IN" };
 const EMOJIS = ["👍", "👎", "🙂", "🙁", "❗", "❓", "✅", "❌"];
-const ROLE_NAMES = { admin: "Адміністратор", supervisor: "Завсклад", worker: "Працівник", guest: "Тільки спільний чат (водій, рекрутер)" };
+const ROLE_NAMES = { admin: "Адміністратор", supervisor: "Завсклад", worker: "Працівник", guest: "Окремий чат з працівниками (водій, рекрутер)" };
 // ТИМЧАСОВО для тесту 06.12: зміни з 10:00 (день 10–22, ніч 22–10, доба 10–10). Потім повернути 9.
 const SHIFT_START = 9; // денна зміна 9–21, нічна 21–9, доба 9–9
 const GOSHCHA = { lat: 50.6, lon: 26.67 }; // погода для Гощі
@@ -78,7 +78,7 @@ const TXT = {
     sendReq: "Надіслати завскладу", reqSent: "Завсклад отримав ваше прохання", backOk: "Добре! Ви на робочому місці",
     words: "📖 Словник заводу", wordsHint: "Українські слова, які працівники вчать: натисніть 🔊, щоб почути.",
     c_people: "👤 Люди", c_products: "🥛 Продукти", c_actions: "🧹 Що робити", c_places: "🚪 Місця", c_numbers: "🔢 Числа", c_words: "💬 Щодня",
-    forWorkers: "👷 Бачать тільки працівники", forSupervisors: "🧑‍💼 Бачать тільки завсклади", forAll: "👥 Бачать усі", unreadTitle: "🔔 Нові повідомлення", supToday: "Сьогодні завсклад", supTomorrow: "завтра", insteadOf: "замість", rosterBtn: "🗓 Хто з завскладів на зміні (графік і заміни)", shiftLegend: "Завсклади (🟢 на зміні · 🔴 не на зміні)", lookAs: "👁 Переглянути програму очима", previewOnly: "лише перегляд, писати не можна",
+    forWorkers: "👷 Бачать тільки працівники", forSupervisors: "🧑‍💼 Бачать тільки завсклади", forGuests: "🚚 Окремі чати: водій, рекрутер (бачать вони й працівники)", forAll: "👥 Бачать усі", unreadTitle: "🔔 Нові повідомлення", supToday: "Сьогодні завсклад", supTomorrow: "завтра", insteadOf: "замість", rosterBtn: "🗓 Хто з завскладів на зміні (графік і заміни)", shiftLegend: "Завсклади (🟢 на зміні · 🔴 не на зміні)", lookAs: "👁 Переглянути програму очима", previewOnly: "лише перегляд, писати не можна",
   },
   en: {
     installApp: "📲 Add GoChat to the home screen",
@@ -119,7 +119,7 @@ const TXT = {
     sendReq: "Send to supervisor", reqSent: "Your supervisor got your request", backOk: "Good! You are at your workplace",
     words: "📖 Ukrainian words", wordsHint: "Learn these Ukrainian words. Press 🔊 to listen.",
     c_people: "👤 People", c_products: "🥛 Products", c_actions: "🧹 Work", c_places: "🚪 Places", c_numbers: "🔢 Numbers", c_words: "💬 Every day",
-    forWorkers: "👷 Workers only", forSupervisors: "🧑‍💼 Supervisors only", forAll: "👥 Everyone", unreadTitle: "🔔 New messages", supToday: "Supervisor today", supTomorrow: "tomorrow", insteadOf: "instead of", rosterBtn: "🗓 Supervisor roster", shiftLegend: "Supervisors (🟢 on shift · 🔴 off shift)", lookAs: "👁 See the app as", previewOnly: "preview only, you cannot write",
+    forWorkers: "👷 Workers only", forSupervisors: "🧑‍💼 Supervisors only", forGuests: "🚚 Separate chats: driver, recruiter", forAll: "👥 Everyone", unreadTitle: "🔔 New messages", supToday: "Supervisor today", supTomorrow: "tomorrow", insteadOf: "instead of", rosterBtn: "🗓 Supervisor roster", shiftLegend: "Supervisors (🟢 on shift · 🔴 off shift)", lookAs: "👁 See the app as", previewOnly: "preview only, you cannot write",
   },
   // Тамільська — для працівників з тамільською мовою (простою розмовною; звичні англійські слова залишені)
   ta: {
@@ -169,7 +169,7 @@ const TXT = {
 const CHAT_TA = {
   "Як користуватися": "GoChat app எப்படி use பண்றது", "Як користуватися програмою Гочат": "GoChat app எப்படி use பண்றது", "Розклад": "Shift அட்டவணை", "Інформація": "தகவல்",
   "Безпека та правила": "பாதுகாப்பு & விதிகள்", "Гуртожиток": "Hostel", "Документи": "ஆவணங்கள்",
-  "Питання і відповіді": "கேள்வி & பதில்", "Спільний чат": "எல்லாருக்கும் Chat", "Для вашого відома": "உங்க கவனத்துக்கு", "Зарплата": "சம்பளம்", "Знайомство": "அறிமுகம்", "Твоя робота: вантажник": "உங்க வேலை: Loader", "Їжа": "சாப்பாடு", "Поломки": "பழுது / Breakdowns", "Здоров'я": "உடல்நலம் / Health",
+  "Питання і відповіді": "கேள்வி & பதில்", "Спільний чат": "எல்லாருக்கும் Chat", "Для вашого відома": "உங்க கவனத்துக்கு", "Зарплата": "சம்பளம்", "Чат з водієм": "Driver-ஓட chat", "Чат з Олександром (рекрутер)": "Oleksandr-ஓட chat (recruiter)", "Знайомство": "அறிமுகம்", "Твоя робота: вантажник": "உங்க வேலை: Loader", "Їжа": "சாப்பாடு", "Поломки": "பழுது / Breakdowns", "Здоров'я": "உடல்நலம் / Health",
 };
 
 const S = {
@@ -1138,6 +1138,7 @@ async function renderChats() {
           grouped(list.filter((c) => (c.audience ?? "all") === "all" && !isSchedule(c) && !isHowto(c) && !isCommon(c))),
           bracket(t("forWorkers"), [wordsBtn, grouped(list.filter((c) => c.audience === "worker"))], "b-workers"),
           bracket(t("forSupervisors"), list.filter((c) => c.audience === "supervisor").map(chatBtn), "b-sup"),
+          list.some((c) => c.audience === "guest") ? bracket(t("forGuests"), list.filter((c) => c.audience === "guest").map(chatBtn), "b-guest") : null,
           S.preview ? null : lookAsCard()]
         : [pinned.map((c) => { const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : isCommon(c) ? "common" : "start"); return b; }),
           showWords ? wordsBtn : null, grouped(list),

@@ -383,6 +383,7 @@ body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%,
 .bracket.b-all { --b: #0057B7; }
 .bracket.b-workers { --b: #E07000; }
 .bracket.b-sup { --b: #0F6E06; }
+.bracket.b-guest { --b: #6A4BC4; }
 .lookas .lookrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .lookas .lookrole { min-width: 150px; font-weight: 600; }
 .lookas select { flex: 1; min-height: 40px; border-radius: 10px; }
