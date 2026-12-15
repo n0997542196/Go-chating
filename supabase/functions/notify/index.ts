@@ -169,7 +169,21 @@ function wants(ctx: Ctx, uid: string, kind: "msg" | "mention" | "alarm", chatId?
   return true;
 }
 
+/** Раз на добу (о 3:00): фото, старші за 60 днів і не позначені 📌, видаляємо зі сховища */
+async function cleanupPhotos(db: SupabaseClient) {
+  const { mins } = kyivParts(new Date());
+  if (mins !== 3 * 60) return 0;
+  const before = new Date(Date.now() - 60 * 864e5).toISOString();
+  const { data: old } = await db.from("messages").select("id, photo").not("photo", "is", null).lt("created_at", before).limit(500);
+  const rows = (old ?? []).filter((m) => m.photo?.path && !m.photo.pinned && !m.photo.expired);
+  if (!rows.length) return 0;
+  await db.storage.from("chat-photos").remove(rows.map((m) => m.photo.path));
+  for (const m of rows) await db.from("messages").update({ photo: { expired: true } }).eq("id", m.id);
+  return rows.length;
+}
+
 async function tick(db: SupabaseClient) {
+  await cleanupPhotos(db).catch((e) => console.error("cleanup", e));
   const now = Date.now();
   const nowIso = new Date(now).toISOString();
   const graceIso = new Date(now - 10 * 60 * 1000).toISOString();
@@ -324,7 +338,7 @@ Deno.serve(async (req) => {
     const person = ctx.byId[s.user_id];
     const lang = person?.lang ?? "en";
     const tr = (msg.translations ?? []).find((t: { lang: string }) => t.lang === lang);
-    const text = msg.lang === lang ? msg.body : (tr?.text ?? msg.body);
+    const text = (msg.lang === lang ? msg.body : (tr?.text ?? msg.body)) || "📷";
     const short = text.length > 160 ? `${text.slice(0, 157)}…` : text;
     const chatName = (lang === "uk" ? chat?.name : (chat?.name_en || chat?.name)) ?? "GoChat";
     const isMention = mentioned.has(s.user_id);

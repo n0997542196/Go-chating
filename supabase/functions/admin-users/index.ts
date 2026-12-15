@@ -209,7 +209,22 @@ Deno.serve(async (req) => {
       await db.auth.admin.deleteUser(data.user.id);
       return json({ error: pErr.message }, 400);
     }
+    // тестовий працівник чи завсклад — у ті самі розділи, що й справжній
+    const role = ROLES.includes(body.role) ? body.role : "worker";
+    if (role !== "guest") await placeInChats(db, data.user.id, role, String(body.display_name ?? login).trim());
     return json({ id: data.user.id });
+  }
+
+  // Змінити логін для входу (пароль той самий)
+  if (body.action === "set_login") {
+    const login = String(body.login ?? "").trim().toLowerCase();
+    if (!/^[a-z0-9._-]{2,30}$/.test(login)) return json({ error: "login: латиниця, цифри, 2–30 символів" }, 400);
+    const { data: taken } = await db.from("profiles").select("id").eq("login", login).maybeSingle();
+    if (taken && taken.id !== body.id) return json({ error: "такий логін уже є" }, 400);
+    const { error } = await db.auth.admin.updateUserById(body.id, { email: `${login}@${LOGIN_DOMAIN}`, email_confirm: true });
+    if (error) return json({ error: error.message }, 400);
+    await db.from("profiles").update({ login }).eq("id", body.id);
+    return json({ ok: true });
   }
 
   // Однаковий пароль усім тестовим людям (вводить адміністратор)

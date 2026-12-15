@@ -45,6 +45,15 @@ const TXT = {
     deleteMsg: "Видалити", deleteAsk: "Видалити це повідомлення в усіх?", editedMark: "змінено",
     guideBtn: "🖼 Інструкція з картинками", guideTitle: "Інструкція", guideWorker: "Працівник", guideSup: "Завсклад", guideAdmin: "Адміністрація",
     setTitle: "Налаштування",
+    refresh: "Оновити чат", refreshed: "🔄 Оновлено", photoBtn: "Надіслати фото", photoSending: "⏳ Надсилаю фото…", photoFail: "⚠️ Фото не надіслалося. Спробуйте ще раз.",
+    photoGone: "📷 Фото видалено (минуло 60 днів)", photoPin: "📌 Зберегти назавжди", photoPinned: "📌 Збережено назавжди", photoUnpin: "Зняти 📌",
+    schTitle: "Графік змін", schDate: "Дата", schDay: "ДЕНЬ", schNight: "НІЧ", schRest: "ВІДПО­ЧИНОК", schAfter24: "після 24h", schToday: "сьогодні",
+    schOffCommon: "СПІЛЬНИЙ ВИХІДНИЙ · відпочивають усі", schOffFirst: "ВИХІДНИЙ · відпочинок після першої нічної зміни", schOff: "ВИХІДНИЙ",
+    sch24: "24h — зміна з 9:00 до 9:00 наступного ранку, показана і в ДЕНЬ, і в НІЧ. Після 24h — 24 години відпочинку. Дні, що минули, — бліді.",
+    schPayTitle: "Години й оплата за місяць (план)", schName: "Ім'я", schShifts: "Зміни", schHours: "Години", schPay: "Оплата", schH: "год", schUah: "грн",
+    schPayNote: "12 год = 1 250 грн · 24 год = 2 500 грн. Це план: остаточна зарплата рахується за реальними годинами (зчитувач на прохідній).",
+    foldHide: "Сховати", foldShow: "Показати", forAdmins: "🔒 Бачить тільки адміністрація", forShifts: "🧑‍💼 Чати змін (завсклад + працівники)",
+    dutyChat: "🟢 Завсклад на зміні — пишіть сюди",
     micWait: "⏳ Зачекайте, вмикаю мікрофон…", micListen: "🔴 Слухаю, говоріть ·", micFinish: "⏳ Дописую…", micStopped: "🎤 Мікрофон вимкнувся. Перевірте текст і натисніть 🎤, щоб говорити далі.",
     ntTitle: "Сповіщення", ntAll: "Усі", ntImportant: "Тільки важливі: згадки на ім'я й тривоги", ntOff: "Вимкнено",
     ntQuiet: "🌙 Тихі години щодня (сповіщення не приходять)", ntPause: "⏸ Пауза", ntH1: "1 год", ntH8: "8 год", ntMorning: "До ранку (7:00)",
@@ -86,6 +95,15 @@ const TXT = {
     deleteMsg: "Delete", deleteAsk: "Delete this message for everyone?", editedMark: "edited",
     guideBtn: "🖼 Guide with pictures", guideTitle: "Guide", guideWorker: "Worker", guideSup: "Supervisor", guideAdmin: "Managers",
     setTitle: "Settings",
+    refresh: "Refresh chat", refreshed: "🔄 Updated", photoBtn: "Send a photo", photoSending: "⏳ Sending the photo…", photoFail: "⚠️ The photo was not sent. Please try again.",
+    photoGone: "📷 Photo deleted (after 60 days)", photoPin: "📌 Keep forever", photoPinned: "📌 Kept forever", photoUnpin: "Remove 📌",
+    schTitle: "Work schedule", schDate: "Date", schDay: "DAY", schNight: "NIGHT", schRest: "REST", schAfter24: "after 24h", schToday: "today",
+    schOffCommon: "COMMON DAY OFF · all workers rest", schOffFirst: "DAY OFF · rest after the first night shift", schOff: "DAY OFF",
+    sch24: "24h = shift from 9:00 to 9:00 next morning. It is shown in DAY and NIGHT. After a 24h shift you rest 24 hours. Past days are pale.",
+    schPayTitle: "Hours and pay for the month (plan)", schName: "Name", schShifts: "Shifts", schHours: "Hours", schPay: "Pay", schH: "h", schUah: "UAH",
+    schPayNote: "12h shift = 1,250 UAH · 24h shift = 2,500 UAH. This is the plan. Final pay is counted from your real hours (face scan).",
+    foldHide: "Hide", foldShow: "Show", forAdmins: "🔒 Managers only", forShifts: "🧑‍💼 Shift chats (supervisor + workers)",
+    dutyChat: "🟢 Supervisor on shift — write here",
     micWait: "⏳ Wait, turning the mic on…", micListen: "🔴 Listening, speak ·", micFinish: "⏳ Finishing…", micStopped: "🎤 The mic turned off. Check the text and press 🎤 to speak more.",
     ntTitle: "Notifications", ntAll: "All", ntImportant: "Only important: mentions and alarms", ntOff: "Off",
     ntQuiet: "🌙 Quiet hours every day (no notifications)", ntPause: "⏸ Pause", ntH1: "1 hour", ntH8: "8 hours", ntMorning: "Until morning (7:00)",
@@ -128,6 +146,15 @@ const TXT = {
     deleteMsg: "நீக்கு", deleteAsk: "இந்த message-ஐ எல்லாருக்கும் நீக்கணுமா?", editedMark: "மாற்றப்பட்டது",
     guideBtn: "🖼 படங்களோட வழிகாட்டி", guideTitle: "வழிகாட்டி", guideWorker: "Worker", guideSup: "Supervisor", guideAdmin: "Managers",
     setTitle: "Settings",
+    refresh: "Chat refresh பண்ணு", refreshed: "🔄 Update ஆச்சு", photoBtn: "Photo அனுப்பு", photoSending: "⏳ Photo அனுப்புது…", photoFail: "⚠️ Photo போகல. மறுபடியும் try பண்ணுங்க.",
+    photoGone: "📷 Photo delete ஆச்சு (60 நாள் ஆச்சு)", photoPin: "📌 எப்பவும் வச்சிரு", photoPinned: "📌 எப்பவும் இருக்கும்", photoUnpin: "📌 எடு",
+    schTitle: "Shift schedule", schDate: "தேதி", schDay: "பகல்", schNight: "இரவு", schRest: "ஓய்வு", schAfter24: "24h-க்கு அப்புறம்", schToday: "இன்னைக்கு",
+    schOffCommon: "எல்லாருக்கும் லீவு · எல்லா workers-உம் ஓய்வு", schOffFirst: "லீவு · முதல் night shift-க்கு அப்புறம் ஓய்வு", schOff: "லீவு",
+    sch24: "24h = காலை 9:00 முதல் அடுத்த நாள் காலை 9:00 வரை shift. பகல், இரவு ரெண்டுலயும் காட்டியிருக்கு. 24h-க்கு அப்புறம் 24 மணி நேரம் ஓய்வு. முடிஞ்ச நாட்கள் மங்கலா தெரியும்.",
+    schPayTitle: "இந்த மாசம் மணி நேரம், சம்பளம் (திட்டம்)", schName: "பேர்", schShifts: "Shift", schHours: "மணி நேரம்", schPay: "சம்பளம்", schH: "மணி", schUah: "hryvnia",
+    schPayNote: "12 மணி shift = 1 250 hryvnia · 24 மணி shift = 2 500 hryvnia. இது திட்டம் தான்: உண்மையான சம்பளம் checkpost reader-ல (face scan) பதிவான நேரத்தை வச்சு கணக்கு பண்ணுவாங்க.",
+    foldHide: "மறை", foldShow: "காட்டு", forAdmins: "🔒 Managers மட்டும்", forShifts: "🧑‍💼 Shift chats",
+    dutyChat: "🟢 இப்போ shift-ல இருக்கற supervisor — இங்க எழுதுங்க",
     micWait: "⏳ கொஞ்சம் wait பண்ணுங்க, mic on ஆகுது…", micListen: "🔴 கேக்குது, பேசுங்க ·", micFinish: "⏳ எழுதி முடிக்குது…", micStopped: "🎤 Mic off ஆயிடுச்சு. Text-ஐ பாருங்க, மறுபடியும் பேச 🎤 அழுத்துங்க.",
     ntTitle: "Notification", ntAll: "எல்லாம்", ntImportant: "முக்கியமானது மட்டும்: உங்க பேர் சொன்னா, alarm", ntOff: "Off",
     ntQuiet: "🌙 தினமும் அமைதி நேரம் (notification வராது)", ntPause: "⏸ கொஞ்ச நேரம் நிறுத்து", ntH1: "1 மணி நேரம்", ntH8: "8 மணி நேரம்", ntMorning: "காலை 7 மணி வரை",
@@ -169,7 +196,7 @@ const TXT = {
 const CHAT_TA = {
   "Як користуватися": "GoChat app எப்படி use பண்றது", "Як користуватися програмою Гочат": "GoChat app எப்படி use பண்றது", "Розклад": "Shift அட்டவணை", "Інформація": "தகவல்",
   "Безпека та правила": "பாதுகாப்பு & விதிகள்", "Гуртожиток": "Hostel", "Документи": "ஆவணங்கள்",
-  "Питання і відповіді": "கேள்வி & பதில்", "Спільний чат": "எல்லாருக்கும் Chat", "Для вашого відома": "உங்க கவனத்துக்கு", "Зарплата": "சம்பளம்", "Чат з водієм": "Driver-ஓட chat", "Чат з Олександром (рекрутер)": "Oleksandr-ஓட chat (recruiter)", "Знайомство": "அறிமுகம்", "Твоя робота: вантажник": "உங்க வேலை: Loader", "Їжа": "சாப்பாடு", "Поломки": "பழுது / Breakdowns", "Здоров'я": "உடல்நலம் / Health",
+  "Питання і відповіді": "கேள்வி & பதில்", "Спільний чат": "எல்லாருக்கும் Chat", "Для вашого відома": "உங்க கவனத்துக்கு", "Зарплата": "சம்பளம்", "Чат з водієм": "Driver-ஓட chat", "Правила розкладу": "Schedule விதிகள்", "Чат з Олександром (рекрутер)": "Oleksandr-ஓட chat (recruiter)", "Знайомство": "அறிமுகம்", "Твоя робота: вантажник": "உங்க வேலை: Loader", "Їжа": "சாப்பாடு", "Поломки": "பழுது / Breakdowns", "Здоров'я": "உடல்நலம் / Health",
 };
 
 const S = {
@@ -710,6 +737,7 @@ async function loadSettings() {
   const js = (k, d) => { try { return JSON.parse((data ?? []).find((x) => x.key === k)?.value ?? "") ?? d; } catch { return d; } };
   S.roster = js("sup_roster", ROSTER_DEFAULT);
   S.subs = js("sup_subs", {});
+  S.workSchedule = js("work_schedule", null);
 }
 
 // ---------- 🗓 Графік завскладів: по черзі на добу (з 9:00 до 9:00), заміни ставить адміністрація ----------
@@ -947,7 +975,7 @@ function pushBar() {
 
 const isStartChat = (c) => c.kind === "info" && (c.sort ?? 99) <= 2;
 const isHowto = (c) => c.kind === "info" && c.sort === 1;     // «Як користуватися»
-const isSchedule = (c) => c.kind === "info" && c.sort === 2;  // «Розклад» — завжди першим
+const isSchedule = (c) => c.kind === "info" && c.sort === 2;  // «Розклад» (графік змін) — завжди першим
 const isCommon = (c) => c.audience === "common";               // «Спільний чат» — одразу після «Розкладу»
 const startPinned = () => !S.me.onboarded_at || Date.now() - Date.parse(S.me.onboarded_at) < 7 * 24 * 3600 * 1000;
 
@@ -1091,25 +1119,36 @@ async function renderChats() {
     const xs = list.filter((c) => unread.get(c.id));
     return xs.length ? h("div", { class: "unreadbox" }, h("h2", {}, t("unreadTitle")), xs.map(chatBtn)) : null;
   };
-  const bracket = (label, kids, cls = "") => h("div", { class: `bracket ${cls}` }, h("div", { class: "blabel" }, label), h("div", { class: "bbody" }, kids));
+  // Дужка «хто бачить»; адміністрація може її згорнути — тоді біля назви лише кількість нових повідомлень
+  const bracket = (key, label, kids, cls = "", chatsIn = []) => {
+    const folded = isAdmin() && store.get(`fold:${key}`);
+    const n = chatsIn.reduce((a, c) => a + (unread.get(c.id) ?? 0), 0);
+    const head = h("div", { class: "blabel" }, label,
+      isAdmin() ? h("button", { type: "button", class: "fold", onclick: () => { store.set(`fold:${key}`, folded ? 0 : 1); renderChats(); } },
+        folded ? [n ? h("span", { class: "badge" }, String(n)) : null, ` ${t("foldShow")} ▾`] : `${t("foldHide")} ▴`) : null);
+    return h("div", { class: `bracket ${cls}${folded ? " folded" : ""}` }, head, folded ? null : h("div", { class: "bbody" }, kids));
+  };
 
   const groups = [["info", "gInfo"], ["topic", "gTopic"], ["shift", "gShift"]];
   const wordsBtn = h("button", { class: "words", onclick: renderWords }, h("span", {}, t("words")));
   const showWords = S.me.role === "worker";
+  const isDutyChat = (c) => c.kind === "shift" && c.supervisor_id && c.supervisor_id === duty.person?.id;
   const grouped = (items) => groups.map(([kind, label]) => {
-    const xs = items.filter((c) => (c.kind === kind || (kind === "topic" && c.kind === "ask")) && !pinned.includes(c) && !bottom.includes(c))
+    const xs = items.filter((c) => (c.kind === kind || (kind === "topic" && c.kind === "ask")) && !pinned.includes(c))
       .sort((a, b) => (a.kind === "ask" ? 0 : 1) - (b.kind === "ask" ? 0 : 1) || (a.sort ?? 99) - (b.sort ?? 99));
-    if (kind === "shift") xs.sort((a, b) => (b.supervisor_id === duty.person?.id) - (a.supervisor_id === duty.person?.id) || greenCount(b) - greenCount(a)); // сьогоднішня зміна — першою
+    if (kind === "shift") xs.sort((a, b) => isDutyChat(b) - isDutyChat(a) || greenCount(b) - greenCount(a)); // сьогоднішня зміна — першою
     if (!xs.length) return null;
     return [h("h2", {}, t(label)), xs.map(chatBtn)];
   });
-  // «Розклад» завжди першим; «Як користуватися» — угорі, доки людина не ознайомилась (+7 днів), потім у самому низу
+  const mark = (c) => { const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : isCommon(c) ? "common" : "start"); return b; };
+  // Угорі: «Розклад» і «Спільний чат». «Як користуватися» — перший пункт у «Правила й інформація».
   const schedule = list.filter(isSchedule);
-  const howto = list.filter(isHowto);
-  const howtoTop = startPinned();
-  const pinned = [...schedule, ...list.filter(isCommon), ...(howtoTop ? howto : [])];
-  const bottom = howtoTop ? [] : howto;
+  const pinned = [...schedule, ...list.filter(isCommon)];
+  // Працівник бачить лише чат завсклада, який зараз на зміні, — і він найвищий у списку
+  const dutyChats = S.me.role === "worker" ? list.filter(isDutyChat) : [];
+  const workerList = S.me.role === "worker" ? list.filter((c) => c.kind !== "shift") : list;
   if (seq !== S.seq) return;
+  const allChats = list.filter((c) => (c.audience ?? "all") === "all" && c.kind !== "shift" && !isSchedule(c) && !isCommon(c));
   app.replaceChildren(
     h("div", { class: "top" },
       h("div", { class: "grow who" }, h("h1", {}, S.me.display_name), h("div", { class: "sub" }, LANG_NAMES[S.me.lang])),
@@ -1127,22 +1166,24 @@ async function renderChats() {
         document.querySelector(".installbtn")?.remove();
       } }, t("installApp")),
       pushBar(),
-      isDev() ? h("button", { type: "button", class: "regbtn", onclick: renderRegister }, "📋 Реєстр: хто зайшов, сповіщення, паролі") : null,
+      isDev() ? h("button", { type: "button", class: "regbtn", onclick: renderRegister }, "📋 Реєстр: хто зайшов, сповіщення, паролі (бачить тільки Наташа)") : null,
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
       unreadBlock(),
       isAdmin()
-        // адміністратори бачать усе й розуміють, хто що бачить (дужками)
-        ? [bracket(t("forAll"), [...schedule, ...list.filter(isCommon), ...howto].map((c) => {
-            const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : isCommon(c) ? "common" : "start"); return b; }), "b-all"),
-          h("button", { type: "button", class: "rosterbtn", onclick: renderRoster }, t("rosterBtn")),
-          grouped(list.filter((c) => (c.audience ?? "all") === "all" && !isSchedule(c) && !isHowto(c) && !isCommon(c))),
-          bracket(t("forWorkers"), [wordsBtn, grouped(list.filter((c) => c.audience === "worker"))], "b-workers"),
-          bracket(t("forSupervisors"), list.filter((c) => c.audience === "supervisor").map(chatBtn), "b-sup"),
-          list.some((c) => c.audience === "guest") ? bracket(t("forGuests"), list.filter((c) => c.audience === "guest").map(chatBtn), "b-guest") : null,
-          S.preview ? null : lookAsCard()]
-        : [pinned.map((c) => { const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : isCommon(c) ? "common" : "start"); return b; }),
-          showWords ? wordsBtn : null, grouped(list),
-          bottom.length ? [h("h2", { class: "muted" }, "ℹ️"), bottom.map(chatBtn)] : null]));
+        // адміністрація бачить усе; дужки показують, хто що бачить, і згортаються
+        ? [bracket("adm", t("forAdmins"), [
+            h("button", { type: "button", class: "rosterbtn", onclick: renderRoster }, t("rosterBtn")),
+            S.preview ? null : lookAsCard()], "b-adm"),
+          bracket("all", t("forAll"), [pinned.map(mark), grouped(allChats)], "b-all", [...pinned, ...allChats]),
+          list.some((c) => c.audience === "guest")
+            ? bracket("guest", t("forGuests"), list.filter((c) => c.audience === "guest").map(chatBtn), "b-guest", list.filter((c) => c.audience === "guest")) : null,
+          bracket("shift", t("forShifts"), grouped(list.filter((c) => c.kind === "shift")), "b-shift", list.filter((c) => c.kind === "shift")),
+          bracket("workers", t("forWorkers"), [wordsBtn, grouped(list.filter((c) => c.audience === "worker"))], "b-workers", list.filter((c) => c.audience === "worker")),
+          bracket("sup", t("forSupervisors"), list.filter((c) => c.audience === "supervisor").map(chatBtn), "b-sup", list.filter((c) => c.audience === "supervisor"))]
+        : [dutyChats.length ? [h("h2", {}, t("dutyChat")), dutyChats.map(chatBtn)] : null,
+          pinned.map(mark),
+          grouped(workerList),
+          showWords ? wordsBtn : null]));
 }
 
 /** Заміна завсклада: працівники цієї доби (9:00–9:00) переходять у чат того, хто вийде замість */
@@ -1561,10 +1602,136 @@ function watchSeen(node, m) {
   seenObserver.observe(node);
 }
 
+// ---------- 📷 фото в чаті ----------
+const PHOTO_BUCKET = "chat-photos";
+const photoUrls = new Map(); // шлях → тимчасове посилання
+let photoQueue = null;
+/** Тимчасові посилання на фото беремо пачкою (одна дія на весь чат) */
+function photoUrl(path) {
+  if (photoUrls.has(path)) return Promise.resolve(photoUrls.get(path));
+  if (!photoQueue) {
+    photoQueue = { paths: new Set(), waiters: [] };
+    setTimeout(async () => {
+      const q = photoQueue; photoQueue = null;
+      try {
+        const { data } = await sb.storage.from(PHOTO_BUCKET).createSignedUrls([...q.paths], 6 * 3600);
+        for (const x of data ?? []) if (x.signedUrl) photoUrls.set(x.path, x.signedUrl);
+      } catch (e) { console.warn("photo urls", e); }
+      q.waiters.forEach((w) => w());
+    }, 30);
+  }
+  photoQueue.paths.add(path);
+  return new Promise((res) => photoQueue.waiters.push(() => res(photoUrls.get(path) ?? "")));
+}
+
+function openPhoto(src) {
+  const box = h("div", { class: "lightbox shotbox", role: "dialog" }, h("img", { src, alt: "" }));
+  box.addEventListener("click", () => box.remove());
+  document.body.append(box);
+}
+
+function photoNode(m) {
+  const p = m.photo;
+  if (!p) return null;
+  if (p.expired) return h("div", { class: "photo gone" }, t("photoGone"));
+  const img = h("img", { class: "photo", alt: "📷", loading: "lazy",
+    style: p.w && p.h ? `aspect-ratio:${p.w}/${p.h}` : "", onclick: (e) => e.currentTarget.src && openPhoto(e.currentTarget.src) });
+  if (p.url) img.src = p.url;                 // картинка з самої програми (наприклад, правила розкладу)
+  else if (p.local) img.src = p.local;        // щойно вибране, ще вантажиться
+  else if (p.path) photoUrl(p.path).then((u) => { if (u) img.src = u; });
+  const canPin = isAdmin() && !S.preview && p.path && !m._status;
+  return h("div", { class: "photowrap" }, img,
+    p.pinned && !canPin ? h("div", { class: "lbl" }, t("photoPinned")) : null,
+    canPin ? h("button", { type: "button", class: "pinbtn", onclick: async () => {
+      const photo = { ...p, pinned: !p.pinned };
+      const { error } = await sb.from("messages").update({ photo }).eq("id", m.id);
+      if (error) return toast(error.message);
+      updateMessage(m.id, { photo });
+    } }, p.pinned ? `${t("photoPinned")} · ${t("photoUnpin")}` : t("photoPin")) : null);
+}
+
+/** Стиснути фото на телефоні (до 1600 px, JPEG) і завантажити; повертає опис для повідомлення */
+async function uploadPhoto(chatId, file) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch {
+    bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); });
+  }
+  const w0 = bmp.width, h0 = bmp.height, k = Math.min(1, 1600 / Math.max(w0, h0));
+  const w = Math.round(w0 * k), hh = Math.round(h0 * k);
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = hh;
+  cv.getContext("2d").drawImage(bmp, 0, 0, w, hh);
+  const blob = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.82));
+  if (!blob) throw new Error("compress");
+  const path = `${chatId}/${crypto.randomUUID()}.jpg`;
+  const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false });
+  if (error) throw error;
+  photoUrls.set(path, URL.createObjectURL(blob)); // своє фото показуємо одразу, без завантаження назад
+  return { path, w, h: hh };
+}
+
+// ---------- 📅 графік змін (у «Розкладі») ----------
+/** Графік: дата · ДЕНЬ · НІЧ · ВІДПОЧИНОК; минулі дні бліді, сьогодні — в рамці; внизу години й оплата */
+function scheduleCard(ws) {
+  const lang = S.me.lang;
+  const loc = lang === "uk" ? "uk-UA" : lang === "ta" ? "ta-IN" : "en-GB";
+  const who = (k) => {
+    const id = ws.people?.[k];
+    return id && S.profiles[id] ? nameOf(id) : (ws.names?.[k] ?? k);
+  };
+  const today = shiftDay();
+  const fmt = (d, o) => new Intl.DateTimeFormat(loc, { ...o, timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
+  const cell = (cls, kids) => h("div", { class: `scell ${cls}` }, kids?.length ? kids : h("span", { class: "dash" }, "—"));
+  const tag24 = (k) => h("span", { class: "t24" }, `${who(k)} 24h`);
+  const rows = [];
+  for (let d = ws.from; d <= ws.to; d = addDays(d, 1)) {
+    const x = ws.days?.[d] ?? {};
+    const cls = `srow${d < today ? " past" : ""}${d === today ? " today" : ""}`;
+    const date = h("div", { class: "scell sdate" }, h("b", {}, fmt(d, { day: "numeric", month: "short" })),
+      h("div", {}, d === today ? t("schToday") : fmt(d, { weekday: "short" })));
+    if (x.off) {
+      rows.push(h("div", { class: cls }, date, h("div", { class: "scell soff" },
+        x.off === "common" ? t("schOffCommon") : x.off === "first" ? t("schOffFirst") : t("schOff"))));
+      continue;
+    }
+    const full = x.f ?? [];
+    rows.push(h("div", { class: cls }, date,
+      cell("sday", [...(x.d ?? []).map((k) => h("div", {}, who(k))), ...full.map(tag24)]),
+      cell("snight", [...(x.n ?? []).map((k) => h("div", {}, who(k))), ...full.map(tag24)]),
+      cell("srest", (x.r ?? []).map((k) => h("div", {}, who(k), h("small", {}, ` ${t("schAfter24")}`))))));
+  }
+  // години й оплата за весь графік
+  const tally = {};
+  for (const x of Object.values(ws.days ?? {})) {
+    for (const k of [...(x.d ?? []), ...(x.n ?? [])]) { tally[k] ??= { s12: 0, s24: 0 }; tally[k].s12++; }
+    for (const k of x.f ?? []) { tally[k] ??= { s12: 0, s24: 0 }; tally[k].s24++; }
+  }
+  const rate = ws.rate12 ?? 1250;
+  const money = (n) => new Intl.NumberFormat(lang === "uk" ? "uk-UA" : "en-US").format(n);
+  const pay = Object.entries(tally).map(([k, v]) => h("div", { class: "pr" },
+    h("div", { class: "pn" }, who(k)),
+    h("div", {}, `${v.s12} × 12${t("schH")}`, v.s24 ? h("div", {}, `${v.s24} × 24${t("schH")}`) : null),
+    h("div", { class: "ph" }, `${v.s12 * 12 + v.s24 * 24} ${t("schH")}`),
+    h("div", { class: "pp" }, `${money((v.s12 + v.s24 * 2) * rate)} ${t("schUah")}`)));
+  const notes = ws.notes?.[lang] ?? ws.notes?.en ?? [];
+  return h("div", { class: "schedcard" },
+    h("h3", {}, `📅 ${t("schTitle")} · ${fmt(ws.from, { day: "numeric" })}–${fmt(ws.to, { day: "numeric", month: "long" })}`),
+    h("div", { class: "srow shead" }, h("div", { class: "scell sdate" }, t("schDate")),
+      h("div", { class: "scell sday" }, h("b", {}, t("schDay")), h("small", {}, "9:00–21:00")),
+      h("div", { class: "scell snight" }, h("b", {}, t("schNight")), h("small", {}, "21:00–9:00")),
+      h("div", { class: "scell srest" }, h("b", {}, t("schRest")))),
+    rows,
+    h("div", { class: "snote" }, [...notes, t("sch24")].map((n) => h("div", {}, n))),
+    h("h3", {}, `💰 ${t("schPayTitle")}`),
+    h("div", { class: "pr phead" }, h("div", {}, t("schName")), h("div", {}, t("schShifts")), h("div", {}, t("schHours")), h("div", {}, t("schPay"))),
+    pay,
+    h("div", { class: "snote" }, t("schPayNote")));
+}
+
 function infoNode(m) {
   const myLang = S.me.lang;
   const text = m.lang === myLang ? m.body : cachedTr(m, myLang)?.text;
-  if (!text) return null; // перекладу ще немає — звичайний вигляд із кнопкою «Перекласти»
+  if (!text && !(m.photo && !m.body)) return null; // перекладу ще немає — звичайний вигляд із кнопкою «Перекласти»
   const infos = S.chat?.kind === "info" ? S.messages : S.messages.filter((x) => x.kind === "info");
   const n = infos.findIndex((x) => x.id === m.id) + 1;
   // «Крок 3. …» / «படி 3. …» уже мають свій номер у тексті — окрему мітку не показуємо
@@ -1573,9 +1740,10 @@ function infoNode(m) {
   const extra = h("div", { class: "extra", hidden: true });
   const node = h("div", { class: "msg info", "data-id": m.id },
     label ? h("div", { class: "rule" }, label) : null,
-    h("div", { class: "main" },
+    photoNode(m),
+    text ? h("div", { class: "main" },
       h("div", { class: "txt", lang: SPEECH[myLang] }, text),
-      speakBtn(`${m.id}-info`, text, myLang)),
+      speakBtn(`${m.id}-info`, text, myLang)) : null,
     footer, extra);
   fillFooter(footer, m, extra);
   if (!m._status) queueMicrotask(() => watchSeen(node, m));
@@ -1605,17 +1773,18 @@ function messageNode(m) {
       (m.mentions ?? []).length ? h("span", { class: "mention" }, `→ ${m.mentions.map(nameOf).join(", ")}`) : null,
       h("span", { class: "when" }, `${sameDay(m.created_at, new Date().toISOString()) ? "" : `${day(m.created_at)} `}${time(m.created_at)}`),
       statusNode(m)),
-    h("div", { class: "main" },
+    photoNode(m),
+    m.body ? h("div", { class: "main" },
       h("div", { class: "txt", lang: SPEECH[mainLang] }, mainText),
-      speakBtn(`${m.id}-main`, mainText, mainLang)),
+      speakBtn(`${m.id}-main`, mainText, mainLang)) : null,
     // оригінал дрібно, якщо читаю переклад
-    m.lang !== myLang && tr
+    m.body && m.lang !== myLang && tr
       ? h("div", { class: "orig", lang: SPEECH[m.lang] },
         h("span", { class: "tag" }, LANG_SHORT[m.lang] ?? m.lang), h("span", { class: "otext" }, m.body),
         speakBtn(`${m.id}-orig`, m.body, m.lang, true))
       : null,
     // перекладу моєю мовою немає — переклад на вимогу
-    m.lang !== myLang && !tr && !m._status
+    m.body && m.lang !== myLang && !tr && !m._status
       ? h("button", { type: "button", class: "trbtn", onclick: async (e) => {
         const b = e.currentTarget;
         b.disabled = true;
@@ -1655,6 +1824,7 @@ function pairNode(m, pair) {
   const extra = h("div", { class: "extra", hidden: true });
   const node = h("div", { class: `msg pair${mine ? " mine" : ` ${fromClass(m)}`}${forMe ? " forme" : ""}`, "data-id": m.id },
     msgMeta(m),
+    photoNode(m),
     part("o", m.body, m.lang, ""),
     part("t", pair.text, pair.lang, " second"),
     footer, extra);
@@ -1898,6 +2068,28 @@ function renderChat() {
   const goBtn = h("button", { class: "round go", type: "button", "aria-label": t("send") }, icon("send"));
   const micBtn = h("button", { class: "round mic", type: "button", "aria-label": "Mic" }, icon("mic"));
   const phraseBtn = h("button", { class: "round mic", type: "button", "aria-label": "Quick" }, icon("bolt"));
+  const photoInput = h("input", { type: "file", accept: "image/*", hidden: true });
+  const photoBtn = h("button", { class: "round mic photo", type: "button", "aria-label": t("photoBtn"), title: t("photoBtn"), onclick: () => photoInput.click() }, "📷");
+  photoInput.addEventListener("change", async () => {
+    const file = photoInput.files?.[0];
+    photoInput.value = "";
+    if (!file) return;
+    micBtn.stopMic?.();
+    photoBtn.disabled = true;
+    toast(t("photoSending"), 15000);
+    try {
+      const photo = await uploadPhoto(chat.id, file);
+      const body = text.value.trim();
+      clearText();
+      const targets = body ? targetLangs(S.me.lang) : [];
+      await queueMessage({ chat_id: chat.id, sender_id: S.me.id, mentions: S.mentions, kind: "text",
+        lang: S.me.lang, body, translations: [], photo }, { needsTranslate: targets.length > 0, targets });
+      toast("✅", 800);
+    } catch (e) {
+      console.warn("photo", e);
+      toast(t("photoFail"), 5000);
+    } finally { photoBtn.disabled = false; }
+  });
   const mentionBox = h("div", { class: "mentions", hidden: true });
   fillMentionChips(mentionBox);
 
@@ -1978,6 +2170,12 @@ function renderChat() {
     h("div", { class: "top" },
       h("button", { onclick: renderChats, "aria-label": t("chats") }, S.me.role === "supervisor" ? "☰" : "←"),
       h("div", { class: "grow" }, h("h1", {}, chatName(chat))),
+      h("button", { type: "button", "aria-label": t("refresh"), title: t("refresh"), onclick: async (e) => {
+        const b = e.currentTarget; b.disabled = true; b.classList.add("spin");
+        await syncChat(true); await loadReads(S.messages.filter((m) => !m._status).map((m) => m.id));
+        S.messages.forEach((m) => redrawFooter(m.id));
+        b.disabled = false; b.classList.remove("spin"); toast(t("refreshed"), 1200);
+      } }, "🔄"),
       muteButton(chat),
       canManagePresence() ? h("button", { onclick: renderRating, "aria-label": "Оцінки за зміну" }, "⭐") : null,
       canManagePresence() ? h("button", { onclick: renderPresence, "aria-label": "Хто на зміні" }, "🕘") : null),
@@ -1992,8 +2190,9 @@ function renderChat() {
     canWrite
       ? h("div", { class: "compose" },
         preview, phrasePanel, mentionBox,
-        h("div", { class: "row" }, phraseBtn, micBtn, text, goBtn))
+        h("div", { class: "row" }, phraseBtn, photoBtn, photoInput, micBtn, text, goBtn))
       : h("div", { class: "compose" }, h("div", { class: "lbl", style: "text-align:center" }, S.preview ? `👁 ${t("previewOnly")}` : t("adminsOnly"))));
+  if (isSchedule(chat) && S.workSchedule) list.prepend(scheduleCard(S.workSchedule));
   if (chat.kind === "info") list.scrollTop = 0; // правила читають згори вниз
   else toBottom(true);
 }
