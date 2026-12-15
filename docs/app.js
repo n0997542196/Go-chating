@@ -44,6 +44,7 @@ const TXT = {
     editMsg: "Редагувати", saveEdit: "Зберегти й перекласти", cancel: "Скасувати", edited: "Змінено в усіх", editHint: "Виправте текст. Переклад оновиться сам, зміна буде видна всім.",
     deleteMsg: "Видалити", deleteAsk: "Видалити це повідомлення в усіх?", editedMark: "змінено",
     guideBtn: "🖼 Інструкція з картинками", guideTitle: "Інструкція", guideWorker: "Працівник", guideSup: "Завсклад",
+    setTitle: "Налаштування",
     ntTitle: "Сповіщення", ntAll: "Усі", ntImportant: "Тільки важливі: згадки на ім'я й тривоги", ntOff: "Вимкнено",
     ntQuiet: "🌙 Тихі години щодня (сповіщення не приходять)", ntPause: "⏸ Пауза", ntH1: "1 год", ntH8: "8 год", ntMorning: "До ранку (7:00)",
     ntPausedUntil: "Пауза до", ntResume: "Увімкнути знову", ntSilent: "🔇 Без звуку (на Android — лише вібрація)", ntSaved: "Збережено",
@@ -83,6 +84,7 @@ const TXT = {
     editMsg: "Edit", saveEdit: "Save and translate", cancel: "Cancel", edited: "Changed for everyone", editHint: "Fix the text. The translation updates by itself.",
     deleteMsg: "Delete", deleteAsk: "Delete this message for everyone?", editedMark: "edited",
     guideBtn: "🖼 Guide with pictures", guideTitle: "Guide", guideWorker: "Worker", guideSup: "Supervisor",
+    setTitle: "Settings",
     ntTitle: "Notifications", ntAll: "All", ntImportant: "Only important: mentions and alarms", ntOff: "Off",
     ntQuiet: "🌙 Quiet hours every day (no notifications)", ntPause: "⏸ Pause", ntH1: "1 hour", ntH8: "8 hours", ntMorning: "Until morning (7:00)",
     ntPausedUntil: "Paused until", ntResume: "Turn back on", ntSilent: "🔇 No sound (Android: vibration only)", ntSaved: "Saved",
@@ -123,6 +125,7 @@ const TXT = {
     editMsg: "மாற்று", saveEdit: "சேமி", cancel: "வேண்டாம்", edited: "மாற்றியாச்சு", editHint: "Text-ஐ சரி பண்ணுங்க.",
     deleteMsg: "நீக்கு", deleteAsk: "இந்த message-ஐ எல்லாருக்கும் நீக்கணுமா?", editedMark: "மாற்றப்பட்டது",
     guideBtn: "🖼 படங்களோட வழிகாட்டி", guideTitle: "வழிகாட்டி", guideWorker: "Worker", guideSup: "Supervisor",
+    setTitle: "Settings",
     ntTitle: "Notification", ntAll: "எல்லாம்", ntImportant: "முக்கியமானது மட்டும்: உங்க பேர் சொன்னா, alarm", ntOff: "Off",
     ntQuiet: "🌙 தினமும் அமைதி நேரம் (notification வராது)", ntPause: "⏸ கொஞ்ச நேரம் நிறுத்து", ntH1: "1 மணி நேரம்", ntH8: "8 மணி நேரம்", ntMorning: "காலை 7 மணி வரை",
     ntPausedUntil: "நிறுத்தி வச்சிருக்கு, இந்த நேரம் வரை:", ntResume: "மறுபடியும் on பண்ணு", ntSilent: "🔇 Sound இல்லாம (Android-ல vibration மட்டும்)", ntSaved: "Save ஆச்சு",
@@ -1043,9 +1046,8 @@ async function renderChats() {
   if (seq !== S.seq) return;
   app.replaceChildren(
     h("div", { class: "top" },
-      h("div", { class: "grow" }, h("h1", {}, S.me.display_name), h("div", { class: "sub" }, LANG_NAMES[S.me.lang])),
-      h("button", { onclick: renderNotify, "aria-label": t("ntTitle") }, S.np?.mode === "off" || (S.np?.pause_until && Date.parse(S.np.pause_until) > Date.now()) ? "🔕" : "🔔"),
-      h("button", { onclick: renderFont, "aria-label": t("fontTitle"), style: "font-weight:700" }, t("fontBtn")),
+      h("div", { class: "grow who" }, h("h1", {}, S.me.display_name), h("div", { class: "sub" }, LANG_NAMES[S.me.lang])),
+      h("button", { onclick: renderSettings, "aria-label": t("setTitle"), class: "gear" }, "⚙️"),
       isAdmin() ? h("button", { onclick: renderAdmin }, t("admin")) : null,
       h("button", { onclick: signOut }, t("signOut"))),
     board([rosterLine(), ...todayLines(list, pres ?? []), ...(await alertLines(list))]),
@@ -1076,6 +1078,20 @@ async function renderChats() {
           bottom.length ? [h("h2", { class: "muted" }, "ℹ️"), bottom.map(chatBtn)] : null]));
 }
 
+/** Заміна завсклада: працівники цієї доби (9:00–9:00) переходять у чат того, хто вийде замість */
+async function movePresence(day, fromSup, toSup) {
+  const { data: chats } = await sb.from("chats").select("id, supervisor_id").eq("kind", "shift").in("supervisor_id", [fromSup, toSup]);
+  const from = chats?.find((c) => c.supervisor_id === fromSup)?.id, to = chats?.find((c) => c.supervisor_id === toSup)?.id;
+  if (!from || !to) return;
+  const off = (d) => { const z = new Intl.DateTimeFormat("en", { timeZone: "Europe/Kyiv", timeZoneName: "shortOffset" }).formatToParts(d).find((x) => x.type === "timeZoneName")?.value ?? "GMT+2";
+    const m = z.match(/([+-])(\d+)/); return m ? `${m[1]}${m[2].padStart(2, "0")}:00` : "+02:00"; };
+  const at = (dd, hh) => { const g = new Date(`${dd}T12:00:00Z`); return new Date(`${dd}T${String(hh).padStart(2, "0")}:00:00${off(g)}`); };
+  const a = at(day, SHIFT_START), b = at(addDays(day, 1), SHIFT_START);
+  const { error } = await sb.from("shift_presence").update({ chat_id: to }).eq("chat_id", from)
+    .gte("starts_at", a.toISOString()).lt("starts_at", b.toISOString());
+  if (error) toast(error.message);
+}
+
 // 🗓 Сторінка графіка завскладів: 14 днів наперед, у кожен день можна поставити заміну
 function renderRoster() {
   leaveChat();
@@ -1096,8 +1112,11 @@ function renderRoster() {
       sups.filter((p) => p.id !== planned?.id).map((p) => h("option", { value: p.id }, `замість — ${p.display_name}`)));
     sel.value = cur;
     sel.addEventListener("change", async () => {
+      const before = dutySup(day).person?.id;
       S.subs = { ...(S.subs ?? {}) };
       if (sel.value) S.subs[day] = { sub: sel.value, for: planned?.id ?? null }; else delete S.subs[day];
+      const after = dutySup(day).person?.id;
+      if (before && after && before !== after) await movePresence(day, before, after);
       await save();
       renderRoster();
     });
@@ -2376,6 +2395,20 @@ function sampleMsg(who, mine, a, aLang, b, bLang) {
     part(a, aLang, ""), part(b, bLang, " second"));
 }
 
+// ⚙️ Налаштування: сповіщення і розмір тексту в одному місці
+function renderSettings() {
+  leaveChat();
+  const off = S.np?.mode === "off" || (S.np?.pause_until && Date.parse(S.np.pause_until) > Date.now());
+  app.replaceChildren(
+    h("div", { class: "top" },
+      h("button", { onclick: renderChats, "aria-label": t("back") }, "←"),
+      h("div", { class: "grow" }, h("h1", {}, `⚙️ ${t("setTitle")}`))),
+    h("div", { class: "page" },
+      h("button", { type: "button", class: "setbtn", onclick: renderNotify }, `${off ? "🔕" : "🔔"} ${t("ntTitle")}`),
+      h("button", { type: "button", class: "setbtn", onclick: renderFont }, h("b", {}, "Aa"), ` ${t("fontTitle")}`),
+      h("button", { class: "btn", type: "button", onclick: renderChats }, t("fontDone"))));
+}
+
 // ---------- особисті налаштування сповіщень ----------
 async function loadNotifyPrefs() {
   S.np = {};
@@ -2457,7 +2490,7 @@ function renderNotify() {
 
   app.replaceChildren(
     h("div", { class: "top" },
-      h("button", { onclick: renderChats, "aria-label": t("back") }, "←"),
+      h("button", { onclick: renderSettings, "aria-label": t("back") }, "←"),
       h("div", { class: "grow" }, h("h1", {}, `🔔 ${t("ntTitle")}`))),
     h("div", { class: "page" },
       h("div", { class: "card lbl" }, t(`ntRole_${S.me.role}`) ?? ""),
@@ -2517,7 +2550,7 @@ function renderFont() {
 
   app.replaceChildren(
     h("div", { class: "top" },
-      h("button", { onclick: renderChats, "aria-label": t("back") }, "←"),
+      h("button", { onclick: renderSettings, "aria-label": t("back") }, "←"),
       h("div", { class: "grow" }, h("h1", {}, t("fontTitle")))),
     h("div", { class: "page" },
       h("div", { class: "lbl" }, t("fontHint")),
