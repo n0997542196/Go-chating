@@ -69,7 +69,7 @@ const NAMES = [
   "Myroslava (Ukrainian: Мирослава) — supervisor",
   "Oleksandr (Ukrainian: Олександр) — recruiter",
   "Naveenkumar (Ukrainian: Навінкумар)",
-  "Narayanan (Ukrainian: Нараянан)",
+  "Elavarasan (Ukrainian: Елаварасан; in Tamil இளவரசன்; his surname is Narayanan — he is called Elavarasan)",
 ];
 
 const GLOSSARY = [
@@ -107,10 +107,18 @@ Rules:
 - Keep it short and simple, like a chat message.
 - If the input is Tamil or Malayalam typed in Latin letters (e.g. "naan saapida poren"), understand it as that language.
 - If the input has obvious voice-typing mistakes, translate what the person clearly meant.
+  If a part is garbled and you cannot tell what was meant, do NOT invent: translate the rest and put the unclear part
+  in square brackets with a question mark, e.g. «[90?]». Never add your own guesses like "ні, дядьку".
+- Tamil polite address to the (female) manager: மேம், மேடம், மேடம், and «மா» stuck to a word (ஓகேமா = "OK, ma'am",
+  சரிமா = "yes, ma'am") → Ukrainian «мадам». It is NOT a question and NOT "mother". «மாமா» or «அம்மா» said to the manager
+  in a work chat is a voice-recognition slip for «மேம்» → «мадам», never «мамо» / «дядьку».
+- Workers often speak to each other next to the phone («நீ போ», «வா», «வாங்கிட்டு வந்துரு»): keep who speaks to whom
+  as in the original; do not turn it into an order to the manager.
 - If the message asks the reader something and waits for an answer (a question, or a request to tell / write / answer,
   e.g. «Напишіть, хто захворів», «Зрозуміло?»), start the translation with a question marker:
   Tamil "கேள்வி: ", Ukrainian "Питання: ", Malayalam "ചോദ്യം: ", English "Question: ", Hindi "सवाल: ".
-  Never add the marker to statements, greetings, thanks or short replies like "Ok". Do not add it to "back".
+  Never add the marker to statements, greetings, thanks or short replies like "Ok", "OK ma'am". Add it only when you are
+  sure the person really asks something; when unsure, leave it out. Do not add it to "back".
 - Names are always spelled exactly: ${NAMES.join(", ")}.
 - Glossary: ${GLOSSARY.join("; ")}.
 - For each target also give "back": a literal translation of YOUR translation back into the source language,

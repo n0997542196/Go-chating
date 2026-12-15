@@ -550,6 +550,7 @@ async function sonioxStart(field, lang, onEnd) {
   const terms = [...new Set([
     ...Object.values(S.profiles).flatMap((p) => [p.name_uk, p.name_en, p.display_name]),
     "склад", "завсклад", "капте́рка", "фасувати", "сметана", "творог", "supervisor",
+    "மேம்", "Madam", "night shift", "day shift", "நைட் ஷிப்ட்", "காய்கறி", "Olya மேம்",
   ].filter(Boolean).map((x) => x.replace(/́/g, "")))].slice(0, 200);
 
   ws.onopen = () => {
