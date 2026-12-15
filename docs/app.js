@@ -463,7 +463,8 @@ function attachMic(btn, field, lang) {
       draw(); clearInterval(tick); tick = setInterval(draw, 1000);
     }
   };
-  const done = () => {
+  const done = (why) => {
+    if (why === "hand") userStop = true; // людина сама почала виправляти — це не збій
     const unexpected = active && !userStop && heard;
     const neverStarted = active && !userStop && !heard;
     active = false; session = null;
@@ -504,6 +505,19 @@ function followDictation(field) {
   field.scrollTop = field.scrollHeight;
 }
 
+/** Прибрати «е-е», «м-м» — звуки-паузи, які розпізнавання записує як слова */
+const cleanFillers = (x) => x
+  .replace(/(^|[\s,(])(?:е+-е+|е+-м+|м+-м+|е{3,}|м{3,}|а+-а+|uh+|um+|hmm+)(?=[\s,.!?)]|$),?/gi, "$1")
+  .replace(/\s+([,.!?])/g, "$1").replace(/,\s*,/g, ",").replace(/\s{2,}/g, " ");
+
+/** Людина сама почала виправляти текст — мікрофон зупиняється і більше нічого не переписує */
+function stopOnHandEdit(field, detach) {
+  const h2 = (e) => { if (e.isTrusted) detach(); };
+  field.addEventListener("beforeinput", h2);
+  field.addEventListener("keydown", h2);
+  return () => { field.removeEventListener("beforeinput", h2); field.removeEventListener("keydown", h2); };
+}
+
 function browserMic(field, lang, onEnd, onReady) {
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Rec) { onEnd(); toast(t("micNo")); return null; }
@@ -516,13 +530,15 @@ function browserMic(field, lang, onEnd, onReady) {
     if (detached) return;
     // замінюємо, а не дописуємо: деякі телефони присилають той самий результат кілька разів
     const said = Array.from(e.results).map((r) => r[0].transcript).join(" ");
-    field.value = base + said;
+    field.value = cleanFillers(base + said);
     field.dispatchEvent(new Event("input"));
     followDictation(field);
   };
+  let why;
+  const unhook = stopOnHandEdit(field, () => { if (!detached) { detached = true; why = "hand"; try { rec.stop(); } catch { /* ignore */ } } });
   rec.onstart = () => onReady?.();
   rec.onerror = () => { if (!detached) toast(t("micNo")); };
-  rec.onend = onEnd;
+  rec.onend = () => { unhook(); onEnd(why); };
   rec.start();
   return { stop: (detach) => { if (detach) detached = true; try { rec.stop(); } catch { /* ignore */ } } };
 }
@@ -580,13 +596,16 @@ async function sonioxStart(field, lang, onEnd, onReady) {
     stream.getTracks().forEach((tr) => tr.stop());
     ctx.close().catch(() => {});
   };
+  let unhook = () => {};
+  let why;
   const cleanup = () => {
     if (ended) return;
     ended = true;
+    unhook();
     clearTimeout(limit);
     stopAudio();
     try { ws.close(); } catch { /* ignore */ }
-    onEnd();
+    onEnd(why);
   };
 
   // Слова заводу й імена — щоб краще розпізнавались
@@ -625,7 +644,7 @@ async function sonioxStart(field, lang, onEnd, onReady) {
       if (tk.is_final) finalText += tk.text; else partial += tk.text;
     }
     if (!detached) {
-      field.value = (base + finalText + partial).replace(/\s+/g, " ").trimStart();
+      field.value = cleanFillers((base + finalText + partial).replace(/\s+/g, " ").trimStart());
       field.dispatchEvent(new Event("input"));
       followDictation(field);
     }
@@ -640,6 +659,7 @@ async function sonioxStart(field, lang, onEnd, onReady) {
     if (ws.readyState === 1) { ws.send(""); setTimeout(cleanup, 4000); } // порожнє повідомлення = кінець
     else cleanup();
   };
+  unhook = stopOnHandEdit(field, () => { why = "hand"; stop(true); });
   const limit = setTimeout(stop, 180000); // не більше 3 хвилин за раз (потім — повідомлення, що мікрофон вимкнувся)
   return { stop };
 }
@@ -1865,7 +1885,13 @@ function renderChat() {
 
   const text = h("textarea", { id: "text", rows: 1, placeholder: t("typeHere"), "aria-label": t("typeHere") });
   // поле росте разом із текстом (до ~40% екрана), щоб було видно, що надиктовано
-  text.addEventListener("input", () => { text.style.height = "auto"; text.style.height = `${Math.min(text.scrollHeight, Math.max(140, Math.round(window.innerHeight * 0.4)))}px`; });
+  text.addEventListener("input", () => {
+    const st = text.scrollTop;
+    const max = Math.max(140, Math.round(window.innerHeight * 0.4));
+    text.style.height = "auto";
+    text.style.height = `${Math.min(text.scrollHeight, max)}px`;
+    text.scrollTop = st; // не стрибати на початок під час виправлень
+  });
 
   const preview = h("div", { class: "preview", hidden: true });
   const goBtn = h("button", { class: "round go", type: "button", "aria-label": t("send") }, icon("send"));
