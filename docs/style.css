@@ -92,7 +92,7 @@ details .part { margin-top: 6px; }
   display: flex; flex-direction: column; gap: 8px;
 }
 .compose .row { display: flex; gap: 8px; align-items: flex-end; }
-.compose textarea { flex: 1; min-height: 44px; max-height: 140px; resize: none; border-radius: 22px; padding: 10px 16px; }
+.compose textarea { flex: 1; min-height: 44px; max-height: 40vh; resize: none; border-radius: 22px; padding: 10px 16px; }
 .round { width: 44px; height: 44px; border-radius: 22px; border: 0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 .round.mic { background: #F3E6CC; color: var(--brand); }
 .round.mic.on { background: #B3261E; color: #fff; }
@@ -417,3 +417,9 @@ body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%,
 .top .who h1, .top .who .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top .gear { font-size: 20px; }
 .page .setbtn { display: block; width: 100%; text-align: left; font-size: 18px; padding: 18px 16px; margin: 0 0 12px; border-radius: 16px; background: #fff; border: 1px solid #e3d9c6; }
+
+/* смужка мікрофона над полем вводу */
+.compose .micbar { text-align: center; font-weight: 700; font-size: 15px; padding: 7px 10px; margin: 0 0 6px; border-radius: 12px; }
+.compose .micbar.wait, .compose .micbar.finish { background: #FFF3C4; color: #6b4e00; }
+.compose .micbar.rec { background: #FFE1E1; color: #B00020; animation: micpulse 1.4s ease-in-out infinite; }
+@keyframes micpulse { 50% { background: #FFC9C9; } }

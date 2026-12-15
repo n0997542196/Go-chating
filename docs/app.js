@@ -45,6 +45,7 @@ const TXT = {
     deleteMsg: "Видалити", deleteAsk: "Видалити це повідомлення в усіх?", editedMark: "змінено",
     guideBtn: "🖼 Інструкція з картинками", guideTitle: "Інструкція", guideWorker: "Працівник", guideSup: "Завсклад", guideAdmin: "Адміністрація",
     setTitle: "Налаштування",
+    micWait: "⏳ Зачекайте, вмикаю мікрофон…", micListen: "🔴 Слухаю, говоріть ·", micFinish: "⏳ Дописую…", micStopped: "🎤 Мікрофон вимкнувся. Перевірте текст і натисніть 🎤, щоб говорити далі.",
     ntTitle: "Сповіщення", ntAll: "Усі", ntImportant: "Тільки важливі: згадки на ім'я й тривоги", ntOff: "Вимкнено",
     ntQuiet: "🌙 Тихі години щодня (сповіщення не приходять)", ntPause: "⏸ Пауза", ntH1: "1 год", ntH8: "8 год", ntMorning: "До ранку (7:00)",
     ntPausedUntil: "Пауза до", ntResume: "Увімкнути знову", ntSilent: "🔇 Без звуку (на Android — лише вібрація)", ntSaved: "Збережено",
@@ -85,6 +86,7 @@ const TXT = {
     deleteMsg: "Delete", deleteAsk: "Delete this message for everyone?", editedMark: "edited",
     guideBtn: "🖼 Guide with pictures", guideTitle: "Guide", guideWorker: "Worker", guideSup: "Supervisor", guideAdmin: "Managers",
     setTitle: "Settings",
+    micWait: "⏳ Wait, turning the mic on…", micListen: "🔴 Listening, speak ·", micFinish: "⏳ Finishing…", micStopped: "🎤 The mic turned off. Check the text and press 🎤 to speak more.",
     ntTitle: "Notifications", ntAll: "All", ntImportant: "Only important: mentions and alarms", ntOff: "Off",
     ntQuiet: "🌙 Quiet hours every day (no notifications)", ntPause: "⏸ Pause", ntH1: "1 hour", ntH8: "8 hours", ntMorning: "Until morning (7:00)",
     ntPausedUntil: "Paused until", ntResume: "Turn back on", ntSilent: "🔇 No sound (Android: vibration only)", ntSaved: "Saved",
@@ -126,6 +128,7 @@ const TXT = {
     deleteMsg: "நீக்கு", deleteAsk: "இந்த message-ஐ எல்லாருக்கும் நீக்கணுமா?", editedMark: "மாற்றப்பட்டது",
     guideBtn: "🖼 படங்களோட வழிகாட்டி", guideTitle: "வழிகாட்டி", guideWorker: "Worker", guideSup: "Supervisor", guideAdmin: "Managers",
     setTitle: "Settings",
+    micWait: "⏳ கொஞ்சம் wait பண்ணுங்க, mic on ஆகுது…", micListen: "🔴 கேக்குது, பேசுங்க ·", micFinish: "⏳ எழுதி முடிக்குது…", micStopped: "🎤 Mic off ஆயிடுச்சு. Text-ஐ பாருங்க, மறுபடியும் பேச 🎤 அழுத்துங்க.",
     ntTitle: "Notification", ntAll: "எல்லாம்", ntImportant: "முக்கியமானது மட்டும்: உங்க பேர் சொன்னா, alarm", ntOff: "Off",
     ntQuiet: "🌙 தினமும் அமைதி நேரம் (notification வராது)", ntPause: "⏸ கொஞ்ச நேரம் நிறுத்து", ntH1: "1 மணி நேரம்", ntH8: "8 மணி நேரம்", ntMorning: "காலை 7 மணி வரை",
     ntPausedUntil: "நிறுத்தி வச்சிருக்கு, இந்த நேரம் வரை:", ntResume: "மறுபடியும் on பண்ணு", ntSilent: "🔇 Sound இல்லாம (Android-ல vibration மட்டும்)", ntSaved: "Save ஆச்சு",
@@ -262,12 +265,12 @@ function icon(name, size = 20) {
 }
 
 let toastTimer;
-function toast(msg) {
+function toast(msg, ms = 3000) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+  toastTimer = setTimeout(() => el.classList.remove("show"), ms);
 }
 
 async function callFn(name, body) {
@@ -442,28 +445,66 @@ function speakBtn(id, text, lang, small = false, rate = 1) {
 /** Голосовий ввід у поле: спершу Soniox, якщо його не підключено — вбудований у браузер */
 function attachMic(btn, field, lang) {
   let session = null;
-  const done = () => { session = null; btn.classList.remove("on"); };
+  let active = false;   // мікрофон зараз слухає
+  let userStop = false; // людина сама натиснула «стоп» або надіслала
+  let bar = null, tick = null, t0 = 0, heard = false;
+  const hideBar = () => { clearInterval(tick); tick = null; bar?.remove(); bar = null; };
+  // Смужка над полем: «Зачекайте…» → «🔴 Слухаю 0:12» — видно, що мікрофон справді пише
+  const showBar = (state) => {
+    const compose = field.closest(".compose");
+    if (!compose) return;
+    if (!bar) { bar = h("div", { class: "micbar" }); compose.prepend(bar); }
+    bar.className = `micbar ${state}`;
+    if (state === "wait") bar.textContent = t("micWait");
+    else if (state === "finish") { clearInterval(tick); bar.textContent = t("micFinish"); }
+    else {
+      t0 = Date.now();
+      const draw = () => { const sec = Math.floor((Date.now() - t0) / 1000); if (bar) bar.textContent = `${t("micListen")} ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; };
+      draw(); clearInterval(tick); tick = setInterval(draw, 1000);
+    }
+  };
+  const done = () => {
+    const unexpected = active && !userStop && heard;
+    const neverStarted = active && !userStop && !heard;
+    active = false; session = null;
+    btn.classList.remove("on");
+    hideBar();
+    if (unexpected) { // вимкнувся сам (мережа, ліміт часу) — сказати про це, щоб людина не говорила в порожнечу
+      try { navigator.vibrate?.([200, 100, 200]); } catch { /* ignore */ }
+      toast(t("micStopped"), 7000);
+    } else if (neverStarted && !document.getElementById("toast")?.classList.contains("show")) toast(t("micNo"));
+  };
   // Зупинити й від'єднати від поля (після надсилання мікрофон нічого не дописує)
-  btn.stopMic = () => { if (session) { session.stop(true); session = null; } btn.classList.remove("on"); };
+  btn.stopMic = () => { userStop = true; if (session) { session.stop(true); session = null; } active = false; btn.classList.remove("on"); hideBar(); };
   btn.addEventListener("click", async () => {
-    if (session) { session.stop(); return; }
+    if (session) { userStop = true; showBar("finish"); session.stop(); return; }
+    if (active) return; // ще під'єднується
+    userStop = false; active = true;
     btn.classList.add("on");
+    showBar("wait");
+    heard = false;
+    const ready = () => { heard = true; showBar("rec"); };
     if (S.sttMode !== "browser") {
       try {
-        session = await sonioxStart(field, lang, done);
+        session = await sonioxStart(field, lang, done, ready);
         return;
       } catch (e) {
         if (e.message === "no_key") S.sttMode = "browser";
-        else if (e.name === "NotAllowedError") { done(); return toast(t("micAllow")); }
+        else if (e.name === "NotAllowedError") { userStop = true; done(); return toast(t("micAllow")); }
         else console.warn("soniox", e);
       }
     }
-    session = browserMic(field, lang, done);
+    session = browserMic(field, lang, done, ready);
   });
   return btn;
 }
 
-function browserMic(field, lang, onEnd) {
+/** Під час диктування поле росте й показує останні слова */
+function followDictation(field) {
+  field.scrollTop = field.scrollHeight;
+}
+
+function browserMic(field, lang, onEnd, onReady) {
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Rec) { onEnd(); toast(t("micNo")); return null; }
   const rec = new Rec();
@@ -477,7 +518,9 @@ function browserMic(field, lang, onEnd) {
     const said = Array.from(e.results).map((r) => r[0].transcript).join(" ");
     field.value = base + said;
     field.dispatchEvent(new Event("input"));
+    followDictation(field);
   };
+  rec.onstart = () => onReady?.();
   rec.onerror = () => { if (!detached) toast(t("micNo")); };
   rec.onend = onEnd;
   rec.start();
@@ -490,7 +533,7 @@ process(i){const c=i[0]&&i[0][0];if(c){const o=new Int16Array(c.length);for(let 
 this.b.push(o);this.n+=o.length;if(this.n>=sampleRate/10){const r=new Int16Array(this.n);let p=0;for(const x of this.b){r.set(x,p);p+=x.length}this.b=[];this.n=0;this.port.postMessage(r.buffer,[r.buffer])}}return true}}
 registerProcessor('pcm',P);`;
 
-async function sonioxStart(field, lang, onEnd) {
+async function sonioxStart(field, lang, onEnd, onReady) {
   // звук створюємо одразу під час натискання — інакше iPhone його не вмикає
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
   ctx.resume().catch(() => {});
@@ -566,6 +609,7 @@ async function sonioxStart(field, lang, onEnd) {
       context: { general: [{ key: "domain", value: "dairy factory work chat" }], terms },
     }));
     for (const b of queue.splice(0)) ws.send(b);
+    onReady?.();
   };
   ws.onmessage = (e) => {
     let r;
@@ -583,6 +627,7 @@ async function sonioxStart(field, lang, onEnd) {
     if (!detached) {
       field.value = (base + finalText + partial).replace(/\s+/g, " ").trimStart();
       field.dispatchEvent(new Event("input"));
+      followDictation(field);
     }
     if (r.finished) cleanup();
   };
@@ -595,7 +640,7 @@ async function sonioxStart(field, lang, onEnd) {
     if (ws.readyState === 1) { ws.send(""); setTimeout(cleanup, 4000); } // порожнє повідомлення = кінець
     else cleanup();
   };
-  const limit = setTimeout(stop, 120000); // не більше 2 хвилин за раз
+  const limit = setTimeout(stop, 180000); // не більше 3 хвилин за раз (потім — повідомлення, що мікрофон вимкнувся)
   return { stop };
 }
 
@@ -1819,7 +1864,8 @@ function renderChat() {
   const canWrite = !S.preview && (isAdmin() || !chat.admins_only_post);
 
   const text = h("textarea", { id: "text", rows: 1, placeholder: t("typeHere"), "aria-label": t("typeHere") });
-  text.addEventListener("input", () => { text.style.height = "auto"; text.style.height = `${Math.min(text.scrollHeight, 140)}px`; });
+  // поле росте разом із текстом (до ~40% екрана), щоб було видно, що надиктовано
+  text.addEventListener("input", () => { text.style.height = "auto"; text.style.height = `${Math.min(text.scrollHeight, Math.max(140, Math.round(window.innerHeight * 0.4)))}px`; });
 
   const preview = h("div", { class: "preview", hidden: true });
   const goBtn = h("button", { class: "round go", type: "button", "aria-label": t("send") }, icon("send"));
