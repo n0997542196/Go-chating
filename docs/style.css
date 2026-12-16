@@ -488,3 +488,23 @@ body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%,
 .bracket.folded { padding: 0; }
 .blabel .fold { flex: 0 0 auto; }
 .schedcard .shead .scell b { font-size: 12px; }
+
+/* ---------- перша сторінка: «Куди писати» / «Подивитися» ---------- */
+.chatlist button { font-size: 15px; padding: 13px 14px; }
+.start2 h2 { font-size: 16px; margin: 14px 2px 6px; }
+.chatlist .big { font-size: 17px; padding: 14px; }
+.chatlist .cname small { display: block; font-size: 12.5px; font-weight: 500; opacity: .8; margin-top: 2px; }
+.chatlist .big.duty { background: #E3F4DC; border-left-color: #138808; }
+.chatlist .big.mine { background: #FFF; }
+.chatlist details.issues { background: var(--card); border-radius: 14px; padding: 2px 10px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.chatlist details.issues summary { padding: 12px 4px; font-weight: 600; font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.chatlist details.issues summary .badge { margin-left: auto; }
+.chatlist details.issues[open] { padding-bottom: 8px; }
+.chatlist details.issues button { margin-top: 6px; }
+.chatlist .hub { border-left-color: #0057B7; }
+
+/* «Переглянути очима»: підпис, список і кнопка одне під одним — імена не наїжджають */
+.lookas .lookrow { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 12px; }
+.lookas .lookrole { min-width: 0; }
+.lookas .lookrow select { width: 100%; min-width: 0; }
+.lookas .lookrow .btn { width: 100%; }

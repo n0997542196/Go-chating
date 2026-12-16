@@ -45,6 +45,9 @@ const TXT = {
     deleteMsg: "Видалити", deleteAsk: "Видалити це повідомлення в усіх?", editedMark: "змінено",
     guideBtn: "🖼 Інструкція з картинками", guideTitle: "Інструкція", guideWorker: "Працівник", guideSup: "Завсклад", guideAdmin: "Адміністрація",
     setTitle: "Налаштування",
+    whereTitle: "✍️ Куди писати", lookTitle: "📖 Подивитися", whereWork: "коли ти на роботі", whereOff: "коли ти не на роботі: гуртожиток, їжа, побут",
+    dutyNow: "зміна зараз", myShiftChat: "твій чат зміни", issuesTitle: "Ще: поломки, здоров'я", infoHub: "📚 Правила й інформація",
+    otherChats: "🗂 Інші чати", toolsTitle: "🛠 Інструменти", audAll: "бачать усі", audWorker: "тільки працівники", audSup: "тільки завсклади",
     refresh: "Оновити чат", refreshed: "🔄 Оновлено", photoBtn: "Надіслати фото", photoSending: "⏳ Надсилаю фото…", photoFail: "⚠️ Фото не надіслалося. Спробуйте ще раз.",
     photoGone: "📷 Фото видалено (минуло 60 днів)", photoPin: "📌 Зберегти назавжди", photoPinned: "📌 Збережено назавжди", photoUnpin: "Зняти 📌",
     schTitle: "Графік змін", schDate: "Дата", schDay: "ДЕНЬ", schNight: "НІЧ", schRest: "ВІДПО­ЧИНОК", schAfter24: "після 24h", schToday: "сьогодні",
@@ -95,6 +98,9 @@ const TXT = {
     deleteMsg: "Delete", deleteAsk: "Delete this message for everyone?", editedMark: "edited",
     guideBtn: "🖼 Guide with pictures", guideTitle: "Guide", guideWorker: "Worker", guideSup: "Supervisor", guideAdmin: "Managers",
     setTitle: "Settings",
+    whereTitle: "✍️ Where to write", lookTitle: "📖 Read", whereWork: "when you are at work", whereOff: "when you are not at work: hostel, food, daily life",
+    dutyNow: "on shift now", myShiftChat: "your shift chat", issuesTitle: "More: breakdowns, health", infoHub: "📚 Rules and information",
+    otherChats: "🗂 Other chats", toolsTitle: "🛠 Tools", audAll: "everyone", audWorker: "workers only", audSup: "supervisors only",
     refresh: "Refresh chat", refreshed: "🔄 Updated", photoBtn: "Send a photo", photoSending: "⏳ Sending the photo…", photoFail: "⚠️ The photo was not sent. Please try again.",
     photoGone: "📷 Photo deleted (after 60 days)", photoPin: "📌 Keep forever", photoPinned: "📌 Kept forever", photoUnpin: "Remove 📌",
     schTitle: "Work schedule", schDate: "Date", schDay: "DAY", schNight: "NIGHT", schRest: "REST", schAfter24: "after 24h", schToday: "today",
@@ -146,6 +152,9 @@ const TXT = {
     deleteMsg: "நீக்கு", deleteAsk: "இந்த message-ஐ எல்லாருக்கும் நீக்கணுமா?", editedMark: "மாற்றப்பட்டது",
     guideBtn: "🖼 படங்களோட வழிகாட்டி", guideTitle: "வழிகாட்டி", guideWorker: "Worker", guideSup: "Supervisor", guideAdmin: "Managers",
     setTitle: "Settings",
+    whereTitle: "✍️ எங்க எழுதணும்", lookTitle: "📖 பாக்க", whereWork: "வேலையில இருக்கும்போது", whereOff: "வேலையில இல்லாதப்போ: hostel, சாப்பாடு, மத்த விஷயம்",
+    dutyNow: "இப்போ shift", myShiftChat: "உங்க shift chat", issuesTitle: "இன்னும்: பழுது, உடல்நலம்", infoHub: "📚 விதிகள் & தகவல்",
+    otherChats: "🗂 மத்த chats", toolsTitle: "🛠 Tools", audAll: "எல்லாரும்", audWorker: "workers மட்டும்", audSup: "supervisors மட்டும்",
     refresh: "Chat refresh பண்ணு", refreshed: "🔄 Update ஆச்சு", photoBtn: "Photo அனுப்பு", photoSending: "⏳ Photo அனுப்புது…", photoFail: "⚠️ Photo போகல. மறுபடியும் try பண்ணுங்க.",
     photoGone: "📷 Photo delete ஆச்சு (60 நாள் ஆச்சு)", photoPin: "📌 எப்பவும் வச்சிரு", photoPinned: "📌 எப்பவும் இருக்கும்", photoUnpin: "📌 எடு",
     schTitle: "Shift schedule", schDate: "தேதி", schDay: "பகல்", schNight: "இரவு", schRest: "ஓய்வு", schAfter24: "24h-க்கு அப்புறம்", schToday: "இன்னைக்கு",
@@ -1078,6 +1087,7 @@ function board(extraLines = []) {
 
 async function renderChats() {
   leaveChat();
+  S.backTo = null;
   const seq = S.seq; // якщо поки вантажиться людина вже відкрила іншу сторінку — старий список її не перемальовує
   const [{ data: chats }, { data: pres }, { data: mem }] = await Promise.all([
     sb.from("chats").select("*").order("sort").order("name"),
@@ -1120,8 +1130,8 @@ async function renderChats() {
     return xs.length ? h("div", { class: "unreadbox" }, h("h2", {}, t("unreadTitle")), xs.map(chatBtn)) : null;
   };
   // Дужка «хто бачить»; адміністрація може її згорнути — тоді біля назви лише кількість нових повідомлень
-  const bracket = (key, label, kids, cls = "", chatsIn = []) => {
-    const folded = isAdmin() && store.get(`fold:${key}`);
+  const bracket = (key, label, kids, cls = "", chatsIn = [], defFold = false) => {
+    const folded = isAdmin() && !!(store.get(`fold:${key}`) ?? defFold);
     const n = chatsIn.reduce((a, c) => a + (unread.get(c.id) ?? 0), 0);
     const head = h("div", { class: "blabel" }, label,
       isAdmin() ? h("button", { type: "button", class: "fold", onclick: () => { store.set(`fold:${key}`, folded ? 0 : 1); renderChats(); } },
@@ -1129,26 +1139,58 @@ async function renderChats() {
     return h("div", { class: `bracket ${cls}${folded ? " folded" : ""}` }, head, folded ? null : h("div", { class: "bbody" }, kids));
   };
 
-  const groups = [["info", "gInfo"], ["topic", "gTopic"], ["shift", "gShift"]];
   const wordsBtn = h("button", { class: "words", onclick: renderWords }, h("span", {}, t("words")));
-  const showWords = S.me.role === "worker";
   const isDutyChat = (c) => c.kind === "shift" && c.supervisor_id && c.supervisor_id === duty.person?.id;
-  const grouped = (items) => groups.map(([kind, label]) => {
-    const xs = items.filter((c) => (c.kind === kind || (kind === "topic" && c.kind === "ask")) && !pinned.includes(c))
-      .sort((a, b) => (a.kind === "ask" ? 0 : 1) - (b.kind === "ask" ? 0 : 1) || (a.sort ?? 99) - (b.sort ?? 99));
-    if (kind === "shift") xs.sort((a, b) => isDutyChat(b) - isDutyChat(a) || greenCount(b) - greenCount(a)); // сьогоднішня зміна — першою
-    if (!xs.length) return null;
-    return [h("h2", {}, t(label)), xs.map(chatBtn)];
-  });
-  const mark = (c) => { const b = chatBtn(c); b.classList.add(isSchedule(c) ? "sched" : isCommon(c) ? "common" : "start"); return b; };
-  // Угорі: «Розклад» і «Спільний чат». «Як користуватися» — перший пункт у «Правила й інформація».
-  const schedule = list.filter(isSchedule);
-  const pinned = [...schedule, ...list.filter(isCommon)];
-  // Працівник бачить лише чат завсклада, який зараз на зміні, — і він найвищий у списку
-  const dutyChats = S.me.role === "worker" ? list.filter(isDutyChat) : [];
-  const workerList = S.me.role === "worker" ? list.filter((c) => c.kind !== "shift") : list;
+  // Велика кнопка «куди писати»: назва + підказка, коли сюди писати
+  const big = (c, cls, sub) => {
+    if (!c) return null;
+    const b = chatBtn(c);
+    b.classList.add("big", cls);
+    if (sub) b.querySelector(".cname").append(h("small", {}, sub));
+    return b;
+  };
+  const sumUnread = (xs) => xs.reduce((n, c) => n + (unread.get(c.id) ?? 0), 0);
+  const scheduleC = list.find(isSchedule);
+  const commonC = list.find(isCommon);
+  const shiftChats = list.filter((c) => c.kind === "shift");
+  const dutyC = shiftChats.find(isDutyChat);
+  const myShiftC = S.me.role === "supervisor" ? shiftChats.find((c) => c.supervisor_id === S.me.id) : null;
+  const guestChats = list.filter((c) => c.audience === "guest");
+  const issueChats = list.filter((c) => c.kind === "topic" && !isCommon(c) && c.audience !== "guest");
+  const infoChats = list.filter((c) => c.kind === "info" && !isSchedule(c));
+  const onShift = !!(dutyC && amGreen(dutyC)) || (pres ?? []).some((p) => isGreenIn([p], S.me.id));
+  const issues = issueChats.length
+    ? h("details", { class: "issues" }, h("summary", {}, t("issuesTitle"),
+        sumUnread(issueChats) ? h("span", { class: "badge" }, String(sumUnread(issueChats))) : null), issueChats.map(chatBtn))
+    : null;
+  const infoBtn = infoChats.length
+    ? h("button", { class: "k-info hub", onclick: renderInfoHub },
+        h("span", { class: "cname" }, t("infoHub")),
+        h("span", { class: "cright" }, sumUnread(infoChats) ? h("span", { class: "badge" }, String(sumUnread(infoChats))) : null))
+    : null;
+  const schedBtn = scheduleC ? (() => { const b = chatBtn(scheduleC); b.classList.add("sched"); return b; })() : null;
+
+  // ✍️ Куди писати — залежить від ролі
+  let write = [];
+  if (S.me.role === "worker") {
+    const sup = big(dutyC, "duty", t("whereWork"));
+    const com = big(commonC, "common", t("whereOff"));
+    write = onShift ? [sup, com] : [com, sup]; // на зміні — першим завсклад, не на зміні — спільний чат
+  } else if (S.me.role === "supervisor") {
+    write = [big(myShiftC, myShiftC && isDutyChat(myShiftC) ? "duty" : "mine", t("myShiftChat")), big(commonC, "common")];
+  } else if (isAdmin()) {
+    write = [big(commonC, "common"), big(dutyC, "duty", t("dutyNow"))];
+  } else {
+    write = [big(commonC, "common")];
+  }
+  write.push(...guestChats.map((c) => big(c, "guest")), issues);
+
+  // Усе, що не потрапило вище, — для адміністрації в «Інші чати» (нічого не губиться)
+  const shown = new Set([scheduleC, commonC, dutyC, myShiftC, ...guestChats, ...issueChats, ...infoChats].filter(Boolean).map((c) => c.id));
+  const others = list.filter((c) => !shown.has(c.id))
+    .sort((a, b) => (a.kind === "shift" ? 0 : 1) - (b.kind === "shift" ? 0 : 1) || (a.sort ?? 99) - (b.sort ?? 99));
+
   if (seq !== S.seq) return;
-  const allChats = list.filter((c) => (c.audience ?? "all") === "all" && c.kind !== "shift" && !isSchedule(c) && !isCommon(c));
   app.replaceChildren(
     h("div", { class: "top" },
       h("div", { class: "grow who" }, h("h1", {}, S.me.display_name), h("div", { class: "sub" }, LANG_NAMES[S.me.lang])),
@@ -1157,7 +1199,7 @@ async function renderChats() {
       h("button", { onclick: signOut }, t("signOut"))),
     board([rosterLine(), ...todayLines(list, pres ?? []), ...(await alertLines(list))]),
     breakSlot(),
-    h("div", { class: "page chatlist" },
+    h("div", { class: "page chatlist start2" },
       h("button", { type: "button", class: "installbtn", hidden: !installPrompt, onclick: async () => {
         if (!installPrompt) return;
         installPrompt.prompt();
@@ -1166,24 +1208,47 @@ async function renderChats() {
         document.querySelector(".installbtn")?.remove();
       } }, t("installApp")),
       pushBar(),
-      isDev() ? h("button", { type: "button", class: "regbtn", onclick: renderRegister }, "📋 Реєстр: хто зайшов, сповіщення, паролі (бачить тільки Наташа)") : null,
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
-      unreadBlock(),
+      h("h2", {}, t("whereTitle")),
+      write,
+      h("h2", {}, t("lookTitle")),
+      schedBtn,
+      isAdmin() ? h("button", { type: "button", class: "rosterbtn", onclick: renderRoster }, t("rosterBtn")) : null,
+      infoBtn,
+      S.me.role === "worker" ? wordsBtn : null,
       isAdmin()
-        // адміністрація бачить усе; дужки показують, хто що бачить, і згортаються
-        ? [bracket("adm", t("forAdmins"), [
-            h("button", { type: "button", class: "rosterbtn", onclick: renderRoster }, t("rosterBtn")),
-            S.preview ? null : lookAsCard()], "b-adm"),
-          bracket("all", t("forAll"), [pinned.map(mark), grouped(allChats)], "b-all", [...pinned, ...allChats]),
-          list.some((c) => c.audience === "guest")
-            ? bracket("guest", t("forGuests"), list.filter((c) => c.audience === "guest").map(chatBtn), "b-guest", list.filter((c) => c.audience === "guest")) : null,
-          bracket("shift", t("forShifts"), grouped(list.filter((c) => c.kind === "shift")), "b-shift", list.filter((c) => c.kind === "shift")),
-          bracket("workers", t("forWorkers"), [wordsBtn, grouped(list.filter((c) => c.audience === "worker"))], "b-workers", list.filter((c) => c.audience === "worker")),
-          bracket("sup", t("forSupervisors"), list.filter((c) => c.audience === "supervisor").map(chatBtn), "b-sup", list.filter((c) => c.audience === "supervisor"))]
-        : [dutyChats.length ? [h("h2", {}, t("dutyChat")), dutyChats.map(chatBtn)] : null,
-          pinned.map(mark),
-          grouped(workerList),
-          showWords ? wordsBtn : null]));
+        ? [others.length ? bracket("others", t("otherChats"), others.map(chatBtn), "b-shift", others, true) : null,
+          bracket("tools", t("toolsTitle"), [
+            isDev() ? h("button", { type: "button", class: "regbtn", onclick: renderRegister }, "📋 Реєстр: хто зайшов, сповіщення, паролі (бачить тільки Наташа)") : null,
+            S.preview ? null : lookAsCard(),
+            wordsBtn], "b-adm", [], true)]
+        : null));
+}
+
+/** 📚 Правила й інформація: усі розділи «для читання» на одній сторінці */
+async function renderInfoHub() {
+  leaveChat();
+  const seq = S.seq;
+  const [{ data: chats }, { data: mem }] = await Promise.all([
+    sb.from("chats").select("*").eq("kind", "info").order("sort").order("name"),
+    sb.from("chat_members").select("chat_id").eq("user_id", S.me.id),
+  ]);
+  const myChats = new Set((mem ?? []).map((m) => m.chat_id));
+  const list = (chats ?? []).filter((c) => !isSchedule(c) && (isAdmin() || myChats.has(c.id)));
+  const unread = await unreadCounts(list);
+  if (seq !== S.seq) return;
+  const aud = (c) => (c.audience === "worker" ? t("audWorker") : c.audience === "supervisor" ? t("audSup") : t("audAll"));
+  app.replaceChildren(
+    h("div", { class: "top" },
+      h("button", { onclick: renderChats, "aria-label": t("back") }, "←"),
+      h("div", { class: "grow" }, h("h1", {}, t("infoHub")))),
+    h("div", { class: "page chatlist start2" },
+      list.map((c) => {
+        const n = unread.get(c.id) ?? 0;
+        return h("button", { class: `k-info${n ? " has-unread" : ""}`, onclick: () => { S.backTo = renderInfoHub; openChat(c); } },
+          h("span", { class: "cname" }, chatName(c), isAdmin() ? h("small", {}, aud(c)) : null),
+          h("span", { class: "cright" }, n ? h("span", { class: "badge" }, n > 99 ? "99+" : String(n)) : null));
+      })));
 }
 
 /** Заміна завсклада: працівники цієї доби (9:00–9:00) переходять у чат того, хто вийде замість */
@@ -1716,10 +1781,10 @@ function scheduleCard(ws) {
   const notes = ws.notes?.[lang] ?? ws.notes?.en ?? [];
   return h("div", { class: "schedcard" },
     h("h3", {}, `📅 ${t("schTitle")} · ${fmt(ws.from, { day: "numeric" })}–${fmt(ws.to, { day: "numeric", month: "long" })}`),
-    h("div", { class: "srow shead" }, h("div", { class: "scell sdate" }, t("schDate")),
-      h("div", { class: "scell sday" }, h("b", {}, t("schDay")), h("small", {}, "9:00–21:00")),
-      h("div", { class: "scell snight" }, h("b", {}, t("schNight")), h("small", {}, "21:00–9:00")),
-      h("div", { class: "scell srest" }, h("b", {}, t("schRest")))),
+    h("div", { class: "srow shead" }, h("div", { class: "scell sdate" }, t("schDate"), lang !== "en" ? h("small", {}, "Date") : null),
+      h("div", { class: "scell sday" }, h("b", {}, t("schDay")), lang !== "en" ? h("small", {}, "DAY") : null, h("small", {}, "9:00–21:00")),
+      h("div", { class: "scell snight" }, h("b", {}, t("schNight")), lang !== "en" ? h("small", {}, "NIGHT") : null, h("small", {}, "21:00–9:00")),
+      h("div", { class: "scell srest" }, h("b", {}, t("schRest")), lang !== "en" ? h("small", {}, "REST") : null)),
     rows,
     h("div", { class: "snote" }, [...notes, t("sch24")].map((n) => h("div", {}, n))),
     h("h3", {}, `💰 ${t("schPayTitle")}`),
@@ -2168,7 +2233,7 @@ function renderChat() {
 
   app.replaceChildren(
     h("div", { class: "top" },
-      h("button", { onclick: renderChats, "aria-label": t("chats") }, S.me.role === "supervisor" ? "☰" : "←"),
+      h("button", { onclick: () => (S.backTo ?? renderChats)(), "aria-label": t("chats") }, S.me.role === "supervisor" && !S.backTo ? "☰" : "←"),
       h("div", { class: "grow" }, h("h1", {}, chatName(chat))),
       h("button", { type: "button", "aria-label": t("refresh"), title: t("refresh"), onclick: async (e) => {
         const b = e.currentTarget; b.disabled = true; b.classList.add("spin");
@@ -2190,7 +2255,7 @@ function renderChat() {
     canWrite
       ? h("div", { class: "compose" },
         preview, phrasePanel, mentionBox,
-        h("div", { class: "row" }, phraseBtn, photoBtn, photoInput, micBtn, text, goBtn))
+        h("div", { class: "row" }, S.me.role === "supervisor" && chat.kind === "shift" ? phraseBtn : null, photoBtn, photoInput, micBtn, text, goBtn))
       : h("div", { class: "compose" }, h("div", { class: "lbl", style: "text-align:center" }, S.preview ? `👁 ${t("previewOnly")}` : t("adminsOnly"))));
   if (isSchedule(chat) && S.workSchedule) list.prepend(scheduleCard(S.workSchedule));
   if (chat.kind === "info") list.scrollTop = 0; // правила читають згори вниз
