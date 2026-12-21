@@ -533,3 +533,4 @@ body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%,
 @keyframes newsblink { 50% { background: #E53935; } }
 .chatlist .news { border-left-color: #C62828; background: #FFF1F0; }
 .chatlist .complaints { border-left-color: #8a1c1c; background: #FBE9E7; }
+.guidebar.ping { background: #c62828; color: #fff; border-color: #c62828; }

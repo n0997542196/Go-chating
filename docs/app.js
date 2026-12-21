@@ -2226,6 +2226,25 @@ async function sendPhrase(p) {
   });
 }
 
+/** «📢 Надіслати сповіщення» — для адміністрації в «Важливо» і «Скарги»:
+ *  сповіщення про першу з останньої пачки ваших повідомлень (щоб у сповіщенні був заголовок) */
+function pingBar(chat) {
+  if (!isAdmin() || S.preview || !["Important: what's new", "Complaints"].includes(chat.name_en)) return null;
+  return h("button", { type: "button", class: "guidebar ping", onclick: async (e) => {
+    const mine = S.messages.filter((m) => m.sender_id === S.me.id && !m._status);
+    if (!mine.length) { toast("Тут немає ваших повідомлень — сповіщення надсилається про ваше повідомлення.", 4000); return; }
+    const last = new Date(mine[mine.length - 1].created_at).getTime();
+    const first = mine.find((m) => new Date(m.created_at).getTime() >= last - 10 * 60 * 1000);
+    if (!confirm("Надіслати працівникам сповіщення про нові повідомлення в цьому розділі?")) return;
+    const b = e.currentTarget; b.disabled = true;
+    try {
+      const r = await callFn("notify", { action: "send", message_id: first.id });
+      toast(`✅ Надіслано: ${r?.sent ?? 0}`, 2500);
+    } catch (err) { console.warn("ping", err); toast("⚠️ Не вдалося. Спробуйте ще раз.", 4000); }
+    finally { b.disabled = false; }
+  } }, "📢 Надіслати сповіщення працівникам");
+}
+
 function renderChat() {
   const chat = S.chat;
   const isShift = chat.kind === "shift";
@@ -2358,6 +2377,7 @@ function renderChat() {
       canManagePresence() ? h("button", { onclick: renderRating, "aria-label": "Оцінки за зміну" }, "⭐") : null,
       canManagePresence() ? h("button", { onclick: renderPresence, "aria-label": "Хто на зміні" }, "🕘") : null),
     isHowto(chat) && guideRole() ? h("button", { type: "button", class: "guidebar", onclick: () => renderGuide(chat) }, t("guideBtn")) : null,
+    pingBar(chat),
     breakSlot(),
     ratingBar(),
     isShift ? peopleStrip() : null,
