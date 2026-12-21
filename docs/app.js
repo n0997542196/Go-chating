@@ -45,6 +45,11 @@ const TXT = {
     deleteMsg: "Видалити", deleteAsk: "Видалити це повідомлення в усіх?", editedMark: "змінено",
     guideBtn: "🖼 Інструкція з картинками", guideTitle: "Інструкція", guideWorker: "Працівник", guideSup: "Завсклад", guideAdmin: "Адміністрація",
     setTitle: "Налаштування",
+    schAbsent: "не вийшов", schNotComing: "не приїде", schOffBoth: "ВИХІДНИЙ · відпочивають обидва", schNoDayOff: "Вихідного немає (скасовано)", schChanged: "змінено",
+    schFactTitle: "🧾 Фактично відпрацьовано станом на сьогодні", schInProgress: "триває", schSlotD: "день", schSlotN: "ніч", schSlot24: "24 год",
+    schFactNote: "Рахуються зміни, які вже закінчилися. Пропуски й неповні зміни відмічає адміністрація. Остаточна сума — за зчитувачем на прохідній.",
+    markOk: "✅ Вийшов, як у графіку", markAbsent: "❌ Не вийшов", markPart: "⏱ Відпрацював менше годин…", markCancel: "Скасувати", markPrompt: "Скільки годин відпрацював?",
+    newsBanner: "⚠️ Нова важлива інформація — обов'язково прочитайте",
     whereTitle: "✍️ Куди писати", lookTitle: "📖 Подивитися", whereWork: "коли ти на роботі", whereOff: "коли ти не на роботі: гуртожиток, їжа, побут",
     dutyNow: "зміна зараз", myShiftChat: "твій чат зміни", issuesTitle: "Ще: поломки, здоров'я", infoHub: "📚 Правила й інформація",
     otherChats: "🗂 Інші чати", toolsTitle: "🛠 Інструменти", audAll: "бачать усі", audWorker: "тільки працівники", audSup: "тільки завсклади",
@@ -98,6 +103,11 @@ const TXT = {
     deleteMsg: "Delete", deleteAsk: "Delete this message for everyone?", editedMark: "edited",
     guideBtn: "🖼 Guide with pictures", guideTitle: "Guide", guideWorker: "Worker", guideSup: "Supervisor", guideAdmin: "Managers",
     setTitle: "Settings",
+    schAbsent: "absent", schNotComing: "not coming", schOffBoth: "DAY OFF · both workers rest", schNoDayOff: "No day off (cancelled)", schChanged: "changed",
+    schFactTitle: "🧾 Actually worked as of today", schInProgress: "in progress", schSlotD: "day", schSlotN: "night", schSlot24: "24h",
+    schFactNote: "Only finished shifts count. Absences and short shifts are marked by the managers. Final pay is counted from the face scan.",
+    markOk: "✅ Worked as planned", markAbsent: "❌ Absent", markPart: "⏱ Worked fewer hours…", markCancel: "Cancel", markPrompt: "How many hours did he work?",
+    newsBanner: "⚠️ New important information — please read",
     whereTitle: "✍️ Where to write", lookTitle: "📖 Read", whereWork: "when you are at work", whereOff: "when you are not at work: hostel, food, daily life",
     dutyNow: "on shift now", myShiftChat: "your shift chat", issuesTitle: "More: breakdowns, health", infoHub: "📚 Rules and information",
     otherChats: "🗂 Other chats", toolsTitle: "🛠 Tools", audAll: "everyone", audWorker: "workers only", audSup: "supervisors only",
@@ -152,6 +162,11 @@ const TXT = {
     deleteMsg: "நீக்கு", deleteAsk: "இந்த message-ஐ எல்லாருக்கும் நீக்கணுமா?", editedMark: "மாற்றப்பட்டது",
     guideBtn: "🖼 படங்களோட வழிகாட்டி", guideTitle: "வழிகாட்டி", guideWorker: "Worker", guideSup: "Supervisor", guideAdmin: "Managers",
     setTitle: "Settings",
+    schAbsent: "வரல", schNotComing: "வரமாட்டார்", schOffBoth: "லீவு · ரெண்டு பேருக்கும் ஓய்வு", schNoDayOff: "லீவு இல்ல (ரத்து)", schChanged: "மாற்றம்",
+    schFactTitle: "🧾 இன்னைக்கு வரை உண்மையா வேலை செஞ்சது", schInProgress: "நடந்துட்டு இருக்கு", schSlotD: "பகல்", schSlotN: "இரவு", schSlot24: "24 மணி",
+    schFactNote: "முடிஞ்ச shift மட்டும் கணக்குல வரும். வராத நாள், குறைஞ்ச மணி நேரத்தை manager குறிப்பாங்க. இறுதி தொகை checkpost reader (face scan) வச்சு கணக்கு.",
+    markOk: "✅ Schedule படி வந்தாரு", markAbsent: "❌ வரல", markPart: "⏱ குறைஞ்ச மணி நேரம்…", markCancel: "Cancel", markPrompt: "எத்தனை மணி நேரம் வேலை செஞ்சாரு?",
+    newsBanner: "⚠️ புது முக்கிய தகவல் — கண்டிப்பா படிங்க",
     whereTitle: "✍️ எங்க எழுதணும்", lookTitle: "📖 பாக்க", whereWork: "வேலையில இருக்கும்போது", whereOff: "வேலையில இல்லாதப்போ: hostel, சாப்பாடு, மத்த விஷயம்",
     dutyNow: "இப்போ shift", myShiftChat: "உங்க shift chat", issuesTitle: "இன்னும்: பழுது, உடல்நலம்", infoHub: "📚 விதிகள் & தகவல்",
     otherChats: "🗂 மத்த chats", toolsTitle: "🛠 Tools", audAll: "எல்லாரும்", audWorker: "workers மட்டும்", audSup: "supervisors மட்டும்",
@@ -205,7 +220,7 @@ const TXT = {
 const CHAT_TA = {
   "Як користуватися": "GoChat app எப்படி use பண்றது", "Як користуватися програмою Гочат": "GoChat app எப்படி use பண்றது", "Розклад": "Shift அட்டவணை", "Інформація": "தகவல்",
   "Безпека та правила": "பாதுகாப்பு & விதிகள்", "Гуртожиток": "Hostel", "Документи": "ஆவணங்கள்",
-  "Питання і відповіді": "கேள்வி & பதில்", "Спільний чат": "எல்லாருக்கும் Chat", "Для вашого відома": "உங்க கவனத்துக்கு", "Зарплата": "சம்பளம்", "Чат з водієм": "Driver-ஓட chat", "Правила розкладу": "Schedule விதிகள்", "Чат з Олександром (рекрутер)": "Oleksandr-ஓட chat (recruiter)", "Знайомство": "அறிமுகம்", "Твоя робота: вантажник": "உங்க வேலை: Loader", "Їжа": "சாப்பாடு", "Поломки": "பழுது / Breakdowns", "Здоров'я": "உடல்நலம் / Health",
+  "Питання і відповіді": "கேள்வி & பதில்", "Спільний чат": "எல்லாருக்கும் Chat", "Для вашого відома": "உங்க கவனத்துக்கு", "Зарплата": "சம்பளம்", "Чат з водієм": "Driver-ஓட chat", "Правила розкладу": "Schedule விதிகள்", "Важливо: що нового": "முக்கியம்: புதுசா என்ன", "Скарги": "புகார்கள்", "Чат з Олександром (рекрутер)": "Oleksandr-ஓட chat (recruiter)", "Знайомство": "அறிமுகம்", "Твоя робота: вантажник": "உங்க வேலை: Loader", "Їжа": "சாப்பாடு", "Поломки": "பழுது / Breakdowns", "Здоров'я": "உடல்நலம் / Health",
 };
 
 const S = {
@@ -747,6 +762,7 @@ async function loadSettings() {
   S.roster = js("sup_roster", ROSTER_DEFAULT);
   S.subs = js("sup_subs", {});
   S.workSchedule = js("work_schedule", null);
+  S.attendance = js("work_attendance", {});
 }
 
 // ---------- 🗓 Графік завскладів: по черзі на добу (з 9:00 до 9:00), заміни ставить адміністрація ----------
@@ -1152,12 +1168,15 @@ async function renderChats() {
   const sumUnread = (xs) => xs.reduce((n, c) => n + (unread.get(c.id) ?? 0), 0);
   const scheduleC = list.find(isSchedule);
   const commonC = list.find(isCommon);
+  const newsC = list.find((c) => c.name_en === "Important: what's new");   // 📢 Важливо: обов'язково прочитати
+  const complC = list.find((c) => c.name_en === "Complaints");             // ⚠️ Скарги
   const shiftChats = list.filter((c) => c.kind === "shift");
   const dutyC = shiftChats.find(isDutyChat);
   const myShiftC = S.me.role === "supervisor" ? shiftChats.find((c) => c.supervisor_id === S.me.id) : null;
   const guestChats = list.filter((c) => c.audience === "guest");
-  const issueChats = list.filter((c) => c.kind === "topic" && !isCommon(c) && c.audience !== "guest");
-  const infoChats = list.filter((c) => c.kind === "info" && !isSchedule(c));
+  const special = (c) => c === newsC || c === complC;
+  const issueChats = list.filter((c) => c.kind === "topic" && !isCommon(c) && c.audience !== "guest" && !special(c));
+  const infoChats = list.filter((c) => c.kind === "info" && !isSchedule(c) && !special(c));
   const onShift = !!(dutyC && amGreen(dutyC)) || (pres ?? []).some((p) => isGreenIn([p], S.me.id));
   const issues = issueChats.length
     ? h("details", { class: "issues" }, h("summary", {}, t("issuesTitle"),
@@ -1186,7 +1205,9 @@ async function renderChats() {
   write.push(...guestChats.map((c) => big(c, "guest")), issues);
 
   // Усе, що не потрапило вище, — для адміністрації в «Інші чати» (нічого не губиться)
-  const shown = new Set([scheduleC, commonC, dutyC, myShiftC, ...guestChats, ...issueChats, ...infoChats].filter(Boolean).map((c) => c.id));
+  const shown = new Set([scheduleC, commonC, newsC, complC, dutyC, myShiftC, ...guestChats, ...issueChats, ...infoChats].filter(Boolean).map((c) => c.id));
+  const newsUnread = newsC ? unread.get(newsC.id) ?? 0 : 0;
+  const tagged = (c, cls) => { if (!c) return null; const b = chatBtn(c); b.classList.add(cls); return b; };
   const others = list.filter((c) => !shown.has(c.id))
     .sort((a, b) => (a.kind === "shift" ? 0 : 1) - (b.kind === "shift" ? 0 : 1) || (a.sort ?? 99) - (b.sort ?? 99));
 
@@ -1209,9 +1230,13 @@ async function renderChats() {
       } }, t("installApp")),
       pushBar(),
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
+      newsUnread ? h("button", { type: "button", class: "newsbanner", onclick: () => openChat(newsC) },
+        h("span", {}, t("newsBanner")), h("span", { class: "badge" }, String(newsUnread))) : null,
       h("h2", {}, t("whereTitle")),
       write,
       h("h2", {}, t("lookTitle")),
+      tagged(newsC, "news"),
+      tagged(complC, "complaints"),
       schedBtn,
       isAdmin() ? h("button", { type: "button", class: "rosterbtn", onclick: renderRoster }, t("rosterBtn")) : null,
       infoBtn,
@@ -1736,7 +1761,62 @@ async function uploadPhoto(chatId, file) {
 }
 
 // ---------- 📅 графік змін (у «Розкладі») ----------
-/** Графік: дата · ДЕНЬ · НІЧ · ВІДПОЧИНОК; минулі дні бліді, сьогодні — в рамці; внизу години й оплата */
+/** Київський час для дати й години (з урахуванням зимового/літнього часу) */
+function kyivTimeOf(day, hh) {
+  const g = new Date(`${day}T12:00:00Z`);
+  const z = new Intl.DateTimeFormat("en", { timeZone: "Europe/Kyiv", timeZoneName: "shortOffset" }).formatToParts(g).find((x) => x.type === "timeZoneName")?.value ?? "GMT+2";
+  const m = z.match(/([+-])(\d+)/);
+  return new Date(`${day}T${String(hh).padStart(2, "0")}:00:00${m ? `${m[1]}${m[2].padStart(2, "0")}:00` : "+02:00"}`);
+}
+
+/** Усі зміни з графіка: день, людина, вид (d — день, n — ніч, f — 24 год), початок, кінець, години */
+function scheduleShifts(ws) {
+  const out = [];
+  for (let d = ws.from; d <= ws.to; d = addDays(d, 1)) {
+    const x = ws.days?.[d] ?? {};
+    if (x.off) continue;
+    for (const k of x.d ?? []) out.push({ day: d, k, slot: "d", start: kyivTimeOf(d, 9), end: kyivTimeOf(d, 21), hours: 12 });
+    for (const k of x.n ?? []) out.push({ day: d, k, slot: "n", start: kyivTimeOf(d, 21), end: kyivTimeOf(addDays(d, 1), 9), hours: 12 });
+    for (const k of x.f ?? []) out.push({ day: d, k, slot: "f", start: kyivTimeOf(d, 9), end: kyivTimeOf(addDays(d, 1), 9), hours: 24 });
+  }
+  return out;
+}
+
+/** Скільки годин фактично за зміну: з урахуванням відміток адміністрації (не вийшов / менше годин) */
+const workedHours = (sh) => {
+  const a = S.attendance?.[sh.day]?.[`${sh.k}:${sh.slot}`];
+  return a?.st === "absent" ? 0 : a?.st === "part" ? Number(a.h) || 0 : sh.hours;
+};
+
+/** Адміністрація: відмітити, чи людина вийшла на зміну */
+function markSheet(day, k, slot, name, hours) {
+  const save = async (val) => {
+    box.remove();
+    const att = structuredClone(S.attendance ?? {});
+    att[day] ??= {};
+    if (val) att[day][`${k}:${slot}`] = val; else delete att[day][`${k}:${slot}`];
+    if (!Object.keys(att[day]).length) delete att[day];
+    const { error } = await sb.from("app_settings").upsert({ key: "work_attendance", value: JSON.stringify(att) });
+    if (error) return toast(error.message);
+    S.attendance = att;
+    document.querySelector(".schedcard")?.replaceWith(scheduleCard(S.workSchedule));
+  };
+  const box = h("div", { class: "lightbox sheet", role: "dialog" },
+    h("div", { class: "sheetcard", onclick: (e) => e.stopPropagation() },
+      h("h3", {}, `${name} · ${day.slice(8)}.${day.slice(5, 7)} · ${slot === "d" ? t("schSlotD") : slot === "n" ? t("schSlotN") : t("schSlot24")}`),
+      h("button", { type: "button", class: "btn light", onclick: () => save(null) }, t("markOk")),
+      h("button", { type: "button", class: "btn light", onclick: () => save({ st: "absent" }) }, t("markAbsent")),
+      h("button", { type: "button", class: "btn light", onclick: () => {
+        const v = Number(String(prompt(t("markPrompt"), String(hours / 2)) ?? "").replace(",", "."));
+        if (v >= 0 && v <= hours) save({ st: "part", h: v });
+      } }, t("markPart")),
+      h("button", { type: "button", class: "btn", onclick: () => box.remove() }, t("markCancel"))));
+  box.addEventListener("click", () => box.remove());
+  document.body.append(box);
+}
+
+/** Графік: дата · ДЕНЬ · НІЧ · ВІДПОЧИНОК; минулі дні бліді, сьогодні — в рамці, змінені — червона рамка;
+    внизу план годин і оплати, а далі — фактично відпрацьовано станом на сьогодні */
 function scheduleCard(ws) {
   const lang = S.me.lang;
   const loc = lang === "uk" ? "uk-UA" : lang === "ta" ? "ta-IN" : "en-GB";
@@ -1744,40 +1824,72 @@ function scheduleCard(ws) {
     const id = ws.people?.[k];
     return id && S.profiles[id] ? nameOf(id) : (ws.names?.[k] ?? k);
   };
+  const canMark = isAdmin() && !S.preview;
+  const att = S.attendance ?? {};
   const today = shiftDay();
   const fmt = (d, o) => new Intl.DateTimeFormat(loc, { ...o, timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
   const cell = (cls, kids) => h("div", { class: `scell ${cls}` }, kids?.length ? kids : h("span", { class: "dash" }, "—"));
-  const tag24 = (k) => h("span", { class: "t24" }, `${who(k)} 24h`);
+  const nameEl = (d, k, slot) => {
+    const a = att[d]?.[`${k}:${slot}`];
+    const is24 = slot === "f";
+    const el = h(is24 ? "span" : "div", { class: `${is24 ? "t24" : "nm"}${a?.st === "absent" ? " absent" : ""}` },
+      is24 ? `${who(k)} 24h` : who(k),
+      a?.st === "absent" ? h("small", {}, ` ${t("schAbsent")}`) : a?.st === "part" ? h("small", {}, ` ${a.h} ${t("schH")}`) : null);
+    if (canMark) { el.classList.add("markable"); el.addEventListener("click", () => markSheet(d, k, slot, who(k), is24 ? 24 : 12)); }
+    return el;
+  };
   const rows = [];
   for (let d = ws.from; d <= ws.to; d = addDays(d, 1)) {
     const x = ws.days?.[d] ?? {};
-    const cls = `srow${d < today ? " past" : ""}${d === today ? " today" : ""}`;
+    const cls = `srow${d < today ? " past" : ""}${d === today ? " today" : ""}${x.chg ? " chg" : ""}`;
     const date = h("div", { class: "scell sdate" }, h("b", {}, fmt(d, { day: "numeric", month: "short" })),
-      h("div", {}, d === today ? t("schToday") : fmt(d, { weekday: "short" })));
+      h("div", {}, d === today ? t("schToday") : fmt(d, { weekday: "short" })),
+      x.chg ? h("div", { class: "chgl" }, t("schChanged")) : null);
     if (x.off) {
       rows.push(h("div", { class: cls }, date, h("div", { class: "scell soff" },
-        x.off === "common" ? t("schOffCommon") : x.off === "first" ? t("schOffFirst") : t("schOff"))));
+        x.off === "common" ? t("schOffCommon") : x.off === "first" ? t("schOffFirst") : x.off === "both" ? t("schOffBoth") : t("schOff"))));
       continue;
     }
     const full = x.f ?? [];
     rows.push(h("div", { class: cls }, date,
-      cell("sday", [...(x.d ?? []).map((k) => h("div", {}, who(k))), ...full.map(tag24)]),
-      cell("snight", [...(x.n ?? []).map((k) => h("div", {}, who(k))), ...full.map(tag24)]),
-      cell("srest", (x.r ?? []).map((k) => h("div", {}, who(k), h("small", {}, ` ${t("schAfter24")}`))))));
+      cell("sday", [...(x.gone ?? []).map((k) => h("div", { class: "gone" }, h("s", {}, who(k)), h("small", {}, ` ${t("schNotComing")}`))),
+        ...(x.d ?? []).map((k) => nameEl(d, k, "d")), ...full.map((k) => nameEl(d, k, "f"))]),
+      cell("snight", [...(x.n ?? []).map((k) => nameEl(d, k, "n")), ...full.map((k) => nameEl(d, k, "f"))]),
+      cell("srest", [...(x.r ?? []).map((k) => h("div", {}, who(k), h("small", {}, ` ${t("schAfter24")}`))),
+        x.rnote === "cancelled" ? h("div", { class: "nodo" }, t("schNoDayOff")) : null].filter(Boolean))));
   }
-  // години й оплата за весь графік
+  // план: години й оплата за весь графік
+  const shifts = scheduleShifts(ws);
   const tally = {};
-  for (const x of Object.values(ws.days ?? {})) {
-    for (const k of [...(x.d ?? []), ...(x.n ?? [])]) { tally[k] ??= { s12: 0, s24: 0 }; tally[k].s12++; }
-    for (const k of x.f ?? []) { tally[k] ??= { s12: 0, s24: 0 }; tally[k].s24++; }
-  }
+  for (const sh of shifts) { tally[sh.k] ??= { s12: 0, s24: 0 }; sh.hours === 24 ? tally[sh.k].s24++ : tally[sh.k].s12++; }
   const rate = ws.rate12 ?? 1250;
-  const money = (n) => new Intl.NumberFormat(lang === "uk" ? "uk-UA" : "en-US").format(n);
+  const money = (n) => new Intl.NumberFormat(lang === "uk" ? "uk-UA" : "en-US").format(Math.round(n));
   const pay = Object.entries(tally).map(([k, v]) => h("div", { class: "pr" },
     h("div", { class: "pn" }, who(k)),
     h("div", {}, `${v.s12} × 12${t("schH")}`, v.s24 ? h("div", {}, `${v.s24} × 24${t("schH")}`) : null),
     h("div", { class: "ph" }, `${v.s12 * 12 + v.s24 * 24} ${t("schH")}`),
     h("div", { class: "pp" }, `${money((v.s12 + v.s24 * 2) * rate)} ${t("schUah")}`)));
+  // факт: зміни, що вже закінчилися, з урахуванням пропусків
+  const now = Date.now();
+  const slotName = (sl) => (sl === "d" ? t("schSlotD") : sl === "n" ? t("schSlotN") : t("schSlot24"));
+  const fact = Object.keys(tally).map((k) => {
+    const mine = shifts.filter((sh) => sh.k === k && sh.start.getTime() <= now);
+    if (!mine.length) return null;
+    let hrs = 0;
+    const lines = mine.map((sh) => {
+      const running = sh.end.getTime() > now;
+      const hh = workedHours(sh);
+      if (!running) hrs += hh;
+      const a = att[sh.day]?.[`${sh.k}:${sh.slot}`];
+      return h("div", { class: `fl${a?.st === "absent" ? " absent" : ""}` },
+        h("span", {}, `${fmt(sh.day, { day: "numeric", month: "short" })} · ${slotName(sh.slot)}`),
+        h("span", {}, running ? t("schInProgress") : a?.st === "absent" ? `${t("schAbsent")} · 0 ${t("schH")}` : `${hh} ${t("schH")} · ${money(hh * rate / 12)} ${t("schUah")}`));
+    });
+    const isMe = ws.people?.[k] === S.me.id;
+    return h("details", { class: "fact", open: isMe || undefined },
+      h("summary", {}, h("b", {}, who(k)), h("span", {}, `${hrs} ${t("schH")} · ${money(hrs * rate / 12)} ${t("schUah")}`)),
+      lines);
+  });
   const notes = ws.notes?.[lang] ?? ws.notes?.en ?? [];
   return h("div", { class: "schedcard" },
     h("h3", {}, `📅 ${t("schTitle")} · ${fmt(ws.from, { day: "numeric" })}–${fmt(ws.to, { day: "numeric", month: "long" })}`),
@@ -1790,7 +1902,8 @@ function scheduleCard(ws) {
     h("h3", {}, `💰 ${t("schPayTitle")}`),
     h("div", { class: "pr phead" }, h("div", {}, t("schName")), h("div", {}, t("schShifts")), h("div", {}, t("schHours")), h("div", {}, t("schPay"))),
     pay,
-    h("div", { class: "snote" }, t("schPayNote")));
+    h("div", { class: "snote" }, t("schPayNote")),
+    fact.some(Boolean) ? [h("h3", {}, t("schFactTitle")), fact, h("div", { class: "snote" }, t("schFactNote"))] : null);
 }
 
 function infoNode(m) {

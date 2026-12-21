@@ -508,3 +508,28 @@ body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%,
 .lookas .lookrole { min-width: 0; }
 .lookas .lookrow select { width: 100%; min-width: 0; }
 .lookas .lookrow .btn { width: 100%; }
+
+/* ---------- графік: зміни, пропуски, факт ---------- */
+.schedcard .srow.chg .sdate { outline: 3px solid #C62828; background: #FFF4F2; }
+.schedcard .chgl { color: #C62828; font-weight: 700; font-size: 10px; text-transform: uppercase; }
+.schedcard .gone s { opacity: .7; }
+.schedcard .gone small { color: #C62828; font-weight: 600; }
+.schedcard .nodo { color: #C62828; font-size: 12px; }
+.schedcard .nm.absent, .schedcard .t24.absent { text-decoration: line-through; opacity: .75; }
+.schedcard .absent small { text-decoration: none; display: inline-block; color: #fff; background: #C62828; border-radius: 6px; padding: 0 4px; margin-left: 2px; }
+.schedcard .markable { cursor: pointer; border-bottom: 1px dashed currentColor; }
+.schedcard details.fact { background: #f6f6f6; border-radius: 10px; margin: 0 0 6px; padding: 2px 8px; }
+.schedcard details.fact summary { display: flex; justify-content: space-between; gap: 8px; padding: 8px 2px; font-size: 14px; cursor: pointer; }
+.schedcard details.fact summary span { font-weight: 700; color: #8a1c1c; }
+.schedcard .fl { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 4px 2px; border-top: 1px solid #e6e6e6; }
+.schedcard .fl.absent { color: #C62828; }
+.lightbox.sheet { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 60; }
+.sheetcard { background: #fff; width: 100%; max-width: 520px; border-radius: 18px 18px 0 0; padding: 16px; display: grid; gap: 8px; }
+.sheetcard h3 { margin: 0 0 4px; font-size: 16px; text-align: center; }
+
+/* 📢 важливе й ⚠️ скарги на головній */
+.chatlist .newsbanner { display: flex; align-items: center; gap: 10px; background: #C62828; color: #fff; font-size: 16px; font-weight: 700; border-left: 0; animation: newsblink 1.6s ease-in-out infinite; }
+.chatlist .newsbanner .badge { margin-left: auto; background: #fff; color: #C62828; }
+@keyframes newsblink { 50% { background: #E53935; } }
+.chatlist .news { border-left-color: #C62828; background: #FFF1F0; }
+.chatlist .complaints { border-left-color: #8a1c1c; background: #FBE9E7; }
