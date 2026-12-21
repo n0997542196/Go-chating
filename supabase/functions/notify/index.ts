@@ -294,6 +294,10 @@ Deno.serve(async (req) => {
   const admins = Object.values(ctx.byId).filter((p) => p.role === "admin").map((p) => p.id);
 
   const base = new Set<string>();
+  // «Обов'язкові» для адміністрації: працівник пише в спільний чат, «Здоров'я», «Поломки», «Скарги» та інші теми —
+  // приходять навіть у режимі «Тільки важливі» і в чатах з 🔕 (тихі години й пауза — як вибрала людина)
+  const important = new Set<string>();
+  const workerSender = sender.role === "worker";
   if (chat?.kind === "shift") {
     const now = new Date().toISOString();
     const { data: green } = await db.from("shift_presence").select("user_id")
@@ -302,6 +306,7 @@ Deno.serve(async (req) => {
     if (chat.supervisor_id && chat.supervisor_id === ctx.dutyId) base.add(chat.supervisor_id);
   } else if (chat?.audience === "common") {
     admins.forEach((id) => base.add(id));
+    if (workerSender) admins.forEach((id) => important.add(id));
     if (staffSender) memberIds.filter((id) => roleOf(id) === "worker").forEach((id) => base.add(id));
   } else if (chat?.audience === "guest") {
     // окремий чат водія / рекрутера: пише гість чи адміністрація — сповіщення працівникам; гостю й адміністрації — ні
@@ -311,11 +316,14 @@ Deno.serve(async (req) => {
     if (staffSender) memberIds.filter((id) => roleOf(id) === "worker").forEach((id) => base.add(id));
   } else if (staffSender) {
     memberIds.filter((id) => roleOf(id) === "worker").forEach((id) => base.add(id));
+  } else if (workerSender) {
+    // тема (Здоров'я, Поломки, Скарги…): пише працівник — адміністрації
+    admins.forEach((id) => { base.add(id); important.add(id); });
   }
   const mentioned = new Set<string>((msg.mentions ?? []) as string[]);
 
   const ids = [...new Set([...base, ...mentioned])].filter((id) => id !== sender.id)
-    .filter((id) => wants(ctx, id, mentioned.has(id) ? "mention" : "msg", msg.chat_id));
+    .filter((id) => wants(ctx, id, mentioned.has(id) || important.has(id) ? "mention" : "msg", msg.chat_id));
   if (ids.length === 0) return json({ sent: 0 });
 
   // Скільки непрочитаних у цьому чаті в кожного (за добу) — для «N нових»
@@ -348,12 +356,13 @@ Deno.serve(async (req) => {
           chat_id: msg.chat_id, tag: `mention-${msg.id}`, urgent: true }
       : { title: n > 1 ? `${chatName} · ${(NEW[lang] ?? NEW.en)(n)}` : chatName,
           body: `${sender.display_name}: ${short}`,
-          chat_id: msg.chat_id, tag: `chat-${msg.chat_id}`, silent: !!ctx.prefs[s.user_id]?.silent };
+          chat_id: msg.chat_id, tag: `chat-${msg.chat_id}`, renotify: important.has(s.user_id),
+          urgent: important.has(s.user_id), silent: !important.has(s.user_id) && !!ctx.prefs[s.user_id]?.silent };
     try {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
         JSON.stringify(payload),
-        { TTL: 60 * 60 * 12, urgency: isMention ? "high" : "normal" },
+        { TTL: 60 * 60 * 12, urgency: isMention || important.has(s.user_id) ? "high" : "normal" },
       );
       sent++;
     } catch (e) {
