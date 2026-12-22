@@ -178,7 +178,7 @@ Deno.serve(async (req) => {
     },
     body: JSON.stringify({
       model: Deno.env.get("TRANSLATE_MODEL") ?? "claude-sonnet-5-5",
-      max_tokens: 4000,
+      max_tokens: 16000, // довгі повідомлення: тамільська займає багато токенів
       system: SYSTEM,
       tools: [TOOL],
       messages: [{ role: "user", content: prompt }],
@@ -200,7 +200,12 @@ Deno.serve(async (req) => {
   if (!out) return json({ error: "no translation" }, 502);
 
   const translations = (out.translations ?? [])
-    .filter((t: { lang: string }) => wanted.includes(t.lang));
+    .filter((t: { lang: string; text?: string }) => wanted.includes(t.lang) && t.text?.trim());
+  // Обірвана або порожня відповідь — помилка: програма спробує ще раз, а не збереже повідомлення без перекладу
+  if (data.stop_reason === "max_tokens" || translations.length < wanted.filter((l) => l !== out.source).length) {
+    console.error("incomplete translation", data.stop_reason, text.length, translations.length, wanted);
+    return json({ error: "incomplete translation" }, 502);
+  }
   return json({ source: LANGS[out.source] ? out.source : src, text, translations });
 });
 
