@@ -68,9 +68,28 @@ const NAMES = [
   "Oksana (Ukrainian: Оксана) — supervisor",
   "Myroslava (Ukrainian: Мирослава) — supervisor",
   "Oleksandr (Ukrainian: Олександр) — recruiter",
-  "Naveenkumar (Ukrainian: Навінкумар)",
-  "Elavarasan (Ukrainian: Елаварасан; in Tamil இளவரசன்; his surname is Narayanan — he is called Elavarasan)",
+  "Naveenkumar — always in Latin letters, in every language",
+  "Elavarasan — always in Latin letters, in every language (his surname is Narayanan — he is called Elavarasan)",
+  "Jawed — always in Latin letters, in every language (from Bihar, speaks Hindi; full name Md Jawed Alam)",
 ];
+
+// Імена працівників завжди латиницею в усіх мовах: перед перекладом замінюємо їх мітками ⟦1⟧…,
+// після — повертаємо латиницю (щоб «Elavarasan» не став «இளவரசன்», а «Naveenkumar» — «Навінкумаром»).
+const LATIN_NAMES: [string, RegExp][] = [
+  ["Naveenkumar", /Naveen\s?kumar|Навінкумар\p{L}*|நவீன்\s?குமார்|नवीन\s?कुमार/giu],
+  ["Elavarasan", /Elavarasan|Елаварасан\p{L}*|இளவரசன்|इलावरसन/giu],
+  ["Jawed", /\bJawed\b|Джавед\p{L}*|जावेद|ஜாவேத்/giu],
+  ["Narayanan", /Narayanan|Нараянан\p{L}*|நாராயணன்/giu],
+];
+function protectNames(text: string) {
+  const used: string[] = [];
+  let out = text;
+  LATIN_NAMES.forEach(([name, re]) => {
+    out = out.replace(re, () => { if (!used.includes(name)) used.push(name); return `⟦${used.indexOf(name) + 1}⟧`; });
+  });
+  const restore = (s: string) => used.reduce((acc, name, i) => acc.replaceAll(`⟦${i + 1}⟧`, name), s ?? "");
+  return { text: out, restore, used: used.length > 0 };
+}
 
 const GLOSSARY = [
   "завсклад / майстер / супервайзер → always the English loanword \"supervisor\" (never \"warehouse\")",
@@ -175,10 +194,12 @@ Deno.serve(async (req) => {
   const wanted = [...new Set((targets ?? []) as string[])].filter((l) => LANGS[l] && l !== src);
   if (wanted.length === 0) return json({ source: src, text, translations: [] });
 
+  const prot = protectNames(text);
   const prompt =
     `Source language (expected): ${src} — ${LANGS[src]}\n` +
+    (prot.used ? `Tokens like ⟦1⟧ are people's names: copy them unchanged into every translation and "back".\n` : "") +
     `Translate into:\n${wanted.map((l) => `- ${l}: ${LANGS[l]}`).join("\n")}\n` +
-    `"back" must be in the source language.\nAlways answer by calling the deliver tool once.\n\nMessage:\n${text}`;
+    `"back" must be in the source language.\nAlways answer by calling the deliver tool once.\n\nMessage:\n${prot.text}`;
 
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -211,7 +232,8 @@ Deno.serve(async (req) => {
   if (!out) return json({ error: "no translation" }, 502);
 
   const translations = (out.translations ?? [])
-    .filter((t: { lang: string; text?: string }) => wanted.includes(t.lang) && t.text?.trim());
+    .filter((t: { lang: string; text?: string }) => wanted.includes(t.lang) && t.text?.trim())
+    .map((t: { lang: string; text: string; back?: string }) => ({ ...t, text: prot.restore(t.text), back: prot.restore(t.back ?? "") }));
   // Обірвана або порожня відповідь — помилка: програма спробує ще раз, а не збереже повідомлення без перекладу
   if (data.stop_reason === "max_tokens" || translations.length < wanted.filter((l) => l !== out.source).length) {
     console.error("incomplete translation", data.stop_reason, text.length, translations.length, wanted);
