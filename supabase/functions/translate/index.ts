@@ -112,6 +112,17 @@ Rules:
 - Tamil polite address to the (female) manager: மேம், மேடம், மேடம், and «மா» stuck to a word (ஓகேமா = "OK, ma'am",
   சரிமா = "yes, ma'am") → Ukrainian «мадам». It is NOT a question and NOT "mother". «மாமா» or «அம்மா» said to the manager
   in a work chat is a voice-recognition slip for «மேம்» → «мадам», never «мамо» / «дядьку».
+- Spoken Tamil is full of English words written in Tamil letters, and voice recognition often spells them oddly:
+  சார்ஜ் / ஜார்ஜ் = "charge" (phone charging, NOT the name George), எம்டி = "empty", ஹாட் / ஃபுட் தண்ணி = "hot water",
+  ஷிப்ட் = shift, ஃபேஸ் = face (face scan), டேப்லெட் = tablet (pills), பாக்ஸ் = box, ரூம் = room, பார்டர் = border.
+  Read such words as the English word they sound like, and translate that.
+- Places the workers talk about: Hoshcha (Гоща, the town), Rivne (Рівне), Moldova (Молдова, often heard as «மால்டோவா» /
+  «மால் ரோல்»), Chisinau (Кишинів), Kerala, Tamil Nadu, Bihar, India.
+- Workers say «மேம்» / «madam» in almost every sentence. Translate it as «мадам» once (where it first appears);
+  do not repeat «мадам» in every sentence of the same message.
+- A message can mix languages: a Ukrainian supervisor sometimes speaks into the worker's phone, so Ukrainian words may
+  appear inside Tamil text (or be heard as nonsense English/Tamil). Translate every part you can understand into the
+  target language; mark only truly garbled parts with «[…?]».
 - Workers often speak to each other next to the phone («நீ போ», «வா», «வாங்கிட்டு வந்துரு»): keep who speaks to whom
   as in the original; do not turn it into an order to the manager.
 - If the message asks the reader something and waits for an answer (a question, or a request to tell / write / answer,

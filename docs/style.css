@@ -534,3 +534,14 @@ body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%,
 .chatlist .news { border-left-color: #C62828; background: #FFF1F0; }
 .chatlist .complaints { border-left-color: #8a1c1c; background: #FBE9E7; }
 .guidebar.ping { background: #c62828; color: #fff; border-color: #c62828; }
+/* 🌐 вибір мови */
+.langpick h2 { margin: 14px 0 4px; }
+.langpick .sub { color: #666; margin: 0 0 10px; }
+.langlist { display: grid; gap: 10px; margin-bottom: 16px; }
+.langopt { display: flex; align-items: center; gap: 12px; padding: 16px; font-size: 1.15em; border: 2px solid #ccc; border-radius: 14px; background: #fff; text-align: left; }
+.langopt .tick { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #bbb; display: inline-flex; align-items: center; justify-content: center; color: transparent; }
+.langopt.on { border-color: #2e7d32; background: #eef7ee; }
+.langopt.on .tick { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+.soff .onote { display: block; font-weight: normal; margin-top: 4px; }
+details.prevmonth { margin: 8px 0 14px; }
+details.prevmonth > summary { cursor: pointer; padding: 10px 12px; background: #f1f1f1; border-radius: 10px; font-weight: 600; }

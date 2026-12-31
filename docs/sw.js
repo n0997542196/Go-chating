@@ -1,6 +1,6 @@
 // Service worker: встановлення на телефон і сповіщення.
 // Завжди бере свіжі файли з мережі, а без мережі показує збережені.
-const CACHE = "gochat-v49";
+const CACHE = "gochat-v50";
 const SHELL = ["./", "index.html", "style.css", "app.js", "config.js", "manifest.webmanifest", "gochat-icon-192.png", "gochat-icon-180.png", "gochat-icon-32.png", "gochat-badge-96.png"];
 
 self.addEventListener("install", (e) => {
@@ -49,10 +49,17 @@ self.addEventListener("notificationclick", (e) => {
   const chat = e.notification.data?.chat_id;
   const target = new URL(chat ? `./?chat=${chat}` : "./", self.registration.scope).href;
   e.waitUntil((async () => {
+    // Спершу — показати вже відкритий Гочат (focus має бути першим, поки діє дотик), потім сказати йому відкрити чат.
+    // Якщо Гочат закритий — відкрити його одразу на потрібному чаті.
     const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const c of all) {
-      if (c.url.startsWith(self.registration.scope)) { await c.navigate(target); return c.focus(); }
+    const mine = all.find((c) => c.url.startsWith(self.registration.scope));
+    if (mine) {
+      try {
+        await mine.focus();
+        mine.postMessage({ type: "open-chat", chat_id: chat });
+        return;
+      } catch { /* не вдалося — відкриємо нове вікно */ }
     }
-    return self.clients.openWindow(target);
+    if (self.clients.openWindow) return self.clients.openWindow(target);
   })());
 });

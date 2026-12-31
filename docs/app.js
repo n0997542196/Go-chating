@@ -214,6 +214,7 @@ const TXT = {
     words: "📖 உக்ரைனிய வார்த்தைகள்", wordsHint: "இந்த உக்ரைனிய வார்த்தைகளை கத்துக்கோங்க. கேட்க 🔊 அழுத்துங்க.",
     c_people: "👤 ஆட்கள்", c_products: "🥛 பொருட்கள்", c_actions: "🧹 வேலை", c_places: "🚪 இடங்கள்", c_numbers: "🔢 எண்கள்", c_words: "💬 தினமும்",
   },
+  hi: {"installApp": "📲 GoChat को होम स्क्रीन पर जोड़ें", "editMsg": "बदलें", "saveEdit": "सेव करें और अनुवाद करें", "cancel": "रद्द करें", "edited": "सबके लिए बदल दिया", "editHint": "टेक्स्ट ठीक करें। अनुवाद अपने आप बदल जाएगा।", "deleteMsg": "मिटाएँ", "deleteAsk": "यह मैसेज सबके लिए मिटाएँ?", "editedMark": "बदला गया", "guideBtn": "🖼 तस्वीरों के साथ गाइड", "guideTitle": "गाइड", "guideWorker": "वर्कर", "guideSup": "सुपरवाइज़र", "guideAdmin": "मैनेजर", "setTitle": "सेटिंग्स", "schAbsent": "नहीं आया", "schNotComing": "नहीं आएगा", "schOffBoth": "छुट्टी · दोनों वर्कर आराम करेंगे", "schNoDayOff": "छुट्टी नहीं (रद्द)", "schChanged": "बदला गया", "schFactTitle": "🧾 आज तक असल में कितना काम किया", "schInProgress": "चल रही है", "schSlotD": "दिन", "schSlotN": "रात", "schSlot24": "24 घंटे", "schFactNote": "सिर्फ़ पूरी हुई शिफ्ट गिनी जाती है। गैरहाज़िरी और छोटी शिफ्ट मैनेजर लिखते हैं। आख़िरी सैलरी फेस स्कैन से गिनी जाती है।", "markOk": "✅ प्लान के हिसाब से काम किया", "markAbsent": "❌ नहीं आया", "markPart": "⏱ कम घंटे काम किया…", "markCancel": "रद्द करें", "markPrompt": "उसने कितने घंटे काम किया?", "newsBanner": "⚠️ नई ज़रूरी जानकारी — ज़रूर पढ़ें", "whereTitle": "✍️ कहाँ लिखें", "lookTitle": "📖 पढ़ें", "whereWork": "जब आप काम पर हों", "whereOff": "जब आप काम पर नहीं हों: हॉस्टल, खाना, रोज़ की बातें", "dutyNow": "अभी शिफ्ट पर", "myShiftChat": "आपकी शिफ्ट का चैट", "issuesTitle": "और: खराबी, सेहत", "infoHub": "📚 नियम और जानकारी", "otherChats": "🗂 दूसरे चैट", "toolsTitle": "🛠 टूल्स", "audAll": "सबके लिए", "audWorker": "सिर्फ़ वर्कर", "audSup": "सिर्फ़ सुपरवाइज़र", "refresh": "चैट रिफ्रेश करें", "refreshed": "🔄 अपडेट हो गया", "photoBtn": "फोटो भेजें", "photoSending": "⏳ फोटो भेज रहे हैं…", "photoFail": "⚠️ फोटो नहीं गई। फिर से कोशिश करें।", "photoGone": "📷 फोटो मिटा दी गई (60 दिन बाद)", "photoPin": "📌 हमेशा रखें", "photoPinned": "📌 हमेशा के लिए रखी", "photoUnpin": "📌 हटाएँ", "schTitle": "काम का शेड्यूल", "schDate": "तारीख़", "schDay": "दिन", "schNight": "रात", "schRest": "आराम", "schAfter24": "24 घंटे के बाद", "schToday": "आज", "schOffCommon": "सबकी छुट्टी · सभी वर्कर आराम करेंगे", "schOffFirst": "छुट्टी · पहली रात की शिफ्ट के बाद आराम", "schOff": "छुट्टी", "sch24": "24 घंटे = सुबह 9:00 से अगली सुबह 9:00 तक की शिफ्ट। यह दिन और रात दोनों में दिखती है। 24 घंटे की शिफ्ट के बाद 24 घंटे आराम। बीते दिन हल्के रंग में हैं।", "schPayTitle": "महीने के घंटे और सैलरी (प्लान)", "schName": "नाम", "schShifts": "शिफ्ट", "schHours": "घंटे", "schPay": "सैलरी", "schH": "घं", "schUah": "UAH", "schPayNote": "12 घंटे की शिफ्ट = 1,250 UAH · 24 घंटे की शिफ्ट = 2,500 UAH। यह प्लान है। आख़िरी सैलरी आपके असली घंटों (फेस स्कैन) से गिनी जाती है।", "foldHide": "छिपाएँ", "foldShow": "दिखाएँ", "forAdmins": "🔒 सिर्फ़ मैनेजर", "forShifts": "🧑‍💼 शिफ्ट चैट (सुपरवाइज़र + वर्कर)", "dutyChat": "🟢 शिफ्ट पर सुपरवाइज़र — यहाँ लिखें", "micWait": "⏳ रुकिए, माइक चालू हो रहा है…", "micListen": "🔴 सुन रहे हैं, बोलिए ·", "micFinish": "⏳ ख़त्म कर रहे हैं…", "micStopped": "🎤 माइक बंद हो गया। टेक्स्ट देखें और और बोलने के लिए 🎤 दबाएँ।", "ntTitle": "नोटिफ़िकेशन", "ntAll": "सब", "ntImportant": "सिर्फ़ ज़रूरी: नाम से बुलाना और अलार्म", "ntOff": "बंद", "ntQuiet": "🌙 रोज़ शांत समय (कोई नोटिफ़िकेशन नहीं)", "ntPause": "⏸ रोकें", "ntH1": "1 घंटा", "ntH8": "8 घंटे", "ntMorning": "सुबह तक (7:00)", "ntPausedUntil": "रुका हुआ है, कब तक:", "ntResume": "फिर से चालू करें", "ntSilent": "🔇 बिना आवाज़ (Android: सिर्फ़ वाइब्रेशन)", "ntSaved": "सेव हो गया", "ntIphone": "iPhone पर आवाज़ और वाइब्रेशन सिर्फ़ फ़ोन की Settings → Notifications में बदलते हैं।", "ntMute": "इस चैट के नोटिफ़िकेशन बंद करें", "ntUnmute": "इस चैट के नोटिफ़िकेशन चालू करें", "ntMutedT": "🔕 इस चैट के नोटिफ़िकेशन बंद हैं", "ntUnmutedT": "🔔 इस चैट के नोटिफ़िकेशन चालू हैं", "ntRole_admin": "आपको मिलेगा: सबका चैट, वर्करों के सवाल, शिफ्ट अलार्म और नाम से बुलाना।", "ntRole_supervisor": "आपको सिर्फ़ अपनी शिफ्ट वाले दिन नोटिफ़िकेशन मिलेंगे: आपकी शिफ्ट का चैट, अलार्म और नाम से बुलाना।", "ntRole_worker": "आपको मिलेगा: शिफ्ट पर रहते हुए आपकी शिफ्ट का चैट, मैनेजर के मैसेज, और आपके नाम से बुलाना।", "ntRole_guest": "कोई नोटिफ़िकेशन नहीं। ज़रूरत हो तो GoChat खोलें।", "fontBtn": "Aa", "fontTitle": "अक्षरों का साइज़", "fontHint": "स्लाइडर खिसकाएँ। नीचे दिखेगा कि आपकी स्क्रीन पर कितने मैसेज आते हैं।", "fontDone": "हो गया", "signOut": "बाहर निकलें", "chats": "चैट", "back": "वापस", "typeHere": "लिखें या बोलें…", "send": "भेजें", "edit": "बदलें", "check": "वे ऐसे पढ़ेंगे", "otherLangs": "दूसरी भाषाएँ", "noVoice": "इस फ़ोन में इस भाषा की आवाज़ नहीं है", "noChats": "आप अभी किसी चैट में नहीं हैं।", "noProfile": "अकाउंट तैयार नहीं है। मैनेजर से पूछें।", "trError": "अनुवाद नहीं हुआ। फिर से कोशिश करें।", "micNo": "यहाँ आवाज़ से लिखना काम नहीं करता — कीबोर्ड का माइक इस्तेमाल करें", "micAllow": "ब्राउज़र की सेटिंग्स में माइक की इजाज़त दें", "translating": "अनुवाद हो रहा है…", "translate": "अनुवाद करें", "onShift": "शिफ्ट पर", "offShift": "शिफ्ट पर नहीं", "to": "किसको", "noPhrases": "अभी कोई तैयार मैसेज नहीं", "adminsOnly": "यहाँ सिर्फ़ मैनेजर लिखते हैं", "pushAsk": "इस फ़ोन पर नोटिफ़िकेशन चालू करें", "pushOn": "नोटिफ़िकेशन चालू हैं", "pushNo": "यहाँ नोटिफ़िकेशन काम नहीं करते। iPhone पर पहले साइट को होम स्क्रीन पर जोड़ें।", "pushBlocked": "नोटिफ़िकेशन बंद हैं। Chrome में: ⋮ → Settings → Site settings → Notifications → इस साइट को Allow करें।", "unreadTitle": "🔔 नए मैसेज", "supToday": "आज सुपरवाइज़र", "supTomorrow": "कल", "insteadOf": "की जगह", "rosterBtn": "🗓 सुपरवाइज़र का शेड्यूल", "shiftLegend": "सुपरवाइज़र (🟢 शिफ्ट पर · 🔴 शिफ्ट पर नहीं)", "previewOnly": "सिर्फ़ देखना, लिख नहीं सकते", "gStart": "👋 यहाँ से शुरू करें", "gInfo": "📌 नियम और जानकारी (पढ़ें)", "gAsk": "💬 सवाल और जवाब", "gTopic": "💬 विषय (यहाँ लिख सकते हैं)", "gShift": "सुपरवाइज़र (🟢 शिफ्ट पर · 🔴 शिफ्ट पर नहीं)", "work": "काम", "break": "ब्रेक", "sending": "भेज रहे हैं", "sent": "भेज दिया", "failed": "नहीं गया", "retry": "फिर से", "queued": "इंटरनेट नहीं है — कनेक्शन आते ही भेज देंगे", "read": "देखा", "noReadsYet": "अभी किसी ने नहीं देखा", "myShift": "मेरी शिफ्ट", "now": "अभी", "until": "तक", "inTime": "बाक़ी", "noShift": "जल्दी कोई शिफ्ट नहीं", "h": "घं", "m": "मि", "original": "असली", "backBtn": "✅ मैं अपनी जगह पर हूँ", "onBreak": "☕ ब्रेक", "left": "बचे", "late": "⏰ देर", "leaveEarly": "🏠 मुझे जल्दी जाना है", "leaveTitle": "आपको जल्दी क्यों जाना है?", "sick": "तबीयत ठीक नहीं", "pain": "दर्द हो रहा है", "family": "घर की परेशानी", "other": "और कुछ", "comment": "कमेंट (कीबोर्ड का माइक इस्तेमाल कर सकते हैं)", "sendReq": "सुपरवाइज़र को भेजें", "reqSent": "आपके सुपरवाइज़र को आपकी रिक्वेस्ट मिल गई", "backOk": "बढ़िया! आप अपनी जगह पर हैं", "words": "📖 यूक्रेनी शब्द", "wordsHint": "ये यूक्रेनी शब्द सीखें। सुनने के लिए 🔊 दबाएँ।", "c_people": "👤 लोग", "c_products": "🥛 प्रोडक्ट", "c_actions": "🧹 काम", "c_places": "🚪 जगहें", "c_numbers": "🔢 नंबर", "c_words": "💬 रोज़ के शब्द"},
 };
 
 // Назви розділів тамільською (за українською назвою)
@@ -221,6 +222,15 @@ const CHAT_TA = {
   "Як користуватися": "GoChat app எப்படி use பண்றது", "Як користуватися програмою Гочат": "GoChat app எப்படி use பண்றது", "Розклад": "Shift அட்டவணை", "Інформація": "தகவல்",
   "Безпека та правила": "பாதுகாப்பு & விதிகள்", "Гуртожиток": "Hostel", "Документи": "ஆவணங்கள்",
   "Питання і відповіді": "கேள்வி & பதில்", "Спільний чат": "எல்லாருக்கும் Chat", "Для вашого відома": "உங்க கவனத்துக்கு", "Зарплата": "சம்பளம்", "Чат з водієм": "Driver-ஓட chat", "Правила розкладу": "Schedule விதிகள்", "Важливо: що нового": "முக்கியம்: புதுசா என்ன", "Скарги": "புகார்கள்", "Чат з Олександром (рекрутер)": "Oleksandr-ஓட chat (recruiter)", "Знайомство": "அறிமுகம்", "Твоя робота: вантажник": "உங்க வேலை: Loader", "Їжа": "சாப்பாடு", "Поломки": "பழுது / Breakdowns", "Здоров'я": "உடல்நலம் / Health",
+};
+
+const CHAT_HI = {
+  "Як користуватися": "GoChat कैसे इस्तेमाल करें", "Як користуватися програмою Гочат": "GoChat कैसे इस्तेमाल करें", "Розклад": "शिफ्ट का शेड्यूल",
+  "Інформація": "जानकारी", "Безпека та правила": "सुरक्षा और नियम", "Гуртожиток": "हॉस्टल", "Документи": "डॉक्यूमेंट",
+  "Питання і відповіді": "सवाल और जवाब", "Спільний чат": "सबका चैट", "Для вашого відома": "आपकी जानकारी के लिए", "Зарплата": "सैलरी",
+  "Чат з водієм": "ड्राइवर के साथ चैट", "Правила розкладу": "शेड्यूल के नियम", "Важливо: що нового": "ज़रूरी: क्या नया है", "Скарги": "शिकायतें",
+  "Чат з Олександром (рекрутер)": "Oleksandr के साथ चैट (रिक्रूटर)", "Знайомство": "परिचय", "Твоя робота: вантажник": "आपका काम: लोडर",
+  "Їжа": "खाना", "Поломки": "खराबी / Breakdowns", "Здоров'я": "सेहत / Health",
 };
 
 const S = {
@@ -377,7 +387,7 @@ const fmt = (iso, opts) => new Intl.DateTimeFormat(isUk() ? "uk-UA" : S.me?.lang
 const time = (iso) => fmt(iso, { hour: "2-digit", minute: "2-digit" });
 const day = (iso) => fmt(iso, { day: "2-digit", month: "2-digit" });
 const sameDay = (a, b) => day(a) === day(b);
-const chatName = (c) => (isUk() ? c.name : (S.me?.lang === "ta" && CHAT_TA[c.name]) || c.name_en || c.name);
+const chatName = (c) => (isUk() ? c.name : (S.me?.lang === "ta" && CHAT_TA[c.name]) || (S.me?.lang === "hi" && CHAT_HI[c.name]) || c.name_en || c.name);
 
 function dur(ms) {
   const mins = Math.max(0, Math.round(ms / 60000));
@@ -664,6 +674,9 @@ async function sonioxStart(field, lang, onEnd, onReady) {
     ...Object.values(S.profiles).flatMap((p) => [p.name_uk, p.name_en, p.display_name]),
     "склад", "завсклад", "капте́рка", "фасувати", "сметана", "творог", "supervisor",
     "மேம்", "Madam", "night shift", "day shift", "நைட் ஷிப்ட்", "காய்கறி", "Olya மேம்",
+    "charge", "சார்ஜ்", "empty", "hot water", "face scan", "hostel", "cold room", "galoshes", "second-hand",
+    "Hoshcha", "Гоща", "Rivne", "Рівне", "Moldova", "Молдова", "மால்டோவா", "Chisinau", "Bihar",
+    "палети", "піддон", "холодильна камера", "кришки", "ящики", "коробки", "Мадам",
   ].filter(Boolean).map((x) => x.replace(/́/g, "")))].slice(0, 200);
 
   ws.onopen = () => {
@@ -763,6 +776,8 @@ async function loadSettings() {
   S.subs = js("sup_subs", {});
   S.workSchedule = js("work_schedule", null);
   S.attendance = js("work_attendance", {});
+  S.workSchedulePrev = js("work_schedule_prev", null);
+  S.histFrom = js("history_from", {}); // { user_id: ISO } — нові люди не бачать старих переписок
 }
 
 // ---------- 🗓 Графік завскладів: по черзі на добу (з 9:00 до 9:00), заміни ставить адміністрація ----------
@@ -935,7 +950,48 @@ async function start() {
   flushOutbox();
   checkOnboard();
   markInstalled();
+  if (needsLangPick()) return renderLangPick(true);
   renderChats();
+}
+
+// ---------- 🌐 вибір мови: новий працівник при першому вході (і потім у ⚙️) ----------
+const PICK_LANGS = ["hi", "en", "ta", "uk"];
+function needsLangPick() {
+  return !S.preview && S.real?.id === S.me.id && S.me.role === "worker" && !S.np?.lang_ok
+    && Date.parse(S.me.created_at) > Date.parse("2026-12-30T00:00:00Z");
+}
+
+function renderLangPick(first = false) {
+  leaveChat();
+  let pick = S.me.lang;
+  const opts = PICK_LANGS.map((l) => {
+    const b = h("button", { type: "button", class: `langopt${l === pick ? " on" : ""}`, onclick: () => {
+      pick = l; document.querySelectorAll(".langopt").forEach((x) => x.classList.toggle("on", x === b));
+    } }, h("span", { class: "tick" }, "✓"), LANG_NAMES[l]);
+    return b;
+  });
+  const ok = h("button", { class: "btn", type: "button", onclick: async () => {
+    ok.disabled = true;
+    const { error } = await sb.rpc("set_my_lang", { l: pick });
+    if (error) { ok.disabled = false; return toast(`⚠️ ${error.message}`); }
+    await saveNotifyPrefs({ lang_ok: true }, true);
+    app.replaceChildren(h("div", { class: "page langpick" },
+      h("div", { class: "card" }, h("h2", {}, "✅ OK"), h("p", {}, "GoChat will restart now in your language."))));
+    setTimeout(() => location.reload(), 1500);
+  } }, "OK");
+  app.replaceChildren(
+    first ? null : h("div", { class: "top" },
+      h("button", { onclick: renderSettings, "aria-label": t("back") }, "←"),
+      h("div", { class: "grow" }, h("h1", {}, "🌐 Language"))),
+    h("div", { class: "page langpick" },
+      first ? h("div", { class: "card" },
+        h("h2", {}, `👋 Welcome to GoChat, ${S.me.name_en ?? S.me.display_name}!`),
+        h("p", {}, "GoChat is our work app. Here you talk with your supervisor and the managers, see your work schedule, the rules and your pay."),
+        h("p", {}, "Every message is translated into your language. You can speak or type.")) : null,
+      h("h2", {}, "Choose your language"),
+      h("p", { class: "sub" }, "अपनी भाषा चुनें · உங்க மொழியை தேர்ந்தெடுங்க · Оберіть мову"),
+      h("div", { class: "langlist" }, opts),
+      ok));
 }
 
 // Програму відкрили з іконки на головному екрані — запам'ятати (для Реєстру)
@@ -1334,18 +1390,29 @@ function renderRoster() {
       Array.from({ length: 14 }, (_, i) => row(addDays(today, i)))));
 }
 
+/** З якого часу людині показувати повідомлення чату (нові працівники не бачать старих переписок).
+ *  Правила й інформацію (info) бачать повністю, крім «Важливо: що нового». */
+function histCutoff(chat) {
+  const from = S.histFrom?.[S.me?.id];
+  if (!from || !chat) return null;
+  if (chat.kind === "info" && chat.name_en !== "Important: what's new") return null;
+  return from;
+}
+
 async function unreadCounts(list) {
   const out = new Map();
   const ids = list.map((c) => c.id);
   if (!ids.length) return out;
   const since = new Date(Date.now() - 60 * 864e5).toISOString();
   const [{ data: msgs }, { data: reads }] = await Promise.all([
-    sb.from("messages").select("id,chat_id,sender_id,recipient_id").in("chat_id", ids).gt("created_at", since).limit(4000),
+    sb.from("messages").select("id,chat_id,sender_id,recipient_id,created_at").in("chat_id", ids).gt("created_at", since).limit(4000),
     sb.from("message_reads").select("message_id").eq("user_id", S.me.id).gt("read_at", since).limit(10000),
   ]);
   const seen = new Set((reads ?? []).map((r) => r.message_id));
   for (const m of msgs ?? []) {
     if (m.sender_id === S.me.id || seen.has(m.id)) continue;
+    const cut = histCutoff(list.find((c) => c.id === m.chat_id));
+    if (cut && Date.parse(m.created_at) < Date.parse(cut)) continue;
     if (m.recipient_id && m.recipient_id !== S.me.id && !isAdmin()) continue;
     out.set(m.chat_id, (out.get(m.chat_id) ?? 0) + 1);
   }
@@ -1541,8 +1608,9 @@ async function syncChat(reconnect = false) {
   if (!chat || S.syncing) return;
   S.syncing = true;
   try {
-    const { data } = await sb.from("messages").select("*").eq("chat_id", chat.id)
-      .order("created_at", { ascending: false }).limit(200);
+    let q = sb.from("messages").select("*").eq("chat_id", chat.id);
+    if (histCutoff(chat)) q = q.gte("created_at", histCutoff(chat));
+    const { data } = await q.order("created_at", { ascending: false }).limit(200);
     if (S.chat !== chat || !data) return;
     const fresh = data.reverse();
     const ids = new Set(fresh.map((m) => m.id));
@@ -1582,7 +1650,8 @@ async function openChat(chat) {
   if (isStartChat(chat) && (chat.sort ?? 99) === 1) { store.set(`howto:${S.me.id}`, 1); checkOnboard(); }
   const [{ data: mem }, { data: msgs }] = await Promise.all([
     sb.from("chat_members").select("user_id").eq("chat_id", chat.id),
-    sb.from("messages").select("*").eq("chat_id", chat.id).order("created_at", { ascending: false }).limit(200),
+    (histCutoff(chat) ? sb.from("messages").select("*").eq("chat_id", chat.id).gte("created_at", histCutoff(chat))
+      : sb.from("messages").select("*").eq("chat_id", chat.id)).order("created_at", { ascending: false }).limit(200),
     loadPresence(),
   ]);
   await loadBreaks();
@@ -1799,7 +1868,8 @@ function markSheet(day, k, slot, name, hours) {
     const { error } = await sb.from("app_settings").upsert({ key: "work_attendance", value: JSON.stringify(att) });
     if (error) return toast(error.message);
     S.attendance = att;
-    document.querySelector(".schedcard")?.replaceWith(scheduleCard(S.workSchedule));
+    document.querySelectorAll(".schedcard").forEach((el) => el.replaceWith(
+      el.dataset.which === "prev" ? scheduleCard(S.workSchedulePrev, "prev") : scheduleCard(S.workSchedule)));
   };
   const box = h("div", { class: "lightbox sheet", role: "dialog" },
     h("div", { class: "sheetcard", onclick: (e) => e.stopPropagation() },
@@ -1817,9 +1887,9 @@ function markSheet(day, k, slot, name, hours) {
 
 /** Графік: дата · ДЕНЬ · НІЧ · ВІДПОЧИНОК; минулі дні бліді, сьогодні — в рамці, змінені — червона рамка;
     внизу план годин і оплати, а далі — фактично відпрацьовано станом на сьогодні */
-function scheduleCard(ws) {
+function scheduleCard(ws, which = "cur") {
   const lang = S.me.lang;
-  const loc = lang === "uk" ? "uk-UA" : lang === "ta" ? "ta-IN" : "en-GB";
+  const loc = lang === "uk" ? "uk-UA" : lang === "ta" ? "ta-IN" : lang === "hi" ? "hi-IN" : "en-GB";
   const who = (k) => {
     const id = ws.people?.[k];
     return id && S.profiles[id] ? nameOf(id) : (ws.names?.[k] ?? k);
@@ -1847,7 +1917,8 @@ function scheduleCard(ws) {
       x.chg ? h("div", { class: "chgl" }, t("schChanged")) : null);
     if (x.off) {
       rows.push(h("div", { class: cls }, date, h("div", { class: "scell soff" },
-        x.off === "common" ? t("schOffCommon") : x.off === "first" ? t("schOffFirst") : x.off === "both" ? t("schOffBoth") : t("schOff"))));
+        x.off === "common" ? t("schOffCommon") : x.off === "first" ? t("schOffFirst") : x.off === "both" ? t("schOffBoth") : t("schOff"),
+        x.onote ? h("small", { class: "onote" }, x.onote[lang] ?? x.onote.en) : null)));
       continue;
     }
     const full = x.f ?? [];
@@ -1891,7 +1962,7 @@ function scheduleCard(ws) {
       lines);
   });
   const notes = ws.notes?.[lang] ?? ws.notes?.en ?? [];
-  return h("div", { class: "schedcard" },
+  return h("div", { class: "schedcard", "data-which": which },
     h("h3", {}, `📅 ${t("schTitle")} · ${fmt(ws.from, { day: "numeric" })}–${fmt(ws.to, { day: "numeric", month: "long" })}`),
     h("div", { class: "srow shead" }, h("div", { class: "scell sdate" }, t("schDate"), lang !== "en" ? h("small", {}, "Date") : null),
       h("div", { class: "scell sday" }, h("b", {}, t("schDay")), lang !== "en" ? h("small", {}, "DAY") : null, h("small", {}, "9:00–21:00")),
@@ -2390,7 +2461,13 @@ function renderChat() {
         preview, phrasePanel, mentionBox,
         h("div", { class: "row" }, S.me.role === "supervisor" && chat.kind === "shift" ? phraseBtn : null, photoBtn, photoInput, micBtn, text, goBtn))
       : h("div", { class: "compose" }, h("div", { class: "lbl", style: "text-align:center" }, S.preview ? `👁 ${t("previewOnly")}` : t("adminsOnly"))));
-  if (isSchedule(chat) && S.workSchedule) list.prepend(scheduleCard(S.workSchedule));
+  if (isSchedule(chat) && S.workSchedule) {
+    // попередній місяць — складений, під поточним (там же «Фактично відпрацьовано» за той місяць)
+    if (S.workSchedulePrev) list.prepend(h("details", { class: "prevmonth" },
+      h("summary", {}, `📁 ${S.workSchedulePrev.title?.[S.me.lang] ?? S.workSchedulePrev.title?.en ?? "Previous month"}`),
+      scheduleCard(S.workSchedulePrev, "prev")));
+    list.prepend(scheduleCard(S.workSchedule));
+  }
   if (chat.kind === "info") list.scrollTop = 0; // правила читають згори вниз
   else toBottom(true);
 }
@@ -2928,6 +3005,7 @@ function renderSettings() {
     h("div", { class: "page" },
       h("button", { type: "button", class: "setbtn", onclick: renderNotify }, `${off ? "🔕" : "🔔"} ${t("ntTitle")}`),
       h("button", { type: "button", class: "setbtn", onclick: renderFont }, h("b", {}, "Aa"), ` ${t("fontTitle")}`),
+      S.preview ? null : h("button", { type: "button", class: "setbtn", onclick: () => renderLangPick(false) }, `🌐 Language · ${LANG_NAMES[S.me.lang]}`),
       h("button", { class: "btn", type: "button", onclick: renderChats }, t("fontDone"))));
 }
 
@@ -3624,7 +3702,14 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("online", () => { hiddenAt = 1; wake(); });
 window.addEventListener("pageshow", (e) => { if (e.persisted) { hiddenAt = 1; wake(); } });
 // Сповіщення прийшло, коли програма відкрита — одразу оновити чат
-navigator.serviceWorker?.addEventListener("message", (e) => {
+navigator.serviceWorker?.addEventListener("message", async (e) => {
+  if (e.data?.type === "open-chat") {
+    // натиснули на сповіщення — відкрити цей чат
+    if (!S.me) return;
+    if (e.data.chat_id && S.chat?.id === e.data.chat_id) return syncChat();
+    const { data: c } = e.data.chat_id ? await sb.from("chats").select("*").eq("id", e.data.chat_id).maybeSingle() : { data: null };
+    return c ? openChat(c) : renderChats();
+  }
   if (e.data?.type !== "push") return;
   if (S.chat && (!e.data.chat_id || e.data.chat_id === S.chat.id)) syncChat();
   else if (!S.chat && document.querySelector(".chatlist")) renderChats();
