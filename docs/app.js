@@ -75,6 +75,7 @@ const TXT = {
     fontBtn: "Aa", fontTitle: "Розмір тексту", fontHint: "Посуньте повзунок. Нижче видно, скільки повідомлень поміститься на вашому екрані.", fontDone: "Готово",
     signOut: "Вийти", chats: "Чати", admin: "Керування", back: "Назад", typeHere: "Пишіть або говоріть…",
     send: "Надіслати", edit: "Змінити", check: "Як зрозуміють", otherLangs: "Інші мови",
+    unclearWarn: "⚠️ Частину повідомлення не зрозуміло — у перекладі є «[…?]». Натисніть на своє повідомлення → «Як зрозуміють». Якщо неправильно — скажіть ще раз чітко й повільно.",
     noVoice: "На цьому телефоні немає голосу для цієї мови", noChats: "Вас ще не додали до жодного чату.",
     noProfile: "Акаунт ще не налаштований. Зверніться до адміністратора.", trError: "Не вдалося перекласти. Спробуйте ще раз.",
     micNo: "Голосовий ввід тут не працює — скористайтеся мікрофоном на клавіатурі",
@@ -133,6 +134,7 @@ const TXT = {
     fontBtn: "Aa", fontTitle: "Text size", fontHint: "Move the slider. Below you see how many messages fit on your screen.", fontDone: "Done",
     signOut: "Exit", chats: "Chats", admin: "Admin", back: "Back", typeHere: "Type or speak…",
     send: "Send", edit: "Change", check: "They will read", otherLangs: "Other languages",
+    unclearWarn: "⚠️ Part of your message was not clear — the translation has «[…?]». Tap your message → «They will read». If it is wrong, say it again clearly and slowly.",
     noVoice: "No voice for this language on this phone", noChats: "You are not in any chat yet.",
     noProfile: "Account not ready. Ask the manager.", trError: "Translation failed. Try again.",
     micNo: "Voice input does not work here — use the keyboard microphone",
@@ -192,6 +194,7 @@ const TXT = {
     fontBtn: "Aa", fontTitle: "எழுத்து அளவு", fontHint: "Slider-ஐ நகர்த்துங்க. உங்க screen-ல எத்தனை message தெரியும்னு கீழ பாக்கலாம்.", fontDone: "சரி",
     signOut: "வெளியேறு", chats: "Chat", back: "பின்னால்", typeHere: "எழுதுங்க / பேசுங்க…",
     send: "அனுப்பு", edit: "மாற்று", check: "அவங்களுக்கு இப்படி புரியும்", otherLangs: "மற்ற மொழிகள்",
+    unclearWarn: "⚠️ உங்க மெசேஜ்ல ஒரு பகுதி புரியல — மொழிபெயர்ப்புல «[…?]» இருக்கு. உங்க மெசேஜை அழுத்துங்க → «அவங்களுக்கு இப்படி புரியும்». தப்பா இருந்தா, தெளிவா மெதுவா மறுபடியும் சொல்லுங்க.",
     noVoice: "இந்த phone-ல இந்த மொழிக்கு குரல் இல்ல", noChats: "இன்னும் எந்த chat-லயும் உங்களை சேர்க்கல.",
     noProfile: "Account இன்னும் ready ஆகல. Manager-கிட்ட கேளுங்க.", trError: "மொழிபெயர்ப்பு ஆகல. மறுபடியும் முயற்சி பண்ணுங்க.",
     micNo: "இங்க voice வேலை செய்யல — keyboard-ல இருக்கிற mic-ஐ use பண்ணுங்க",
@@ -214,7 +217,7 @@ const TXT = {
     words: "📖 உக்ரைனிய வார்த்தைகள்", wordsHint: "இந்த உக்ரைனிய வார்த்தைகளை கத்துக்கோங்க. கேட்க 🔊 அழுத்துங்க.",
     c_people: "👤 ஆட்கள்", c_products: "🥛 பொருட்கள்", c_actions: "🧹 வேலை", c_places: "🚪 இடங்கள்", c_numbers: "🔢 எண்கள்", c_words: "💬 தினமும்",
   },
-  hi: {"installApp": "📲 GoChat को होम स्क्रीन पर जोड़ें", "editMsg": "बदलें", "saveEdit": "सेव करें और अनुवाद करें", "cancel": "रद्द करें", "edited": "सबके लिए बदल दिया", "editHint": "टेक्स्ट ठीक करें। अनुवाद अपने आप बदल जाएगा।", "deleteMsg": "मिटाएँ", "deleteAsk": "यह मैसेज सबके लिए मिटाएँ?", "editedMark": "बदला गया", "guideBtn": "🖼 तस्वीरों के साथ गाइड", "guideTitle": "गाइड", "guideWorker": "वर्कर", "guideSup": "सुपरवाइज़र", "guideAdmin": "मैनेजर", "setTitle": "सेटिंग्स", "schAbsent": "नहीं आया", "schNotComing": "नहीं आएगा", "schOffBoth": "छुट्टी · दोनों वर्कर आराम करेंगे", "schNoDayOff": "छुट्टी नहीं (रद्द)", "schChanged": "बदला गया", "schFactTitle": "🧾 आज तक असल में कितना काम किया", "schInProgress": "चल रही है", "schSlotD": "दिन", "schSlotN": "रात", "schSlot24": "24 घंटे", "schFactNote": "सिर्फ़ पूरी हुई शिफ्ट गिनी जाती है। गैरहाज़िरी और छोटी शिफ्ट मैनेजर लिखते हैं। आख़िरी सैलरी फेस स्कैन से गिनी जाती है।", "markOk": "✅ प्लान के हिसाब से काम किया", "markAbsent": "❌ नहीं आया", "markPart": "⏱ कम घंटे काम किया…", "markCancel": "रद्द करें", "markPrompt": "उसने कितने घंटे काम किया?", "newsBanner": "⚠️ नई ज़रूरी जानकारी — ज़रूर पढ़ें", "whereTitle": "✍️ कहाँ लिखें", "lookTitle": "📖 पढ़ें", "whereWork": "जब आप काम पर हों", "whereOff": "जब आप काम पर नहीं हों: हॉस्टल, खाना, रोज़ की बातें", "dutyNow": "अभी शिफ्ट पर", "myShiftChat": "आपकी शिफ्ट का चैट", "issuesTitle": "और: खराबी, सेहत", "infoHub": "📚 नियम और जानकारी", "otherChats": "🗂 दूसरे चैट", "toolsTitle": "🛠 टूल्स", "audAll": "सबके लिए", "audWorker": "सिर्फ़ वर्कर", "audSup": "सिर्फ़ सुपरवाइज़र", "refresh": "चैट रिफ्रेश करें", "refreshed": "🔄 अपडेट हो गया", "photoBtn": "फोटो भेजें", "photoSending": "⏳ फोटो भेज रहे हैं…", "photoFail": "⚠️ फोटो नहीं गई। फिर से कोशिश करें।", "photoGone": "📷 फोटो मिटा दी गई (60 दिन बाद)", "photoPin": "📌 हमेशा रखें", "photoPinned": "📌 हमेशा के लिए रखी", "photoUnpin": "📌 हटाएँ", "schTitle": "काम का शेड्यूल", "schDate": "तारीख़", "schDay": "दिन", "schNight": "रात", "schRest": "आराम", "schAfter24": "24 घंटे के बाद", "schToday": "आज", "schOffCommon": "सबकी छुट्टी · सभी वर्कर आराम करेंगे", "schOffFirst": "छुट्टी · पहली रात की शिफ्ट के बाद आराम", "schOff": "छुट्टी", "sch24": "24 घंटे = सुबह 9:00 से अगली सुबह 9:00 तक की शिफ्ट। यह दिन और रात दोनों में दिखती है। 24 घंटे की शिफ्ट के बाद 24 घंटे आराम। बीते दिन हल्के रंग में हैं।", "schPayTitle": "महीने के घंटे और सैलरी (प्लान)", "schName": "नाम", "schShifts": "शिफ्ट", "schHours": "घंटे", "schPay": "सैलरी", "schH": "घं", "schUah": "UAH", "schPayNote": "12 घंटे की शिफ्ट = 1,250 UAH · 24 घंटे की शिफ्ट = 2,500 UAH। यह प्लान है। आख़िरी सैलरी आपके असली घंटों (फेस स्कैन) से गिनी जाती है।", "foldHide": "छिपाएँ", "foldShow": "दिखाएँ", "forAdmins": "🔒 सिर्फ़ मैनेजर", "forShifts": "🧑‍💼 शिफ्ट चैट (सुपरवाइज़र + वर्कर)", "dutyChat": "🟢 शिफ्ट पर सुपरवाइज़र — यहाँ लिखें", "micWait": "⏳ रुकिए, माइक चालू हो रहा है…", "micListen": "🔴 सुन रहे हैं, बोलिए ·", "micFinish": "⏳ ख़त्म कर रहे हैं…", "micStopped": "🎤 माइक बंद हो गया। टेक्स्ट देखें और और बोलने के लिए 🎤 दबाएँ।", "ntTitle": "नोटिफ़िकेशन", "ntAll": "सब", "ntImportant": "सिर्फ़ ज़रूरी: नाम से बुलाना और अलार्म", "ntOff": "बंद", "ntQuiet": "🌙 रोज़ शांत समय (कोई नोटिफ़िकेशन नहीं)", "ntPause": "⏸ रोकें", "ntH1": "1 घंटा", "ntH8": "8 घंटे", "ntMorning": "सुबह तक (7:00)", "ntPausedUntil": "रुका हुआ है, कब तक:", "ntResume": "फिर से चालू करें", "ntSilent": "🔇 बिना आवाज़ (Android: सिर्फ़ वाइब्रेशन)", "ntSaved": "सेव हो गया", "ntIphone": "iPhone पर आवाज़ और वाइब्रेशन सिर्फ़ फ़ोन की Settings → Notifications में बदलते हैं।", "ntMute": "इस चैट के नोटिफ़िकेशन बंद करें", "ntUnmute": "इस चैट के नोटिफ़िकेशन चालू करें", "ntMutedT": "🔕 इस चैट के नोटिफ़िकेशन बंद हैं", "ntUnmutedT": "🔔 इस चैट के नोटिफ़िकेशन चालू हैं", "ntRole_admin": "आपको मिलेगा: सबका चैट, वर्करों के सवाल, शिफ्ट अलार्म और नाम से बुलाना।", "ntRole_supervisor": "आपको सिर्फ़ अपनी शिफ्ट वाले दिन नोटिफ़िकेशन मिलेंगे: आपकी शिफ्ट का चैट, अलार्म और नाम से बुलाना।", "ntRole_worker": "आपको मिलेगा: शिफ्ट पर रहते हुए आपकी शिफ्ट का चैट, मैनेजर के मैसेज, और आपके नाम से बुलाना।", "ntRole_guest": "कोई नोटिफ़िकेशन नहीं। ज़रूरत हो तो GoChat खोलें।", "fontBtn": "Aa", "fontTitle": "अक्षरों का साइज़", "fontHint": "स्लाइडर खिसकाएँ। नीचे दिखेगा कि आपकी स्क्रीन पर कितने मैसेज आते हैं।", "fontDone": "हो गया", "signOut": "बाहर निकलें", "chats": "चैट", "back": "वापस", "typeHere": "लिखें या बोलें…", "send": "भेजें", "edit": "बदलें", "check": "वे ऐसे पढ़ेंगे", "otherLangs": "दूसरी भाषाएँ", "noVoice": "इस फ़ोन में इस भाषा की आवाज़ नहीं है", "noChats": "आप अभी किसी चैट में नहीं हैं।", "noProfile": "अकाउंट तैयार नहीं है। मैनेजर से पूछें।", "trError": "अनुवाद नहीं हुआ। फिर से कोशिश करें।", "micNo": "यहाँ आवाज़ से लिखना काम नहीं करता — कीबोर्ड का माइक इस्तेमाल करें", "micAllow": "ब्राउज़र की सेटिंग्स में माइक की इजाज़त दें", "translating": "अनुवाद हो रहा है…", "translate": "अनुवाद करें", "onShift": "शिफ्ट पर", "offShift": "शिफ्ट पर नहीं", "to": "किसको", "noPhrases": "अभी कोई तैयार मैसेज नहीं", "adminsOnly": "यहाँ सिर्फ़ मैनेजर लिखते हैं", "pushAsk": "इस फ़ोन पर नोटिफ़िकेशन चालू करें", "pushOn": "नोटिफ़िकेशन चालू हैं", "pushNo": "यहाँ नोटिफ़िकेशन काम नहीं करते। iPhone पर पहले साइट को होम स्क्रीन पर जोड़ें।", "pushBlocked": "नोटिफ़िकेशन बंद हैं। Chrome में: ⋮ → Settings → Site settings → Notifications → इस साइट को Allow करें।", "unreadTitle": "🔔 नए मैसेज", "supToday": "आज सुपरवाइज़र", "supTomorrow": "कल", "insteadOf": "की जगह", "rosterBtn": "🗓 सुपरवाइज़र का शेड्यूल", "shiftLegend": "सुपरवाइज़र (🟢 शिफ्ट पर · 🔴 शिफ्ट पर नहीं)", "previewOnly": "सिर्फ़ देखना, लिख नहीं सकते", "gStart": "👋 यहाँ से शुरू करें", "gInfo": "📌 नियम और जानकारी (पढ़ें)", "gAsk": "💬 सवाल और जवाब", "gTopic": "💬 विषय (यहाँ लिख सकते हैं)", "gShift": "सुपरवाइज़र (🟢 शिफ्ट पर · 🔴 शिफ्ट पर नहीं)", "work": "काम", "break": "ब्रेक", "sending": "भेज रहे हैं", "sent": "भेज दिया", "failed": "नहीं गया", "retry": "फिर से", "queued": "इंटरनेट नहीं है — कनेक्शन आते ही भेज देंगे", "read": "देखा", "noReadsYet": "अभी किसी ने नहीं देखा", "myShift": "मेरी शिफ्ट", "now": "अभी", "until": "तक", "inTime": "बाक़ी", "noShift": "जल्दी कोई शिफ्ट नहीं", "h": "घं", "m": "मि", "original": "असली", "backBtn": "✅ मैं अपनी जगह पर हूँ", "onBreak": "☕ ब्रेक", "left": "बचे", "late": "⏰ देर", "leaveEarly": "🏠 मुझे जल्दी जाना है", "leaveTitle": "आपको जल्दी क्यों जाना है?", "sick": "तबीयत ठीक नहीं", "pain": "दर्द हो रहा है", "family": "घर की परेशानी", "other": "और कुछ", "comment": "कमेंट (कीबोर्ड का माइक इस्तेमाल कर सकते हैं)", "sendReq": "सुपरवाइज़र को भेजें", "reqSent": "आपके सुपरवाइज़र को आपकी रिक्वेस्ट मिल गई", "backOk": "बढ़िया! आप अपनी जगह पर हैं", "words": "📖 यूक्रेनी शब्द", "wordsHint": "ये यूक्रेनी शब्द सीखें। सुनने के लिए 🔊 दबाएँ।", "c_people": "👤 लोग", "c_products": "🥛 प्रोडक्ट", "c_actions": "🧹 काम", "c_places": "🚪 जगहें", "c_numbers": "🔢 नंबर", "c_words": "💬 रोज़ के शब्द"},
+  hi: {"unclearWarn": "⚠️ आपके मैसेज का एक हिस्सा साफ़ नहीं था — अनुवाद में «[…?]» है। अपने मैसेज पर दबाएँ → «वे ऐसे पढ़ेंगे»। अगर गलत है, तो साफ़ और धीरे फिर से बोलें।", "installApp": "📲 GoChat को होम स्क्रीन पर जोड़ें", "editMsg": "बदलें", "saveEdit": "सेव करें और अनुवाद करें", "cancel": "रद्द करें", "edited": "सबके लिए बदल दिया", "editHint": "टेक्स्ट ठीक करें। अनुवाद अपने आप बदल जाएगा।", "deleteMsg": "मिटाएँ", "deleteAsk": "यह मैसेज सबके लिए मिटाएँ?", "editedMark": "बदला गया", "guideBtn": "🖼 तस्वीरों के साथ गाइड", "guideTitle": "गाइड", "guideWorker": "वर्कर", "guideSup": "सुपरवाइज़र", "guideAdmin": "मैनेजर", "setTitle": "सेटिंग्स", "schAbsent": "नहीं आया", "schNotComing": "नहीं आएगा", "schOffBoth": "छुट्टी · दोनों वर्कर आराम करेंगे", "schNoDayOff": "छुट्टी नहीं (रद्द)", "schChanged": "बदला गया", "schFactTitle": "🧾 आज तक असल में कितना काम किया", "schInProgress": "चल रही है", "schSlotD": "दिन", "schSlotN": "रात", "schSlot24": "24 घंटे", "schFactNote": "सिर्फ़ पूरी हुई शिफ्ट गिनी जाती है। गैरहाज़िरी और छोटी शिफ्ट मैनेजर लिखते हैं। आख़िरी सैलरी फेस स्कैन से गिनी जाती है।", "markOk": "✅ प्लान के हिसाब से काम किया", "markAbsent": "❌ नहीं आया", "markPart": "⏱ कम घंटे काम किया…", "markCancel": "रद्द करें", "markPrompt": "उसने कितने घंटे काम किया?", "newsBanner": "⚠️ नई ज़रूरी जानकारी — ज़रूर पढ़ें", "whereTitle": "✍️ कहाँ लिखें", "lookTitle": "📖 पढ़ें", "whereWork": "जब आप काम पर हों", "whereOff": "जब आप काम पर नहीं हों: हॉस्टल, खाना, रोज़ की बातें", "dutyNow": "अभी शिफ्ट पर", "myShiftChat": "आपकी शिफ्ट का चैट", "issuesTitle": "और: खराबी, सेहत", "infoHub": "📚 नियम और जानकारी", "otherChats": "🗂 दूसरे चैट", "toolsTitle": "🛠 टूल्स", "audAll": "सबके लिए", "audWorker": "सिर्फ़ वर्कर", "audSup": "सिर्फ़ सुपरवाइज़र", "refresh": "चैट रिफ्रेश करें", "refreshed": "🔄 अपडेट हो गया", "photoBtn": "फोटो भेजें", "photoSending": "⏳ फोटो भेज रहे हैं…", "photoFail": "⚠️ फोटो नहीं गई। फिर से कोशिश करें।", "photoGone": "📷 फोटो मिटा दी गई (60 दिन बाद)", "photoPin": "📌 हमेशा रखें", "photoPinned": "📌 हमेशा के लिए रखी", "photoUnpin": "📌 हटाएँ", "schTitle": "काम का शेड्यूल", "schDate": "तारीख़", "schDay": "दिन", "schNight": "रात", "schRest": "आराम", "schAfter24": "24 घंटे के बाद", "schToday": "आज", "schOffCommon": "सबकी छुट्टी · सभी वर्कर आराम करेंगे", "schOffFirst": "छुट्टी · पहली रात की शिफ्ट के बाद आराम", "schOff": "छुट्टी", "sch24": "24 घंटे = सुबह 9:00 से अगली सुबह 9:00 तक की शिफ्ट। यह दिन और रात दोनों में दिखती है। 24 घंटे की शिफ्ट के बाद 24 घंटे आराम। बीते दिन हल्के रंग में हैं।", "schPayTitle": "महीने के घंटे और सैलरी (प्लान)", "schName": "नाम", "schShifts": "शिफ्ट", "schHours": "घंटे", "schPay": "सैलरी", "schH": "घं", "schUah": "UAH", "schPayNote": "12 घंटे की शिफ्ट = 1,250 UAH · 24 घंटे की शिफ्ट = 2,500 UAH। यह प्लान है। आख़िरी सैलरी आपके असली घंटों (फेस स्कैन) से गिनी जाती है।", "foldHide": "छिपाएँ", "foldShow": "दिखाएँ", "forAdmins": "🔒 सिर्फ़ मैनेजर", "forShifts": "🧑‍💼 शिफ्ट चैट (सुपरवाइज़र + वर्कर)", "dutyChat": "🟢 शिफ्ट पर सुपरवाइज़र — यहाँ लिखें", "micWait": "⏳ रुकिए, माइक चालू हो रहा है…", "micListen": "🔴 सुन रहे हैं, बोलिए ·", "micFinish": "⏳ ख़त्म कर रहे हैं…", "micStopped": "🎤 माइक बंद हो गया। टेक्स्ट देखें और और बोलने के लिए 🎤 दबाएँ।", "ntTitle": "नोटिफ़िकेशन", "ntAll": "सब", "ntImportant": "सिर्फ़ ज़रूरी: नाम से बुलाना और अलार्म", "ntOff": "बंद", "ntQuiet": "🌙 रोज़ शांत समय (कोई नोटिफ़िकेशन नहीं)", "ntPause": "⏸ रोकें", "ntH1": "1 घंटा", "ntH8": "8 घंटे", "ntMorning": "सुबह तक (7:00)", "ntPausedUntil": "रुका हुआ है, कब तक:", "ntResume": "फिर से चालू करें", "ntSilent": "🔇 बिना आवाज़ (Android: सिर्फ़ वाइब्रेशन)", "ntSaved": "सेव हो गया", "ntIphone": "iPhone पर आवाज़ और वाइब्रेशन सिर्फ़ फ़ोन की Settings → Notifications में बदलते हैं।", "ntMute": "इस चैट के नोटिफ़िकेशन बंद करें", "ntUnmute": "इस चैट के नोटिफ़िकेशन चालू करें", "ntMutedT": "🔕 इस चैट के नोटिफ़िकेशन बंद हैं", "ntUnmutedT": "🔔 इस चैट के नोटिफ़िकेशन चालू हैं", "ntRole_admin": "आपको मिलेगा: सबका चैट, वर्करों के सवाल, शिफ्ट अलार्म और नाम से बुलाना।", "ntRole_supervisor": "आपको सिर्फ़ अपनी शिफ्ट वाले दिन नोटिफ़िकेशन मिलेंगे: आपकी शिफ्ट का चैट, अलार्म और नाम से बुलाना।", "ntRole_worker": "आपको मिलेगा: शिफ्ट पर रहते हुए आपकी शिफ्ट का चैट, मैनेजर के मैसेज, और आपके नाम से बुलाना।", "ntRole_guest": "कोई नोटिफ़िकेशन नहीं। ज़रूरत हो तो GoChat खोलें।", "fontBtn": "Aa", "fontTitle": "अक्षरों का साइज़", "fontHint": "स्लाइडर खिसकाएँ। नीचे दिखेगा कि आपकी स्क्रीन पर कितने मैसेज आते हैं।", "fontDone": "हो गया", "signOut": "बाहर निकलें", "chats": "चैट", "back": "वापस", "typeHere": "लिखें या बोलें…", "send": "भेजें", "edit": "बदलें", "check": "वे ऐसे पढ़ेंगे", "otherLangs": "दूसरी भाषाएँ", "noVoice": "इस फ़ोन में इस भाषा की आवाज़ नहीं है", "noChats": "आप अभी किसी चैट में नहीं हैं।", "noProfile": "अकाउंट तैयार नहीं है। मैनेजर से पूछें।", "trError": "अनुवाद नहीं हुआ। फिर से कोशिश करें।", "micNo": "यहाँ आवाज़ से लिखना काम नहीं करता — कीबोर्ड का माइक इस्तेमाल करें", "micAllow": "ब्राउज़र की सेटिंग्स में माइक की इजाज़त दें", "translating": "अनुवाद हो रहा है…", "translate": "अनुवाद करें", "onShift": "शिफ्ट पर", "offShift": "शिफ्ट पर नहीं", "to": "किसको", "noPhrases": "अभी कोई तैयार मैसेज नहीं", "adminsOnly": "यहाँ सिर्फ़ मैनेजर लिखते हैं", "pushAsk": "इस फ़ोन पर नोटिफ़िकेशन चालू करें", "pushOn": "नोटिफ़िकेशन चालू हैं", "pushNo": "यहाँ नोटिफ़िकेशन काम नहीं करते। iPhone पर पहले साइट को होम स्क्रीन पर जोड़ें।", "pushBlocked": "नोटिफ़िकेशन बंद हैं। Chrome में: ⋮ → Settings → Site settings → Notifications → इस साइट को Allow करें।", "unreadTitle": "🔔 नए मैसेज", "supToday": "आज सुपरवाइज़र", "supTomorrow": "कल", "insteadOf": "की जगह", "rosterBtn": "🗓 सुपरवाइज़र का शेड्यूल", "shiftLegend": "सुपरवाइज़र (🟢 शिफ्ट पर · 🔴 शिफ्ट पर नहीं)", "previewOnly": "सिर्फ़ देखना, लिख नहीं सकते", "gStart": "👋 यहाँ से शुरू करें", "gInfo": "📌 नियम और जानकारी (पढ़ें)", "gAsk": "💬 सवाल और जवाब", "gTopic": "💬 विषय (यहाँ लिख सकते हैं)", "gShift": "सुपरवाइज़र (🟢 शिफ्ट पर · 🔴 शिफ्ट पर नहीं)", "work": "काम", "break": "ब्रेक", "sending": "भेज रहे हैं", "sent": "भेज दिया", "failed": "नहीं गया", "retry": "फिर से", "queued": "इंटरनेट नहीं है — कनेक्शन आते ही भेज देंगे", "read": "देखा", "noReadsYet": "अभी किसी ने नहीं देखा", "myShift": "मेरी शिफ्ट", "now": "अभी", "until": "तक", "inTime": "बाक़ी", "noShift": "जल्दी कोई शिफ्ट नहीं", "h": "घं", "m": "मि", "original": "असली", "backBtn": "✅ मैं अपनी जगह पर हूँ", "onBreak": "☕ ब्रेक", "left": "बचे", "late": "⏰ देर", "leaveEarly": "🏠 मुझे जल्दी जाना है", "leaveTitle": "आपको जल्दी क्यों जाना है?", "sick": "तबीयत ठीक नहीं", "pain": "दर्द हो रहा है", "family": "घर की परेशानी", "other": "और कुछ", "comment": "कमेंट (कीबोर्ड का माइक इस्तेमाल कर सकते हैं)", "sendReq": "सुपरवाइज़र को भेजें", "reqSent": "आपके सुपरवाइज़र को आपकी रिक्वेस्ट मिल गई", "backOk": "बढ़िया! आप अपनी जगह पर हैं", "words": "📖 यूक्रेनी शब्द", "wordsHint": "ये यूक्रेनी शब्द सीखें। सुनने के लिए 🔊 दबाएँ।", "c_people": "👤 लोग", "c_products": "🥛 प्रोडक्ट", "c_actions": "🧹 काम", "c_places": "🚪 जगहें", "c_numbers": "🔢 नंबर", "c_words": "💬 रोज़ के शब्द"},
 };
 
 // Назви розділів тамільською (за українською назвою)
@@ -777,7 +780,8 @@ async function loadSettings() {
   S.workSchedule = js("work_schedule", null);
   S.attendance = js("work_attendance", {});
   S.workSchedulePrev = js("work_schedule_prev", null);
-  S.histFrom = js("history_from", {}); // { user_id: ISO } — нові люди не бачать старих переписок
+  S.histFrom = js("history_from", {});
+  S.jobsDone = js("jobs_done", []); // { user_id: ISO } — нові люди не бачать старих переписок
 }
 
 // ---------- 🗓 Графік завскладів: по черзі на добу (з 9:00 до 9:00), заміни ставить адміністрація ----------
@@ -954,11 +958,118 @@ async function start() {
   renderChats();
 }
 
+// ---------- 🛠 Підготовлені зміни (Claude готує в коді, Наташа застосовує однією кнопкою з телефона) ----------
+async function chatIdBy(field, value) {
+  const { data } = await sb.from("chats").select("id").eq(field, value).maybeSingle();
+  if (!data) throw new Error(`Немає розділу «${value}»`);
+  return data.id;
+}
+async function postInfo(chatId, bodies, langs = ["ta", "hi", "en"]) {
+  const ids = [];
+  for (const body of bodies) {
+    const res = await callFn("translate", { text: body, source: "uk", targets: langs });
+    const id = crypto.randomUUID();
+    const { error } = await sb.from("messages").insert({ id, chat_id: chatId, sender_id: S.real.id, kind: "info", lang: "uk", body, translations: res.translations });
+    if (error) throw error;
+    ids.push(id);
+  }
+  return ids;
+}
+const JOBS = [
+  { id: "ann-2027-01", title: "📢 Оголошення: Jawed, зміни 24/12 год, утримання, зарплата (зі сповіщенням)", run: async () => {
+    const chat = await chatIdBy("name_en", "Important: what's new");
+    const ids = await postInfo(chat, [
+      "⚠️ Зверніть увагу! Нова інформація.",
+      "1. З 2 січня до вас приєднується новий працівник — Jawed. Він приїжджає 1 січня, а з 2 січня працює разом з вами.",
+      "2. З 2 січня знову є 24-годинні зміни. Зміни по 24 години й по 12 годин поділені порівну між усіма трьома працівниками. Ми так зробили, щоб у кожного було якнайбільше годин — а отже, і грошей. Інакше стільки годин не виходить. Графік на січень — у розділі «Розклад».",
+      "3. Спільні вихідні в січні: 1, 11 і 21 січня. 11 січня Naveenkumar і Elavarasan їдуть у податкову в Рівне (документи).",
+      "4. Які є утримання із зарплати, написано в розділі «Зарплата», пункти 4–7: витрати на ваші документи і ваша частка за світло й воду. Точну суму утримань остаточно порахуємо, коли буде перша зарплата.",
+      "5. Нагадуємо: зарплата рахується за місяць, з 1 по останнє число. Зарплату за попередній місяць видають з 6 по 8 число наступного місяця. За грудень (з 15 по 31 грудня) — з 6 по 8 січня.",
+    ]);
+    await callFn("notify", { action: "send", message_id: ids[0] });
+  } },
+  { id: "rule-unclear", title: "📌 Правило в «Як користуватися»: що означає «[…?]» у перекладі", run: async () => {
+    await postInfo(await chatIdBy("name", "Як користуватися програмою Гочат"), [
+      "Якщо в перекладі вашого повідомлення є «[…?]», значить якесь слово ви сказали нечітко, і переклад може бути неправильний. Програма одразу покаже вам попередження. Натисніть на своє повідомлення → «Як зрозуміють» і подивіться, чи вас правильно зрозуміли. Якщо ні — скажіть ще раз, чітко й повільно.",
+      "⚡ Готові фрази: у чаті завсклада і в спільному чаті натисніть ⚡ — там є готові фрази з точним перекладом: «Я на місці», «Я закінчив», «Йду на перерву», «Можна випити чаю?», «Мені треба випити ліки» та інші. Вони перекладаються без помилок.",
+    ]);
+  } },
+  { id: "salary-period", title: "💰 «Зарплата»: за який період рахується і коли видається", run: async () => {
+    await postInfo(await chatIdBy("name", "Зарплата"), [
+      "Зарплата рахується за місяць, з 1 по останнє число місяця. Зарплату за попередній місяць видають з 6 по 8 число наступного місяця.",
+    ]);
+  } },
+  { id: "note-0111", title: "🗓 Розклад: 11 січня податкова — Naveenkumar і Elavarasan", run: async () => {
+    const { data } = await sb.from("app_settings").select("value").eq("key", "work_schedule").single();
+    const ws = JSON.parse(data.value);
+    if (!ws.days?.["2027-01-11"]) throw new Error("У розкладі немає 11 січня");
+    ws.days["2027-01-11"].onote = { uk: "Податкова в Рівному (документи): Naveenkumar і Elavarasan", en: "Tax office in Rivne (documents): Naveenkumar and Elavarasan",
+      ta: "Rivne-ல Tax office (ஆவணங்கள்): Naveenkumar, Elavarasan", hi: "Rivne में टैक्स ऑफ़िस (डॉक्यूमेंट): Naveenkumar और Elavarasan" };
+    const { error } = await sb.from("app_settings").upsert({ key: "work_schedule", value: JSON.stringify(ws) });
+    if (error) throw error;
+    S.workSchedule = ws;
+  } },
+  { id: "phrases-workers", title: "⚡ Готові фрази для працівників (чай, ліки, туалет, «я закінчив»…)", run: async () => {
+    await loadPhrases();
+    const have = new Set(S.phrases.map((p) => p.uk));
+    const todo = DEFAULT_PHRASES.filter(([, , uk]) => !have.has(uk));
+    for (const [i, [audience, category, uk]] of todo.entries()) {
+      const translations = await translatePhrase(uk);
+      const { error } = await sb.from("phrases").insert({ uk, audience, category, translations, sort: S.phrases.length + i });
+      if (error) throw error;
+    }
+    await loadPhrases();
+  } },
+];
+
+function jobsCard() {
+  if (S.preview || S.real?.login !== "natasha") return null;
+  const todo = JOBS.filter((j) => !S.jobsDone.includes(j.id));
+  if (!todo.length) return null;
+  const status = h("div", { class: "lbl" });
+  const btn = h("button", { class: "applybtn", type: "button", onclick: async () => {
+    btn.disabled = true;
+    for (const j of todo) {
+      status.textContent = `⏳ ${j.title}…`;
+      try {
+        await j.run();
+        S.jobsDone = [...S.jobsDone, j.id];
+        await sb.from("app_settings").upsert({ key: "jobs_done", value: JSON.stringify(S.jobsDone) });
+      } catch (e) {
+        status.textContent = `⚠️ ${j.title}: ${e.message ?? e}. Напишіть Claude.`;
+        btn.disabled = false;
+        return;
+      }
+    }
+    toast("✅ Усе застосовано", 3000);
+    renderChats();
+  } }, `✅ Застосувати (${todo.length})`);
+  return h("div", { class: "card jobs" },
+    h("strong", {}, "🛠 Підготовлені зміни від Claude"),
+    h("ul", {}, todo.map((j) => h("li", {}, j.title))),
+    btn, status);
+}
+
 // ---------- 🌐 вибір мови: новий працівник при першому вході (і потім у ⚙️) ----------
 const PICK_LANGS = ["hi", "en", "ta", "uk"];
 function needsLangPick() {
   return !S.preview && S.real?.id === S.me.id && S.me.role === "worker" && !S.np?.lang_ok
     && Date.parse(S.me.created_at) > Date.parse("2026-12-30T00:00:00Z");
+}
+
+function welcomeLines(l) {
+  const n = S.me.name_en ?? S.me.display_name;
+  const W = {
+    en: [`👋 Welcome to GoChat, ${n}!`, "GoChat is our work app. Here you talk with your supervisor and the managers, see your work schedule, the rules and your pay.",
+      "Every message is translated into your language. You can speak or type. Check your language below and press OK."],
+    hi: [`👋 GoChat में आपका स्वागत है, ${n}!`, "GoChat हमारा काम का ऐप है। यहाँ आप अपने सुपरवाइज़र और मैनेजर से बात करते हैं, अपना काम का शेड्यूल, नियम और सैलरी देखते हैं।",
+      "हर मैसेज आपकी भाषा में अनुवाद होता है। आप बोल सकते हैं या लिख सकते हैं। नीचे अपनी भाषा देखें और OK दबाएँ।"],
+    ta: [`👋 GoChat-க்கு வரவேற்கிறோம், ${n}!`, "GoChat நம்ம வேலை app. இங்க உங்க supervisor, manager கூட பேசலாம், உங்க shift அட்டவணை, விதிகள், சம்பளம் பார்க்கலாம்.",
+      "ஒவ்வொரு மெசேஜும் உங்க மொழியில மொழிபெயர்க்கப்படும். பேசலாம், எழுதலாம். கீழ உங்க மொழியை பார்த்து OK அழுத்துங்க."],
+    uk: [`👋 Вітаємо в GoChat, ${n}!`, "GoChat — наша робоча програма: спілкування із завскладом і керівниками, розклад змін, правила й зарплата.",
+      "Кожне повідомлення перекладається вашою мовою. Можна говорити або писати. Перевірте мову нижче й натисніть OK."],
+  };
+  return W[l] ?? W.en;
 }
 
 function renderLangPick(first = false) {
@@ -984,10 +1095,9 @@ function renderLangPick(first = false) {
       h("button", { onclick: renderSettings, "aria-label": t("back") }, "←"),
       h("div", { class: "grow" }, h("h1", {}, "🌐 Language"))),
     h("div", { class: "page langpick" },
-      first ? h("div", { class: "card" },
-        h("h2", {}, `👋 Welcome to GoChat, ${S.me.name_en ?? S.me.display_name}!`),
-        h("p", {}, "GoChat is our work app. Here you talk with your supervisor and the managers, see your work schedule, the rules and your pay."),
-        h("p", {}, "Every message is translated into your language. You can speak or type.")) : null,
+      first ? h("div", { class: "card" }, ...welcomeLines(S.me.lang).map((x, i) => h(i ? "p" : "h2", {}, x)),
+        S.me.lang !== "en" ? h("details", { class: "sub" }, h("summary", {}, "English"),
+          ...welcomeLines("en").map((x) => h("p", {}, x))) : null) : null,
       h("h2", {}, "Choose your language"),
       h("p", { class: "sub" }, "अपनी भाषा चुनें · உங்க மொழியை தேர்ந்தெடுங்க · Оберіть мову"),
       h("div", { class: "langlist" }, opts),
@@ -1286,6 +1396,7 @@ async function renderChats() {
       } }, t("installApp")),
       pushBar(),
       !list.length ? h("div", { class: "card" }, t("noChats")) : null,
+      jobsCard(),
       newsUnread ? h("button", { type: "button", class: "newsbanner", onclick: () => openChat(newsC) },
         h("span", {}, t("newsBanner")), h("span", { class: "badge" }, String(newsUnread))) : null,
       h("h2", {}, t("whereTitle")),
@@ -1464,6 +1575,7 @@ async function deliver(item) {
   if (error && error.code !== "23505") throw error; // 23505 — вже збережено раніше
   outbox.drop(row.id);
   callFn("notify", { action: "send", message_id: row.id }).catch((e) => console.warn("notify", e));
+  if (row.sender_id === S.me?.id && (row.translations ?? []).some((x) => /\?\]/.test(x.text ?? ""))) toast(t("unclearWarn"), 9000);
   return data ?? row;
 }
 
@@ -2459,7 +2571,7 @@ function renderChat() {
     canWrite
       ? h("div", { class: "compose" },
         preview, phrasePanel, mentionBox,
-        h("div", { class: "row" }, S.me.role === "supervisor" && chat.kind === "shift" ? phraseBtn : null, photoBtn, photoInput, micBtn, text, goBtn))
+        h("div", { class: "row" }, (S.me.role === "supervisor" && chat.kind === "shift") || (S.me.role === "worker" && (chat.kind === "shift" || chat.audience === "common")) ? phraseBtn : null, photoBtn, photoInput, micBtn, text, goBtn))
       : h("div", { class: "compose" }, h("div", { class: "lbl", style: "text-align:center" }, S.preview ? `👁 ${t("previewOnly")}` : t("adminsOnly"))));
   if (isSchedule(chat) && S.workSchedule) {
     // попередній місяць — складений, під поточним (там же «Фактично відпрацьовано» за той місяць)
@@ -3366,6 +3478,16 @@ const DEFAULT_PHRASES = [
   ["worker", "break", "Можна мені перерву?"],
   ["worker", "break", "Я йду на перерву."],
   ["worker", "break", "Я повернувся."],
+  ["worker", "work", "Я на місці."],
+  ["worker", "work", "Я закінчив."],
+  ["worker", "work", "Що робити далі?"],
+  ["worker", "work", "Зрозумів."],
+  ["worker", "work", "Скажіть, будь ласка, ще раз повільніше."],
+  ["worker", "work", "Закінчилися коробки."],
+  ["worker", "work", "Закінчилися піддони."],
+  ["worker", "break", "Можна випити чаю?"],
+  ["worker", "break", "Мені треба випити ліки."],
+  ["worker", "break", "Можна в туалет?"],
 ];
 const PHRASE_LANGS = ["ta", "ml", "en", "hi"];
 

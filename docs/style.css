@@ -545,3 +545,8 @@ body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%,
 .soff .onote { display: block; font-weight: normal; margin-top: 4px; }
 details.prevmonth { margin: 8px 0 14px; }
 details.prevmonth > summary { cursor: pointer; padding: 10px 12px; background: #f1f1f1; border-radius: 10px; font-weight: 600; }
+.card.jobs { border: 2px solid #1565c0; background: #eef4fc; }
+.card.jobs ul { margin: 6px 0 10px; padding-left: 18px; }
+.card.jobs li { margin: 3px 0; }
+.card.jobs .applybtn { display: block; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #1565c0; color: #fff; font-size: 1.05em; font-weight: 700; text-align: center; }
+.card.jobs .applybtn:disabled { opacity: .6; }
