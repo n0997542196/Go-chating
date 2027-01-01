@@ -465,7 +465,12 @@ body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%,
 .schedcard .shead small { font-weight: 400; font-size: 10px; }
 .schedcard .t24 { display: inline-block; background: #C62828; color: #fff; border-radius: 6px; padding: 1px 5px; font-size: 11px; margin: 1px auto; }
 .schedcard .dash { opacity: .35; }
-.schedcard .srow.past { opacity: .38; }
+/* минулі дні — сірі (не прозорі), щоб оцінка біля імені була яскравою */
+.schedcard .srow.past .scell { background: #e6e6e6 !important; color: #8a8a8a !important; border-color: #d0d0d0 !important; }
+.schedcard .srow.past .scell * { color: inherit; }
+.schedcard .srow.past .t24 { background: #a8a8a8 !important; color: #fff !important; }
+.schedcard .srow.past .rscore { color: #fff !important; }
+.schedcard .srow.past .soff { background: #cfd8cf !important; }
 .schedcard .srow.today .sdate { outline: 3px solid #0057B7; background: #E6F0FF; }
 .schedcard .srow.today { position: relative; }
 .schedcard .snote { font-size: 12px; color: #555; text-align: center; margin: 8px 6px; display: grid; gap: 3px; }
@@ -550,3 +555,7 @@ details.prevmonth > summary { cursor: pointer; padding: 10px 12px; background: #
 .card.jobs li { margin: 3px 0; }
 .card.jobs .applybtn { display: block; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #1565c0; color: #fff; font-size: 1.05em; font-weight: 700; text-align: center; }
 .card.jobs .applybtn:disabled { opacity: .6; }
+/* ⭐ оцінка за зміну */
+.rscore { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5em; height: 1.5em; margin-left: 5px; padding: 0 3px; border-radius: 5px; color: #fff; font-weight: 800; font-size: .9em; vertical-align: middle; cursor: pointer; box-shadow: 0 0 0 1.5px #fff; }
+.rscore.s5 { background: #1b8a3a; } .rscore.s4 { background: #7cb342; } .rscore.s3 { background: #f59300; }
+.rscore.s2 { background: #ef5a1f; } .rscore.s1 { background: #d32f2f; }

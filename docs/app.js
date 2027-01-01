@@ -1020,6 +1020,15 @@ const JOBS = [
     }
     await loadPhrases();
   } },
+  { id: "ratings-visible", title: "⭐ Працівники бачать свої оцінки в «Розклад» (кожен — тільки свої)", run: async () => {
+    const { error } = await sb.from("app_settings").upsert({ key: "ratings_visible", value: "true" });
+    if (error) throw error;
+  } },
+  { id: "rule-ratings", title: "📌 «Як користуватися»: де працівник бачить свою оцінку", run: async () => {
+    await postInfo(await chatIdBy("name", "Як користуватися програмою Гочат"), [
+      "⭐ Після кожної зміни завсклад ставить вам оцінку від 1 до 5. Її видно в «Розклад» біля вашого імені в той день: 5 — зелений квадратик, 3 — помаранчевий, 1 — червоний. Натисніть на цифру, щоб побачити коментар завсклада.",
+    ]);
+  } },
 ];
 
 function jobsCard() {
@@ -1999,6 +2008,30 @@ function markSheet(day, k, slot, name, hours) {
 
 /** Графік: дата · ДЕНЬ · НІЧ · ВІДПОЧИНОК; минулі дні бліді, сьогодні — в рамці, змінені — червона рамка;
     внизу план годин і оплати, а далі — фактично відпрацьовано станом на сьогодні */
+/** ⭐ Оцінка завсклада за зміну: кольоровий квадратик з цифрою (5 — зелений … 1 — червоний).
+ *  Працівник бачить тільки свої (коли адміністрація це дозволила), адміністрація — всі. */
+function scoreBadge(uid, day) {
+  const r = uid && S.ratingMap?.[`${uid}|${day}`];
+  if (!r) return null;
+  const el = h("span", { class: `rscore s${r.score}`, title: r.comment ?? "" }, String(r.score));
+  el.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toast(`⭐ ${r.score}/5 · ${nameOf(r.supervisor_id) ?? ""}${r.comment ? ` — ${r.comment}` : ""}`, 6000);
+  });
+  return el;
+}
+
+async function loadScheduleRatings() {
+  const ws = [S.workSchedule, S.workSchedulePrev].filter(Boolean);
+  if (!ws.length) return;
+  const from = ws.map((x) => x.from).sort()[0], to = ws.map((x) => x.to).sort().pop();
+  const { data } = await sb.from("ratings").select("user_id,supervisor_id,shift_date,score,comment").gte("shift_date", from).lte("shift_date", to);
+  S.ratingMap = Object.fromEntries((data ?? []).map((r) => [`${r.user_id}|${r.shift_date}`, r]));
+  if (!data?.length) return;
+  document.querySelectorAll(".schedcard").forEach((el) => el.replaceWith(
+    el.dataset.which === "prev" ? scheduleCard(S.workSchedulePrev, "prev") : scheduleCard(S.workSchedule)));
+}
+
 function scheduleCard(ws, which = "cur") {
   const lang = S.me.lang;
   const loc = lang === "uk" ? "uk-UA" : lang === "ta" ? "ta-IN" : lang === "hi" ? "hi-IN" : "en-GB";
@@ -2016,7 +2049,8 @@ function scheduleCard(ws, which = "cur") {
     const is24 = slot === "f";
     const el = h(is24 ? "span" : "div", { class: `${is24 ? "t24" : "nm"}${a?.st === "absent" ? " absent" : ""}` },
       is24 ? `${who(k)} 24h` : who(k),
-      a?.st === "absent" ? h("small", {}, ` ${t("schAbsent")}`) : a?.st === "part" ? h("small", {}, ` ${a.h} ${t("schH")}`) : null);
+      a?.st === "absent" ? h("small", {}, ` ${t("schAbsent")}`) : a?.st === "part" ? h("small", {}, ` ${a.h} ${t("schH")}`) : null,
+      scoreBadge(ws.people?.[k], d));
     if (canMark) { el.classList.add("markable"); el.addEventListener("click", () => markSheet(d, k, slot, who(k), is24 ? 24 : 12)); }
     return el;
   };
@@ -2065,7 +2099,7 @@ function scheduleCard(ws, which = "cur") {
       if (!running) hrs += hh;
       const a = att[sh.day]?.[`${sh.k}:${sh.slot}`];
       return h("div", { class: `fl${a?.st === "absent" ? " absent" : ""}` },
-        h("span", {}, `${fmt(sh.day, { day: "numeric", month: "short" })} · ${slotName(sh.slot)}`),
+        h("span", {}, `${fmt(sh.day, { day: "numeric", month: "short" })} · ${slotName(sh.slot)} `, scoreBadge(ws.people?.[sh.k], sh.day)),
         h("span", {}, running ? t("schInProgress") : a?.st === "absent" ? `${t("schAbsent")} · 0 ${t("schH")}` : `${hh} ${t("schH")} · ${money(hh * rate / 12)} ${t("schUah")}`));
     });
     const isMe = ws.people?.[k] === S.me.id;
@@ -2579,6 +2613,7 @@ function renderChat() {
       h("summary", {}, `📁 ${S.workSchedulePrev.title?.[S.me.lang] ?? S.workSchedulePrev.title?.en ?? "Previous month"}`),
       scheduleCard(S.workSchedulePrev, "prev")));
     list.prepend(scheduleCard(S.workSchedule));
+    loadScheduleRatings();
   }
   if (chat.kind === "info") list.scrollTop = 0; // правила читають згори вниз
   else toBottom(true);
