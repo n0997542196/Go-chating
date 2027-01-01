@@ -1,6 +1,6 @@
 // Service worker: встановлення на телефон і сповіщення.
 // Завжди бере свіжі файли з мережі, а без мережі показує збережені.
-const CACHE = "gochat-v51";
+const CACHE = "gochat-v52";
 const SHELL = ["./", "index.html", "style.css", "app.js", "config.js", "manifest.webmanifest", "gochat-icon-192.png", "gochat-icon-180.png", "gochat-icon-32.png", "gochat-badge-96.png"];
 
 self.addEventListener("install", (e) => {
@@ -17,7 +17,8 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    // no-cache: завжди питаємо сервер, чи є новіша версія (інакше телефон до 10 хв показує стару)
+    fetch(e.request, { cache: "no-cache" })
       .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return res; })
       .catch(() => caches.match(e.request)),
   );
