@@ -2047,10 +2047,11 @@ function scheduleCard(ws, which = "cur") {
   const nameEl = (d, k, slot) => {
     const a = att[d]?.[`${k}:${slot}`];
     const is24 = slot === "f";
+    // оцінка — квадратик у правому верхньому куті імені (не зсуває текст, не переносить рядок)
+    const badge = scoreBadge(ws.people?.[k], d);
     const el = h(is24 ? "span" : "div", { class: `${is24 ? "t24" : "nm"}${a?.st === "absent" ? " absent" : ""}` },
-      is24 ? `${who(k)} 24h` : who(k),
-      a?.st === "absent" ? h("small", {}, ` ${t("schAbsent")}`) : a?.st === "part" ? h("small", {}, ` ${a.h} ${t("schH")}`) : null,
-      scoreBadge(ws.people?.[k], d));
+      h("span", { class: `nmtxt${badge ? " rated" : ""}` }, is24 ? `${who(k)} 24h` : who(k), badge),
+      a?.st === "absent" ? h("small", {}, ` ${t("schAbsent")}`) : a?.st === "part" ? h("small", {}, ` ${a.h} ${t("schH")}`) : null);
     if (canMark) { el.classList.add("markable"); el.addEventListener("click", () => markSheet(d, k, slot, who(k), is24 ? 24 : 12)); }
     return el;
   };
@@ -2628,6 +2629,14 @@ function supervisorWindow() {
   const rows = S.presence.filter((p) => p.user_id === sup && Date.parse(p.starts_at) <= now && Date.parse(p.ends_at) > now - 6 * 3600 * 1000)
     .sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
   if (rows.length) return { from: Date.parse(rows[0].starts_at), to: Date.parse(rows[0].ends_at), row: rows[0] };
+  // Завсклад не відмічав «Моя зміна» — беремо його добу з графіка завскладів (9:00 → 9:00):
+  // сьогоднішню, або вчорашню, якщо з її кінця минуло не більше 6 год.
+  const today = shiftDay();
+  for (const day of [today, addDays(today, -1)]) {
+    if (dutySup(day).person?.id !== sup) continue;
+    const from = kyivTimeOf(day, SHIFT_START).getTime(), to = from + 24 * 3600 * 1000;
+    if (to > now - 6 * 3600 * 1000) return { from, to, row: { roster: true, day } };
+  }
   return { from: now - 24 * 3600 * 1000, to: now, row: null };
 }
 

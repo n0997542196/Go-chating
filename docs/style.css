@@ -559,3 +559,6 @@ details.prevmonth > summary { cursor: pointer; padding: 10px 12px; background: #
 .rscore { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5em; height: 1.5em; margin-left: 5px; padding: 0 3px; border-radius: 5px; color: #fff; font-weight: 800; font-size: .9em; vertical-align: middle; cursor: pointer; box-shadow: 0 0 0 1.5px #fff; }
 .rscore.s5 { background: #1b8a3a; } .rscore.s4 { background: #7cb342; } .rscore.s3 { background: #f59300; }
 .rscore.s2 { background: #ef5a1f; } .rscore.s1 { background: #d32f2f; }
+.schedcard .nmtxt { position: relative; display: inline-block; }
+.schedcard .nmtxt.rated { padding-right: 10px; }
+.schedcard .nmtxt .rscore { position: absolute; top: -11px; right: -12px; margin: 0; min-width: 19px; height: 19px; font-size: 12px; line-height: 1; box-shadow: 0 0 0 2px #fff, 0 1px 3px rgba(0,0,0,.35); z-index: 1; }
