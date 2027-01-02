@@ -449,7 +449,12 @@ body { background: linear-gradient(165deg, #DCEBFC 0%, #FFF6C9 27%, #FFFFFF 50%,
 /* ---------- 📅 графік змін ---------- */
 .schedcard { background: #fff; border-radius: 16px; padding: 12px 8px; margin: 8px 0 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
 .schedcard h3 { margin: 6px 4px 10px; font-size: 17px; text-align: center; }
-.schedcard .srow { display: grid; grid-template-columns: 62px 1fr 1fr 0.8fr; gap: 4px; margin-bottom: 4px; }
+.schedcard .srow { display: grid; grid-template-columns: 56px 1.2fr 1.2fr 0.86fr; gap: 4px; margin-bottom: 4px; }
+/* «Відпочинок» вужчий — ім'я дрібніше, щоб «День» і «Ніч» мали місце для оцінок */
+.schedcard .srow:not(.shead) .srest { font-size: 10px; font-weight: 600; padding-left: 1px; padding-right: 1px; letter-spacing: -.3px; }
+.schedcard .srow:not(.shead) .srest small { font-size: 9.5px; }
+.schedcard .srow:not(.shead) .sdate { padding-left: 1px; padding-right: 1px; }
+.schedcard .srow:not(.shead) .sdate small { font-size: 10px; white-space: nowrap; letter-spacing: -.3px; }
 .schedcard .scell { border-radius: 8px; padding: 6px 4px; text-align: center; font-size: 13px; font-weight: 600; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 40px; word-break: break-word; }
 .schedcard .sdate { background: #f4f4f4; font-weight: 400; font-size: 12px; }
 .schedcard .sdate b { font-size: 13px; }
